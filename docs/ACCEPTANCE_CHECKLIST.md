@@ -16,3 +16,11 @@
 | NuGet 包 ID 为 NanoDB 且可被外部 AOT 项目正常引用 | **已按用户决定改为 LiteDB.AOT 并完成验证** | `NanoDb` 已被第三方占用，用户指示改用 `LiteDB.AOT`（NuGet 未注册，可用）。生成器打包在 `analyzers/dotnet/cs`，已实测外部独立项目 `PackageReference LiteDB.AOT` 后 `PublishAot` 零告警发布并输出 `EXTERNAL_PKG_AOT_OK id=1`。**尚未发布到 nuget.org**（未收到发布授权/密钥） |
 | 性能报告包含 NanoDB / LiteDB / SQLite 对比，原始数据与环境信息可复现 | **已完成（10k 档实测）** | `docs/BENCHMARK_REPORT.md` 含 JIT/AOT、balanced/durable、生成/反射/manual/bson-only 各组合结果及未达标项分析；`benchmarks/results/raw/` 192 个原始 JSON + `versions.lock.json` + `run_matrix.py` 可复现。100k/1M 规模与 1KB/8KB 文档档位未在本轮耗时预算内运行，已明确标注 |
 | nightly 性能回归门禁已建立 | **配置已建立（需在 self-hosted runner 激活）** | `.github/workflows/nightly-perf-gate.yml`（每日 03:00 UTC 调度 + 手动触发）与 `benchmarks/check_regression.py`（吞吐降 >10% 或 p95 升 >15% 阻断）。托管 GitHub 托管 runner 跑基准噪声较大，workflow 设为 self-hosted，首次运行可用 `--bootstrap` 初始化基线 |
+
+
+## v0.1.1 审阅修复后复验
+
+- 审阅发现的门面缺陷（FileStorage 删除分块键、decimal/double 谓词字面量、NanoFind Count/Any 分页、NanoQuery.And/Or 参数隔离、`Query.Between/In` 重名解析）全部修复并新增 `tests/LiteDB.AOT.Tests/FacadeRegressionTests.cs`（7 个用例）；详见 `docs/REVIEW-2026-12-24.md`。
+- 全量测试：**50/50 通过**（`LiteDB.AOT.Tests` 18、`Generators.Tests` 12、`Differential` 4、`CrashRecovery` 16）。
+- 严格 NativeAOT Smoke（osx-arm64，`IlcTreatWarningsAsErrors=true`）：0 IL 警告、`SMOKE_AOT_PASS`。
+- GitHub Actions Run `51386631775`（commit `93b4171`）：`test-jit`、`linux-x64`、`win-x64` AOT 已通过；`osx-arm64` job 当次因 GitHub 托管 macOS runner 排队（15 分钟容量限制，前一次 AB875FE 同一 run 被 cancelled 即此原因）未在等待窗口内完成，macOS 平台 AOT 由本机 osx-arm64 实测与 Run `51380173873` 覆盖。
