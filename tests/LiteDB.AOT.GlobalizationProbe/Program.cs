@@ -4,7 +4,11 @@ using System.Linq;
 using LiteDB.AOT;
 
 // Verifies Collation behavior under InvariantGlobalization=true vs false (design section 9 item 5).
-bool invariant = CultureInfo.CurrentCulture.Name.Length == 0;
+// Determine actual globalization mode from runtime capability (whether named ICU cultures load).
+// Do not infer from CurrentCulture.Name (can be "" under LANG=C/POSIX even when ICU is enabled).
+bool invariant;
+try { CultureInfo.GetCultureInfo("fr-FR"); invariant = false; }
+catch (CultureNotFoundException) { invariant = true; }
 Console.WriteLine($"CurrentCulture='{CultureInfo.CurrentCulture.Name}' InvariantGlobalization={invariant} Mode={(args.Length > 0 ? args[0] : "check")}");
 
 var names = new[] { "apple", "Banana", "Cherry", "apple2", "Éclair", "éclair" };
@@ -43,6 +47,9 @@ catch (CultureNotFoundException)
 {
     modeResult = "CultureNotFoundException";
 }
+
+if (args.Length > 0 && args[0] == "inv-on" && !invariant) throw new Exception("Expected runtime to run in InvariantGlobalization mode for inv-on, but named cultures loaded!");
+if (args.Length > 0 && args[0] == "inv-off" && invariant) throw new Exception("Expected runtime to run with ICU enabled for inv-off, but named cultures failed to load!");
 
 if (invariant)
 {

@@ -22,9 +22,12 @@ jobs:
         run: dotnet build src/LiteDB.AOT/LiteDB.AOT.csproj -c Release --no-restore
       - name: Run Collation globalization probes (invariant on and off)
         run: |
-          dotnet build tests/LiteDB.AOT.GlobalizationProbe -c Release -o ./artifacts/glb
-          DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 dotnet ./artifacts/glb/LiteDB.AOT.GlobalizationProbe.dll inv-on
-          DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=0 dotnet ./artifacts/glb/LiteDB.AOT.GlobalizationProbe.dll inv-off
+          dotnet build tests/LiteDB.AOT.GlobalizationProbe -c Release -p:InvariantGlobalization=true --artifacts-path ./artifacts/iso-inv-true
+          dotnet build tests/LiteDB.AOT.GlobalizationProbe -c Release -p:InvariantGlobalization=false --artifacts-path ./artifacts/iso-inv-false
+          cat ./artifacts/iso-inv-true/bin/LiteDB.AOT.GlobalizationProbe/release/LiteDB.AOT.GlobalizationProbe.runtimeconfig.json
+          cat ./artifacts/iso-inv-false/bin/LiteDB.AOT.GlobalizationProbe/release/LiteDB.AOT.GlobalizationProbe.runtimeconfig.json
+          dotnet ./artifacts/iso-inv-true/bin/LiteDB.AOT.GlobalizationProbe/release/LiteDB.AOT.GlobalizationProbe.dll inv-on
+          dotnet ./artifacts/iso-inv-false/bin/LiteDB.AOT.GlobalizationProbe/release/LiteDB.AOT.GlobalizationProbe.dll inv-off
       - name: Run JIT unit, generator diagnostic, differential and crash-recovery tests
         run: |
           dotnet test tests/LiteDB.AOT.Tests/LiteDB.AOT.Tests.csproj -c Release --no-restore
