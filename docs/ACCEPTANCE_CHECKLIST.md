@@ -5,7 +5,7 @@
 | 设计验收项 | 状态 | 证据 / 说明 |
 |---|---|---|
 | AOT 发布零 IL2xxx/IL3xxx 警告，且未使用抑制手段 | **已完成（osx-arm64 实测）** | `LiteDB.AOT` 开启 `IsAotCompatible=true`、`TreatWarningsAsErrors=true` 0 警告；`LiteDB.SmokeAot` 与两个基准项目在 `-p:PublishAot=true -p:IlcTreatWarningsAsErrors=true -p:TrimmerSingleWarn=false` 下均为 0 IL 警告。未使用 `#pragma` 抑制 IL 警告，未配置 `SuppressTrimAnalysisWarnings`，无 `ILLink.Descriptors.xml`（引擎仅排除与 IL 无关的旧代码质量规则 CA2022/CA2200） |
-| 三平台 AOT 产物实际运行通过全部 smoke 场景 | **部分完成（本机 osx-arm64 已实测）** | 本机 macOS arm64 原生可执行文件实际运行输出 `SMOKE_AOT_PASS`（CRUD、索引、字符串/谓词查询、事务提交回滚、FileStorage、显式关联、schema 迁移）。`win-x64` / `linux-x64` 已由 `.github/workflows/ci.yml` 三平台矩阵配置发布+运行门禁，但本机无 Windows/Linux 环境未实机执行 |
+| 三平台 AOT 产物实际运行通过全部 smoke 场景 | **已完成（三平台 CI 全部实测通过）** | GitHub Actions Run `51380173873`（commit `667b499`）全部通过：`win-x64`、`linux-x64`、`osx-arm64` 三个平台均以 `-p:PublishAot=true -p:IlcTreatWarningsAsErrors=true` 零 IL 警告发布并实际执行原生二进制输出 `SMOKE_AOT_PASS`（覆盖 CRUD、索引、字符串/谓词查询、事务提交回滚、FileStorage、显式关联、schema 迁移）；`test-jit` 在 Ubuntu 上全部测试与全球化开关探针全绿 |
 | 可直接打开原版 LiteDB v5 数据文件并通过读写验证 | **已完成** | `DiskCompatibilityTests`：上游 `LiteDB` 5.0.21 写入 50 条含嵌套/集合/字典/枚举 POCO 文件与索引，`NanoCollection<T>` 读/查/改/插，再由上游重新打开验证通过；另验证带密码加密库双向互读互写（`Encrypted_Upstream_File_Can_Be_Opened_By_NanoDb`） |
 | 差分测试全绿 | **已完成** | `LiteDB.AOT.Differential` 4/4 通过：110+ 字符串表达式结果/类型/`Source`/`IsScalar` 与上游逐条一致；随机索引查询、分页排序一致；磁盘与加密互通一致 |
 | 崩溃恢复测试全绿 | **已完成** | `LiteDB.AOT.CrashRecovery` 连续多次运行 16/16 通过：SIGKILL 进程崩溃恢复、2000 文档跨 WAL/数据文件恢复、3 进程 SharedEngine 并发插入、1 写 4/8 读并发、模拟磁盘写失败、AutoRebuild、撕裂 WAL 尾截断、显式 Rebuild |
