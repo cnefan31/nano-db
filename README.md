@@ -85,13 +85,30 @@ dotnet test tests/LiteDB.AOT.Generators.Tests -c Release
 dotnet test tests/LiteDB.AOT.Differential -c Release
 dotnet test tests/LiteDB.AOT.CrashRecovery -c Release
 
-# 严格 Native AOT 发布并实际执行 smoke（替换 RID 为 win-x64 / linux-x64 / osx-arm64）
+# 严格 Native AOT 发布并实际执行 smoke
+# 注意：必须用「本机」的 RID（osx-arm64 / linux-x64 / win-x64）；跨操作系统交叉 AOT 发布不受支持。
+# 一键脚本（自动取 RID、发布到 ./artifacts/smoke-aot 并执行）：
+./samples/LiteDB.SmokeAot/publish-aot.sh          # Windows: bash samples/LiteDB.SmokeAot/publish-aot.sh win-x64
+
+# 等价的显式命令：
 RID=$(dotnet --info | awk '/RID:/ {print $2}')
 dotnet publish samples/LiteDB.SmokeAot -c Release -r $RID \
   -p:PublishAot=true -p:TrimmerSingleWarn=false -p:IlcTreatWarningsAsErrors=true \
   -o ./artifacts/smoke-aot
 ./artifacts/smoke-aot/LiteDB.SmokeAot   # Windows 为 LiteDB.SmokeAot.exe
 ```
+
+### AOT 产物在哪里 & 常见"无法执行"原因
+
+| 情况 | 说明 / 解决 |
+|---|---|
+| 不加 `-o` 直接 `dotnet publish samples/LiteDB.SmokeAot -c Release -r osx-arm64` | 产物在 `samples/LiteDB.SmokeAot/bin/Release/net10.0/osx-arm64/publish/LiteDB.SmokeAot`（中间目录 `.../osx-arm64/native/LiteDB.SmokeAot` 同样是可执行的原生二进制）。**不存在** `bin/Release/net10.0/publish/` 这个目录 |
+| 只做了 `dotnet build`（加了 `-r osx-arm64`） | `bin/Release/net10.0/osx-arm64/LiteDB.SmokeAot` 是 apphost（需本机 dotnet 运行时，仍能跑但并非 AOT 原生码）；不带 `-r` 的 build 只有 `LiteDB.SmokeAot.dll`，没有原生可执行文件 |
+| 在 Finder 里双击 | 裸 Mach-O 命令行程序不是 `.app` bundle，双击报 `No application knows how to open ...`。请在终端里 `./LiteDB.SmokeAot`，或 `open -a Terminal <路径>` |
+| `dotnet ./LiteDB.SmokeAot` | AOT 产物是原生可执行文件，不是 IL dll，不能交给 `dotnet` 启动；直接 `./LiteDB.SmokeAot` |
+| 交叉 RID | 在 macOS 上 `-r win-x64` 会报 `Cross-OS native compilation is not supported`，`-r linux-x64` 会因缺 `llvm-objcopy` 失败。请用本机 RID，其他平台交给 GitHub Actions 三平台 CI |
+| 拷贝/压缩包传送后无法执行 | 可执行位丢失时 `chmod +x LiteDB.SmokeAot`；从网络下载带 quarantine 时 `xattr -d com.apple.quarantine LiteDB.SmokeAot`（本仓库构建产物不带 quarantine，实测可直接运行） |
+| 目录里同时存在多个构建产物 | `bin/` 下可能残留之前 JIT build 的 apphost 或 `native/` 中间文件；判断原生 AOT 产物：`file LiteDB.SmokeAot` 显示 `Mach-O 64-bit executable arm64`，运行首行会打印 `RuntimeFeature.IsDynamicCodeSupported=False` |
 
 ## 文档导航
 
