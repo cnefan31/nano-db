@@ -1,0 +1,8 @@
+IsDynamicCodeSupported=False
+RPerson byId: Alpha/25
+RPerson Find(string) count: 1
+RPerson LINQ Find count: 2
+RPerson Query LINQ count: 2
+RPerson Anon Select result count=2 first=Beta:70
+RPerson UpdateMany lambda: 1
+SUBTEST poco_rooted_ctor_linq_index_include: PASS

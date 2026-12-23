@@ -1,0 +1,26 @@
+CMD: /usr/bin/time -l /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot/LiteDB.AOT.Comparison.Aot --mode sqlite-manual --durability balanced --count 10000 --scenario single_insert --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-manual_aot__balanced__single_insert.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true
+CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot
+EXIT: 0
+--- STDOUT ---
+[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-sqlite-manual-balanced-single_insert-b7b2adeb99b244c19500f47c53a0da2e.db
+RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-manual_aot__balanced__single_insert.json
+
+--- STDERR ---
+        0.21 real         0.06 user         0.13 sys
+            16531456  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1264  page reclaims
+                  13  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 105  voluntary context switches
+                  33  involuntary context switches
+          2054695905  instructions retired
+           586703594  cycles elapsed
+            11355200  peak memory footprint

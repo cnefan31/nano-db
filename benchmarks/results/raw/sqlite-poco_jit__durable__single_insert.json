@@ -1,0 +1,47 @@
+{
+  "mode": "sqlite-poco",
+  "durability": "durable",
+  "count_requested": 10000,
+  "scenario_requested": "single_insert",
+  "seed": 42,
+  "runtime_mode": "jit",
+  "is_dynamic_code_compiled": true,
+  "framework": ".NET 10.0.15",
+  "gc_server": false,
+  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/LiteDB.AOT.Comparison.dll --mode sqlite-poco --durability durable --count 10000 --scenario single_insert --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-poco_jit__durable__single_insert.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true",
+  "processor_count": 10,
+  "process_working_set_before_bytes": 33767424,
+  "mapping": "manual POCO mapping (SqliteCommand parameters + SqlDataReader to SqlUser)",
+  "durability_settings": "PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; each write op committed in its own transaction (auto-commit per statement/tx). Note: synchronous=FULL fsyncs WAL on each commit.",
+  "startup_open_and_first_op_ms": 101.895541,
+  "scenarios": {
+    "single_insert": {
+      "scenario": "single_insert",
+      "effective_write_ops": 500,
+      "ops_note": "Durable single_insert limited to 1,000 ops (PRAGMA synchronous=FULL, each statement auto-committed).",
+      "sqlite_version": "3.53.4",
+      "sqlite_effective_pragmas": "journal_mode=wal, synchronous=2 (0=OFF,1=NORMAL,2=FULL)",
+      "units": "ops/sec",
+      "iterations": 500,
+      "elapsed_sec": 0.065991458,
+      "ops_per_sec": 7576.738189357779,
+      "p50_ms": 0.1425,
+      "p95_ms": 0.174052,
+      "p99_ms": 0.190133,
+      "min_ms": 0.037542,
+      "max_ms": 1.815416,
+      "mean_ms": 0.13185440999999995,
+      "alloc_bytes_total": 448904,
+      "alloc_bytes_per_op": 897.808,
+      "latency_sample_unit": "ops",
+      "db_size_after_scenario": {
+        "data_file_bytes": 49152,
+        "wal_or_log_file_bytes": 4120032,
+        "total_bytes": 4169184
+      }
+    }
+  },
+  "success": true,
+  "process_peak_working_set_bytes": 53854208,
+  "peak_rss_bytes_note": "Environment.WorkingSet at exit (peak RSS also collected by macOS runner via Mach/task_info or /usr/bin/time -l)"
+}

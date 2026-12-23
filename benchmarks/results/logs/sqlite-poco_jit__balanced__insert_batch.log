@@ -1,0 +1,26 @@
+CMD: /usr/bin/time -l dotnet exec /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/LiteDB.AOT.Comparison.dll --mode sqlite-poco --durability balanced --count 10000 --scenario insert_batch --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-poco_jit__balanced__insert_batch.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true
+CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit
+EXIT: 0
+--- STDOUT ---
+[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-sqlite-poco-balanced-insert_batch-7f7d4955c07842059c9d83b1d71bc024.db
+RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-poco_jit__balanced__insert_batch.json
+
+--- STDERR ---
+        0.12 real         0.09 user         0.01 sys
+            62259200  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                5342  page reclaims
+                 111  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  13  voluntary context switches
+                  83  involuntary context switches
+           970693600  instructions retired
+           355183170  cycles elapsed
+            43484544  peak memory footprint

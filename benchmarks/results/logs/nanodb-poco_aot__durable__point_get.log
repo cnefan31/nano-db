@@ -1,0 +1,26 @@
+CMD: /usr/bin/time -l /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot/LiteDB.AOT.Comparison.Aot --mode nanodb-poco --durability durable --count 10000 --scenario point_get --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/nanodb-poco_aot__durable__point_get.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true
+CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot
+EXIT: 0
+--- STDOUT ---
+[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-nanodb-poco-durable-point_get-f3bc434bea0a40cea562e5c6d0c1b9dc.db
+RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/nanodb-poco_aot__durable__point_get.json
+
+--- STDERR ---
+        0.23 real         0.20 user         0.01 sys
+            27951104  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2337  page reclaims
+                  17  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   9  voluntary context switches
+                 222  involuntary context switches
+          2971792164  instructions retired
+           680160628  cycles elapsed
+            23184256  peak memory footprint

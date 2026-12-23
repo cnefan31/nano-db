@@ -1,0 +1,26 @@
+CMD: /usr/bin/time -l dotnet exec /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/LiteDB.AOT.Comparison.dll --mode sqlite-manual --durability durable --count 10000 --scenario delete --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-manual_jit__durable__delete.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true
+CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit
+EXIT: 0
+--- STDOUT ---
+[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-sqlite-manual-durable-delete-91fbbe29016d479a920b1978faba6947.db
+RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-manual_jit__durable__delete.json
+
+--- STDERR ---
+        0.16 real         0.10 user         0.04 sys
+            63569920  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                5532  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 527  voluntary context switches
+                  41  involuntary context switches
+          1329712844  instructions retired
+           470086231  cycles elapsed
+            44828096  peak memory footprint

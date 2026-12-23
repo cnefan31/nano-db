@@ -1,0 +1,26 @@
+CMD: /usr/bin/time -l /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot/LiteDB.AOT.Comparison.Aot --mode sqlite-poco --durability balanced --count 10000 --scenario scan_count --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-poco_aot__balanced__scan_count.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true
+CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot
+EXIT: 0
+--- STDOUT ---
+[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-sqlite-poco-balanced-scan_count-828fd7ad675c41fe9853728418818407.db
+RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-poco_aot__balanced__scan_count.json
+
+--- STDERR ---
+        0.03 real         0.02 user         0.00 sys
+            16220160  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1244  page reclaims
+                  13  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   8  voluntary context switches
+                  14  involuntary context switches
+           353118352  instructions retired
+            98982444  cycles elapsed
+            10978176  peak memory footprint

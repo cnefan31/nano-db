@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>LiteDB.AOT.CrashRecovery.Child</AssemblyName>
+    <RootNamespace>LiteDB.AOT.CrashRecovery.Child</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LiteDB.AOT\LiteDB.AOT.csproj" />
+  </ItemGroup>
+
+</Project>

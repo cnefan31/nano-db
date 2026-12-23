@@ -1,0 +1,26 @@
+CMD: /usr/bin/time -l /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot/LiteDB.AOT.Comparison.Aot --mode nanodb-bson --durability balanced --count 10000 --scenario orderby_skip --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/nanodb-bson_aot__balanced__orderby_skip.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true
+CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot
+EXIT: 0
+--- STDOUT ---
+[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-nanodb-bson-balanced-orderby_skip-6dc0883baec24cbf83409c39b0c87322.db
+RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/nanodb-bson_aot__balanced__orderby_skip.json
+
+--- STDERR ---
+        2.67 real         2.53 user         0.08 sys
+            40583168  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8384  page reclaims
+                  19  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   3  signals received
+                   9  voluntary context switches
+                2393  involuntary context switches
+         42380179665  instructions retired
+          8115831445  cycles elapsed
+            35832832  peak memory footprint

@@ -1,0 +1,49 @@
+{
+  "mode": "sqlite-poco",
+  "durability": "durable",
+  "count_requested": 10000,
+  "scenario_requested": "insert_batch",
+  "seed": 42,
+  "runtime_mode": "jit",
+  "is_dynamic_code_compiled": true,
+  "framework": ".NET 10.0.15",
+  "gc_server": false,
+  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/LiteDB.AOT.Comparison.dll --mode sqlite-poco --durability durable --count 10000 --scenario insert_batch --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-poco_jit__durable__insert_batch.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true",
+  "processor_count": 10,
+  "process_working_set_before_bytes": 33619968,
+  "mapping": "manual POCO mapping (SqliteCommand parameters + SqlDataReader to SqlUser)",
+  "durability_settings": "PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; each write op committed in its own transaction (auto-commit per statement/tx). Note: synchronous=FULL fsyncs WAL on each commit.",
+  "startup_open_and_first_op_ms": 94.305417,
+  "scenarios": {
+    "insert_batch": {
+      "scenario": "insert_batch",
+      "effective_write_ops": 2000,
+      "ops_note": "Exact `iterations` reported per scenario: balanced point_get/range=2,000 ops, orderby_skip=500, scan_count=100 (with 200 warmup ops excluded from reported throughput/counts). Durable single-op writes capped at 500 ops (insert_batch=10,000 docs in 10x1000 tx+checkpoint).",
+      "sqlite_version": "3.53.4",
+      "sqlite_effective_pragmas": "journal_mode=wal, synchronous=2 (0=OFF,1=NORMAL,2=FULL)",
+      "units": "documents/sec",
+      "inserted_docs": 10000,
+      "iterations": 10000,
+      "elapsed_sec": 0.049889833,
+      "ops_per_sec": 200441.64108546925,
+      "p50_ms": 3.479521,
+      "p95_ms": 11.402284,
+      "p99_ms": 14.745124,
+      "min_ms": 3.360959,
+      "max_ms": 15.580834,
+      "mean_ms": 4.972083500000001,
+      "alloc_bytes_total": 8808672,
+      "alloc_bytes_per_op": 880.8672,
+      "latency_sample_unit": "batch (1000 docs in one SQLite tx per latency sample)",
+      "docs_per_second": 200441.64108546925,
+      "db_size_after_import": {
+        "data_file_bytes": 4096,
+        "wal_or_log_file_bytes": 1726312,
+        "total_bytes": 1730408
+      }
+    }
+  },
+  "success": true,
+  "process_peak_working_set_bytes": 62095360,
+  "peak_rss_bytes_note": "Environment.WorkingSet at exit (peak RSS also collected by macOS runner via Mach/task_info or /usr/bin/time -l)"
+}

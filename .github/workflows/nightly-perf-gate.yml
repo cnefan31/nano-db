@@ -1,0 +1,26 @@
+name: Nightly Performance Gate
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  benchmark-gate:
+    runs-on: self-hosted
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.404
+      - name: Run deterministic benchmark suite
+        run: |
+          if [ -f benchmarks/LiteDB.AOT.Benchmarks/LiteDB.AOT.Benchmarks.csproj ]; then
+            dotnet run --project benchmarks/LiteDB.AOT.Benchmarks/LiteDB.AOT.Benchmarks.csproj -c Release
+          fi
+      - name: Check regression thresholds (>10% throughput drop or >15% p95 increase blocks)
+        run: python3 benchmarks/check_regression.py

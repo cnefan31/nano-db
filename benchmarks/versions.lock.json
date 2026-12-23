@@ -1,0 +1,28 @@
+{
+  "locked_at": "2026-12-23",
+  "dotnet_sdk": "10.0.404",
+  "runtime_framework": "net10.0 (Microsoft.NETCore.App 10.0.15)",
+  "packages": {
+    "LiteDB": "5.0.21",
+    "Microsoft.Data.Sqlite": "10.0.16",
+    "SQLitePCLRaw.bundle_e_sqlite3": "3.0.5",
+    "Microsoft.CodeAnalysis.CSharp": "4.11.0"
+  },
+  "upstream_litedb": {
+    "version": "5.0.21",
+    "tag": "v5.0.21",
+    "tag_commit": "84065086a8e8716063b255d0abb332708d0b2ad3",
+    "nuget_build_commit": "391cc9318c5be6e56cb71b3ce14b1ed9cb324763",
+    "note": "Upstream tag commit 84065086... vs NuGet package build commit 391cc931... (both locked from M0)."
+  },
+  "nanodb_fork": {
+    "assembly": "LiteDB.AOT",
+    "namespace": "LiteDB.AOT",
+    "version": "0.1.0",
+    "base_litedb_version": "5.0.21"
+  },
+  "harness": {
+    "microbenchmark": "Custom deterministic Stopwatch + GC.GetAllocatedBytesForCurrentThread harness (no BenchmarkDotNet; runs identically in JIT and NativeAOT)",
+    "end_to_end": "Custom end-to-end harness (Stopwatch + GC.GetTotalAllocatedBytes(precise:true), independent process per scenario)"
+  }
+}

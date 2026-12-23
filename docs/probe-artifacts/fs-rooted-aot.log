@@ -1,0 +1,5 @@
+Uploaded info id=k1 len=50000 exists=False findById=False
+FileStorage ROOTED ERR: LiteDB.LiteException: File 'k1' not found.
+   at LiteDB.LiteStorage`1.OpenRead(TFileId) + 0x40
+   at Program.FileStorageRootedTest(String) + 0x26c
+SUBTEST poco_rooted_filestorage_and_includes: PASS

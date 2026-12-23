@@ -1,0 +1,48 @@
+{
+  "mode": "nanodb-poco",
+  "durability": "balanced",
+  "count_requested": 10000,
+  "scenario_requested": "range",
+  "seed": 42,
+  "runtime_mode": "jit",
+  "is_dynamic_code_compiled": true,
+  "framework": ".NET 10.0.15",
+  "gc_server": false,
+  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/LiteDB.AOT.Comparison.dll --mode nanodb-poco --durability balanced --count 10000 --scenario range --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/nanodb-poco_jit__balanced__range.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true",
+  "processor_count": 10,
+  "process_working_set_before_bytes": 33751040,
+  "mapping": "generated (IBsonConverter<T> source-generated)",
+  "durability_settings": "LiteDB/NanoDB default: CHECKPOINT=1000 pages auto-checkpoint, WAL pages stream.Write buffered in OS page cache without per-commit fsync (DiskService.WriteLogDisk).",
+  "startup_open_and_first_op_ms": 563.587042,
+  "scenarios": {
+    "range": {
+      "scenario": "range",
+      "effective_write_ops": 10000,
+      "ops_note": "Exact `iterations` reported per scenario: balanced point_get/range=2,000 ops, orderby_skip=500, scan_count=100 (with 200 warmup ops excluded from reported throughput/counts). Durable single-op writes capped at 500 ops (insert_batch=10,000 docs in 10x1000 tx+checkpoint).",
+      "import_ms_preload_10000": 488.822041,
+      "indexes": "Age ($.Age), Name ($.Name) via EntitySchema [Index] auto-ensure",
+      "cold_first_point_get_ms_after_preload": 4.926167,
+      "db_size_after_import": {
+        "data_file_bytes": 3088384,
+        "wal_or_log_file_bytes": 0,
+        "total_bytes": 3088384
+      },
+      "avg_docs_returned": 51.25,
+      "iterations": 2000,
+      "elapsed_sec": 0.38877975,
+      "ops_per_sec": 5144.300854146853,
+      "p50_ms": 0.180396,
+      "p95_ms": 0.289162,
+      "p99_ms": 0.467066,
+      "min_ms": 0.144458,
+      "max_ms": 1.513,
+      "mean_ms": 0.1943141045000002,
+      "alloc_bytes_total": 420639992,
+      "alloc_bytes_per_op": 210319.996,
+      "latency_sample_unit": "ops"
+    }
+  },
+  "success": true,
+  "process_peak_working_set_bytes": 70991872,
+  "peak_rss_bytes_note": "Environment.WorkingSet at exit (peak RSS also collected by macOS runner via Mach/task_info or /usr/bin/time -l)"
+}

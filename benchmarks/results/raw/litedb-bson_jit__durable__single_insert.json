@@ -1,0 +1,45 @@
+{
+  "mode": "litedb-bson",
+  "durability": "durable",
+  "count_requested": 10000,
+  "scenario_requested": "single_insert",
+  "seed": 42,
+  "runtime_mode": "jit",
+  "is_dynamic_code_compiled": true,
+  "framework": ".NET 10.0.15",
+  "gc_server": false,
+  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/LiteDB.AOT.Comparison.dll --mode litedb-bson --durability durable --count 10000 --scenario single_insert --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/litedb-bson_jit__durable__single_insert.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true",
+  "processor_count": 10,
+  "process_working_set_before_bytes": 33669120,
+  "mapping": "bson-only",
+  "durability_settings": "LiteDB/NanoDB: Pragma(CHECKPOINT, 0) + explicit BeginTrans/op/Commit + Checkpoint() per write op (per batch of 1000 for insert_batch). Engine fact verified from source: WAL pages written via stream.Write without fsync (DiskService.WriteLogDisk lines 167-208); FileStream.Flush(true) (fsync) happens in WriteDataDisk (DiskService.cs:305) triggered by Checkpoint().",
+  "startup_open_and_first_op_ms": -4249152.012583,
+  "scenarios": {
+    "single_insert": {
+      "scenario": "single_insert",
+      "effective_write_ops": 500,
+      "ops_note": "Durable single_insert limited to 1,000 ops (~5ms/checkpoint).",
+      "indexes": "Age ($.Age), Name ($.Name)",
+      "iterations": 500,
+      "elapsed_sec": 2.49983875,
+      "ops_per_sec": 200.01290083210367,
+      "p50_ms": 5.051813,
+      "p95_ms": 6.110121,
+      "p99_ms": 8.764048,
+      "min_ms": 3.493875,
+      "max_ms": 10.008209,
+      "mean_ms": 4.999297117999999,
+      "alloc_bytes_total": 23686872,
+      "alloc_bytes_per_op": 47373.744,
+      "latency_sample_unit": "ops",
+      "db_size_after_scenario": {
+        "data_file_bytes": 196608,
+        "wal_or_log_file_bytes": 0,
+        "total_bytes": 196608
+      }
+    }
+  },
+  "success": true,
+  "process_peak_working_set_bytes": 66240512,
+  "peak_rss_bytes_note": "Environment.WorkingSet at exit (peak RSS also collected by macOS runner via Mach/task_info or /usr/bin/time -l)"
+}

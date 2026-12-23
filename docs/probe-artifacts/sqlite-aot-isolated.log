@@ -1,0 +1,102 @@
+START main; arch=Arm64
+Assembly Microsoft.Data.Sqlite: Microsoft.Data.Sqlite, Version=10.0.16.0, Culture=neutral, PublicKeyToken=adb9793829ddae60
+Assembly SQLitePCLRaw.core: SQLitePCLRaw.core, Version=3.0.5.3129, Culture=neutral, PublicKeyToken=1488e028ca7ab535
+SQLITE open_and_version: FAIL
+System.TypeInitializationException: A type initializer threw an exception. To determine which type, inspect the InnerException's StackTrace property.
+ ---> System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation.
+ ---> System.DllNotFoundException: Unable to load shared library 'e_sqlite3' or one of its dependencies. In order to help diagnose loading problems, consider setting the DYLD_PRINT_LIBRARIES environment variable: 
+dlopen(/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3.dylib, 0x0001): tried: '/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3.dylib' (no such file), '/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3.dylib' (no such file)
+dlopen(e_sqlite3.dylib, 0x0001): tried: 'e_sqlite3.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OSe_sqlite3.dylib' (no such file), '/usr/lib/e_sqlite3.dylib' (no such file, not in dyld cache), 'e_sqlite3.dylib' (no such file)
+dlopen(/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3.dylib, 0x0001): tried: '/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3.dylib' (no such file), '/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3.dylib' (no such file)
+dlopen(libe_sqlite3.dylib, 0x0001): tried: 'libe_sqlite3.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OSlibe_sqlite3.dylib' (no such file), '/usr/lib/libe_sqlite3.dylib' (no such file, not in dyld cache), 'libe_sqlite3.dylib' (no such file)
+dlopen(/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3, 0x0001): tried: '/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3' (no such file), '/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3' (no such file)
+dlopen(e_sqlite3, 0x0001): tried: 'e_sqlite3' (no such file), '/System/Volumes/Preboot/Cryptexes/OSe_sqlite3' (no such file), '/usr/lib/e_sqlite3' (no such file, not in dyld cache), 'e_sqlite3' (no such file)
+dlopen(/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3, 0x0001): tried: '/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3' (no such file), '/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3' (no such file)
+dlopen(libe_sqlite3, 0x0001): tried: 'libe_sqlite3' (no such file), '/System/Volumes/Preboot/Cryptexes/OSlibe_sqlite3' (no such file), '/usr/lib/libe_sqlite3' (no such file, not in dyld cache), 'libe_sqlite3' (no such file)
+
+   at System.Runtime.InteropServices.NativeLibrary.LoadLibErrorTracker.Throw(String) + 0x50
+   at Internal.Runtime.CompilerHelpers.InteropHelpers.FixupModuleCell(InteropHelpers.ModuleFixupCell*) + 0x138
+   at Internal.Runtime.CompilerHelpers.InteropHelpers.ResolvePInvokeSlow(InteropHelpers.MethodFixupCell*) + 0x40
+   at SQLitePCL.SQLite3Provider_e_sqlite3.NativeMethods.sqlite3_libversion_number() + 0x2c
+   at SQLitePCL.raw.SetProvider(ISQLite3Provider) + 0x18
+   at SqliteProbe!<BaseAddress>+0x1c8b1c
+   at System.Reflection.DynamicInvokeInfo.Invoke(Object, IntPtr, Object[], BinderBundle, Boolean) + 0x114
+   --- End of inner exception stack trace ---
+   at System.Reflection.DynamicInvokeInfo.Invoke(Object, IntPtr, Object[], BinderBundle, Boolean) + 0x208
+   at Internal.Reflection.Execution.MethodInvokers.StaticMethodInvoker.Invoke(Object, Object[], BinderBundle, Boolean) + 0x2c
+   at Internal.Reflection.Core.Execution.MethodBaseInvoker.Invoke(Object, Object[], Binder, BindingFlags, CultureInfo) + 0x54
+   at System.Reflection.Runtime.MethodInfos.RuntimeMethodInfo.Invoke(Object, BindingFlags, Binder, Object[], CultureInfo) + 0x6c
+   at Microsoft.Data.Sqlite.SqliteConnection..cctor() + 0xf0
+   at System.Runtime.CompilerServices.ClassConstructorRunner.EnsureClassConstructorRun(StaticClassConstructionContext*) + 0xbc
+   --- End of inner exception stack trace ---
+   at System.Runtime.CompilerServices.ClassConstructorRunner.EnsureClassConstructorRun(StaticClassConstructionContext*) + 0x16c
+   at System.Runtime.CompilerServices.ClassConstructorRunner.CheckStaticClassConstructionReturnNonGCStaticBase(StaticClassConstructionContext*, IntPtr) + 0x14
+   at Microsoft.Data.Sqlite.SqliteConnection..ctor(String) + 0x60
+   at Program.<>c__DisplayClass0_0.<Main>b__1() + 0x3c
+   at Program.<>c__DisplayClass0_0.<Main>g__Run|0(String, Action) + 0x34
+SQLITE insert_crud: FAIL
+System.TypeInitializationException: A type initializer threw an exception. To determine which type, inspect the InnerException's StackTrace property.
+ ---> System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation.
+ ---> System.DllNotFoundException: Unable to load shared library 'e_sqlite3' or one of its dependencies. In order to help diagnose loading problems, consider setting the DYLD_PRINT_LIBRARIES environment variable: 
+dlopen(/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3.dylib, 0x0001): tried: '/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3.dylib' (no such file), '/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3.dylib' (no such file)
+dlopen(e_sqlite3.dylib, 0x0001): tried: 'e_sqlite3.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OSe_sqlite3.dylib' (no such file), '/usr/lib/e_sqlite3.dylib' (no such file, not in dyld cache), 'e_sqlite3.dylib' (no such file)
+dlopen(/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3.dylib, 0x0001): tried: '/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3.dylib' (no such file), '/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3.dylib' (no such file)
+dlopen(libe_sqlite3.dylib, 0x0001): tried: 'libe_sqlite3.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OSlibe_sqlite3.dylib' (no such file), '/usr/lib/libe_sqlite3.dylib' (no such file, not in dyld cache), 'libe_sqlite3.dylib' (no such file)
+dlopen(/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3, 0x0001): tried: '/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3' (no such file), '/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3' (no such file)
+dlopen(e_sqlite3, 0x0001): tried: 'e_sqlite3' (no such file), '/System/Volumes/Preboot/Cryptexes/OSe_sqlite3' (no such file), '/usr/lib/e_sqlite3' (no such file, not in dyld cache), 'e_sqlite3' (no such file)
+dlopen(/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3, 0x0001): tried: '/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3' (no such file), '/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3' (no such file)
+dlopen(libe_sqlite3, 0x0001): tried: 'libe_sqlite3' (no such file), '/System/Volumes/Preboot/Cryptexes/OSlibe_sqlite3' (no such file), '/usr/lib/libe_sqlite3' (no such file, not in dyld cache), 'libe_sqlite3' (no such file)
+
+   at System.Runtime.InteropServices.NativeLibrary.LoadLibErrorTracker.Throw(String) + 0x50
+   at Internal.Runtime.CompilerHelpers.InteropHelpers.FixupModuleCell(InteropHelpers.ModuleFixupCell*) + 0x138
+   at Internal.Runtime.CompilerHelpers.InteropHelpers.ResolvePInvokeSlow(InteropHelpers.MethodFixupCell*) + 0x40
+   at SQLitePCL.SQLite3Provider_e_sqlite3.NativeMethods.sqlite3_libversion_number() + 0x2c
+   at SQLitePCL.raw.SetProvider(ISQLite3Provider) + 0x18
+   at SqliteProbe!<BaseAddress>+0x1c8b1c
+   at System.Reflection.DynamicInvokeInfo.Invoke(Object, IntPtr, Object[], BinderBundle, Boolean) + 0x114
+   --- End of inner exception stack trace ---
+   at System.Reflection.DynamicInvokeInfo.Invoke(Object, IntPtr, Object[], BinderBundle, Boolean) + 0x208
+   at Internal.Reflection.Execution.MethodInvokers.StaticMethodInvoker.Invoke(Object, Object[], BinderBundle, Boolean) + 0x2c
+   at Internal.Reflection.Core.Execution.MethodBaseInvoker.Invoke(Object, Object[], Binder, BindingFlags, CultureInfo) + 0x54
+   at System.Reflection.Runtime.MethodInfos.RuntimeMethodInfo.Invoke(Object, BindingFlags, Binder, Object[], CultureInfo) + 0x6c
+   at Microsoft.Data.Sqlite.SqliteConnection..cctor() + 0xf0
+   at System.Runtime.CompilerServices.ClassConstructorRunner.EnsureClassConstructorRun(StaticClassConstructionContext*) + 0xbc
+   --- End of inner exception stack trace ---
+   at System.Runtime.CompilerServices.ClassConstructorRunner.EnsureClassConstructorRun(StaticClassConstructionContext*) + 0xc8
+   at System.Runtime.CompilerServices.ClassConstructorRunner.CheckStaticClassConstructionReturnNonGCStaticBase(StaticClassConstructionContext*, IntPtr) + 0x14
+   at Microsoft.Data.Sqlite.SqliteConnection..ctor(String) + 0x60
+   at Program.<>c__DisplayClass0_0.<Main>b__2() + 0x3c
+   at Program.<>c__DisplayClass0_0.<Main>g__Run|0(String, Action) + 0x34
+SQLITE query_parameters_and_tx: FAIL
+System.TypeInitializationException: A type initializer threw an exception. To determine which type, inspect the InnerException's StackTrace property.
+ ---> System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation.
+ ---> System.DllNotFoundException: Unable to load shared library 'e_sqlite3' or one of its dependencies. In order to help diagnose loading problems, consider setting the DYLD_PRINT_LIBRARIES environment variable: 
+dlopen(/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3.dylib, 0x0001): tried: '/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3.dylib' (no such file), '/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3.dylib' (no such file)
+dlopen(e_sqlite3.dylib, 0x0001): tried: 'e_sqlite3.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OSe_sqlite3.dylib' (no such file), '/usr/lib/e_sqlite3.dylib' (no such file, not in dyld cache), 'e_sqlite3.dylib' (no such file)
+dlopen(/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3.dylib, 0x0001): tried: '/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3.dylib' (no such file), '/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3.dylib' (no such file)
+dlopen(libe_sqlite3.dylib, 0x0001): tried: 'libe_sqlite3.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OSlibe_sqlite3.dylib' (no such file), '/usr/lib/libe_sqlite3.dylib' (no such file, not in dyld cache), 'libe_sqlite3.dylib' (no such file)
+dlopen(/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3, 0x0001): tried: '/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3' (no such file), '/private/tmp/nanodb-m0/sqlite-aot-isolated/e_sqlite3' (no such file)
+dlopen(e_sqlite3, 0x0001): tried: 'e_sqlite3' (no such file), '/System/Volumes/Preboot/Cryptexes/OSe_sqlite3' (no such file), '/usr/lib/e_sqlite3' (no such file, not in dyld cache), 'e_sqlite3' (no such file)
+dlopen(/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3, 0x0001): tried: '/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3' (no such file), '/private/tmp/nanodb-m0/sqlite-aot-isolated/libe_sqlite3' (no such file)
+dlopen(libe_sqlite3, 0x0001): tried: 'libe_sqlite3' (no such file), '/System/Volumes/Preboot/Cryptexes/OSlibe_sqlite3' (no such file), '/usr/lib/libe_sqlite3' (no such file, not in dyld cache), 'libe_sqlite3' (no such file)
+
+   at System.Runtime.InteropServices.NativeLibrary.LoadLibErrorTracker.Throw(String) + 0x50
+   at Internal.Runtime.CompilerHelpers.InteropHelpers.FixupModuleCell(InteropHelpers.ModuleFixupCell*) + 0x138
+   at Internal.Runtime.CompilerHelpers.InteropHelpers.ResolvePInvokeSlow(InteropHelpers.MethodFixupCell*) + 0x40
+   at SQLitePCL.SQLite3Provider_e_sqlite3.NativeMethods.sqlite3_libversion_number() + 0x2c
+   at SQLitePCL.raw.SetProvider(ISQLite3Provider) + 0x18
+   at SqliteProbe!<BaseAddress>+0x1c8b1c
+   at System.Reflection.DynamicInvokeInfo.Invoke(Object, IntPtr, Object[], BinderBundle, Boolean) + 0x114
+   --- End of inner exception stack trace ---
+   at System.Reflection.DynamicInvokeInfo.Invoke(Object, IntPtr, Object[], BinderBundle, Boolean) + 0x208
+   at Internal.Reflection.Execution.MethodInvokers.StaticMethodInvoker.Invoke(Object, Object[], BinderBundle, Boolean) + 0x2c
+   at Internal.Reflection.Core.Execution.MethodBaseInvoker.Invoke(Object, Object[], Binder, BindingFlags, CultureInfo) + 0x54
+   at System.Reflection.Runtime.MethodInfos.RuntimeMethodInfo.Invoke(Object, BindingFlags, Binder, Object[], CultureInfo) + 0x6c
+   at Microsoft.Data.Sqlite.SqliteConnection..cctor() + 0xf0
+   at System.Runtime.CompilerServices.ClassConstructorRunner.EnsureClassConstructorRun(StaticClassConstructionContext*) + 0xbc
+   --- End of inner exception stack trace ---
+   at System.Runtime.CompilerServices.ClassConstructorRunner.EnsureClassConstructorRun(StaticClassConstructionContext*) + 0xc8
+   at System.Runtime.CompilerServices.ClassConstructorRunner.CheckStaticClassConstructionReturnNonGCStaticBase(StaticClassConstructionContext*, IntPtr) + 0x14
+   at Microsoft.Data.Sqlite.SqliteConnection..ctor(String) + 0x60
+   at Program.<>c__DisplayClass0_0.<Main>b__3() + 0x50
+   at Program.<>c__DisplayClass0_0.<Main>g__Run|0(String, Action) + 0x34

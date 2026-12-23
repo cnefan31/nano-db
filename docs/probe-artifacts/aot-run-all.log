@@ -1,0 +1,95 @@
+ASSEMBLY: LiteDB, Version=5.0.21.0, Culture=neutral, PublicKeyToken=4ee40123013c9f27, Location='', ProcessPath=/private/tmp/nanodb-m0/publish-aot/LiteDbProbe
+FILE_VERSION: , ProductVersion=
+MAPPER_GLOBAL_HASH: 37340471
+PROCESS_ARCH: Arm64, Framework=.NET 10.0.15
+SCENARIO crud_poco_mapper: FAIL
+System.InvalidCastException: Specified cast is not valid.
+   at System.Convert.ToInt32(Object value) + 0x28
+   at Program.CrudPoco(String) + 0x108
+   at Program.Main(String[] args) + 0xa18
+SCENARIO ensure_index: FAIL
+LiteDB.LiteException: Failed to create instance for type 'Person' from assembly 'Person, LiteDbProbe, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null'. Checks if the class has a public constructor with no parameters.
+ ---> System.ArgumentException: Type 'Person' does not have a default constructor (Parameter 'type')
+   at System.Linq.Expressions.Expression.New(Type) + 0x180
+   at LiteDB.Reflection.CreateClass(Type) + 0x90
+   at LiteDB.Reflection.CreateInstance(Type) + 0x230
+   --- End of inner exception stack trace ---
+   at LiteDB.Reflection.CreateInstance(Type) + 0x2e0
+   at LiteDB.BsonMapper.Deserialize(Type, BsonValue) + 0x2bc
+   at LiteDB.LiteQueryable`1.<ToEnumerable>b__27_2(BsonDocument) + 0x4c
+   at System.Linq.Enumerable.IEnumerableSelectIterator`2.MoveNext() + 0x90
+   at System.Collections.Generic.List`1..ctor(IEnumerable`1) + 0x90
+   at System.Linq.Enumerable.ToList[TSource](IEnumerable`1) + 0x30
+   at Program.EnsureIndexTest(String) + 0x294
+   at Program.Main(String[] args) + 0xa18
+SCENARIO where_string: FAIL
+LiteDB.LiteException: Failed to create instance for type 'Person' from assembly 'Person, LiteDbProbe, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null'. Checks if the class has a public constructor with no parameters.
+ ---> System.ArgumentException: Type 'Person' does not have a default constructor (Parameter 'type')
+   at System.Linq.Expressions.Expression.New(Type) + 0x180
+   at LiteDB.Reflection.CreateClass(Type) + 0x90
+   at LiteDB.Reflection.CreateInstance(Type) + 0x230
+   --- End of inner exception stack trace ---
+   at LiteDB.Reflection.CreateInstance(Type) + 0x2e0
+   at LiteDB.BsonMapper.Deserialize(Type, BsonValue) + 0x2bc
+   at LiteDB.LiteQueryable`1.<ToEnumerable>b__27_2(BsonDocument) + 0x4c
+   at System.Linq.Enumerable.IEnumerableSelectIterator`2.MoveNext() + 0x90
+   at System.Collections.Generic.List`1..ctor(IEnumerable`1) + 0x90
+   at System.Linq.Enumerable.ToList[TSource](IEnumerable`1) + 0x30
+   at Program.WhereStringTest(String) + 0x188
+   at Program.Main(String[] args) + 0xa18
+SCENARIO linq_where_orderby_select: FAIL
+LiteDB.LiteException: Failed to create instance for type 'Person' from assembly 'Person, LiteDbProbe, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null'. Checks if the class has a public constructor with no parameters.
+ ---> System.ArgumentException: Type 'Person' does not have a default constructor (Parameter 'type')
+   at System.Linq.Expressions.Expression.New(Type) + 0x180
+   at LiteDB.Reflection.CreateClass(Type) + 0x90
+   at LiteDB.Reflection.CreateInstance(Type) + 0x230
+   --- End of inner exception stack trace ---
+   at LiteDB.Reflection.CreateInstance(Type) + 0x2e0
+   at LiteDB.BsonMapper.Deserialize(Type, BsonValue) + 0x2bc
+   at LiteDB.LiteQueryable`1.<ToEnumerable>b__27_2(BsonDocument) + 0x4c
+   at System.Linq.Enumerable.IEnumerableSelectIterator`2.MoveNext() + 0x90
+   at System.Linq.Enumerable.IEnumerableWhereIterator`1.MoveNext() + 0x6c
+   at System.Linq.Enumerable.<ToArray>g__EnumerableToArray|324_0[TSource](IEnumerable`1) + 0x120
+   at System.Linq.Enumerable.OrderedIterator`2.MoveNext() + 0x48
+   at System.Linq.Enumerable.IEnumerableSelectIterator`2.MoveNext() + 0x64
+   at System.Collections.Generic.List`1..ctor(IEnumerable`1) + 0x80
+   at System.Linq.Enumerable.ToList[TSource](IEnumerable`1) + 0x2c
+   at Program.LinqTest(String) + 0x878
+   at Program.Main(String[] args) + 0xa18
+SCENARIO include_reference: FAIL
+LiteDB.LiteException: There is no _id field mapped in your type: Author
+   at LiteDB.BsonMapper.<>c__DisplayClass52_0.<RegisterDbRefItem>b__0(Object, BsonMapper) + 0x264
+   at LiteDB.BsonMapper.SerializeObject(Type, Object, Int32) + 0x270
+   at LiteDB.BsonMapper.Serialize(Type, Object, Int32) + 0x5c0
+   at LiteDB.BsonMapper.ToDocument(Type, Object) + 0x3c
+   at LiteDB.BsonMapper.ToDocument[T](T entity) + 0x38
+   at LiteDB.LiteCollection`1.Insert(T) + 0x64
+   at Program.IncludeReferenceTest(String) + 0x158
+   at Program.Main(String[] args) + 0xa18
+SCENARIO include_lazy_dbref: FAIL
+LiteDB.LiteException: There is no _id field mapped in your type: Author
+   at LiteDB.BsonMapper.<>c__DisplayClass52_0.<RegisterDbRefItem>b__0(Object, BsonMapper) + 0x264
+   at LiteDB.BsonMapper.SerializeObject(Type, Object, Int32) + 0x270
+   at LiteDB.BsonMapper.Serialize(Type, Object, Int32) + 0x5c0
+   at LiteDB.BsonMapper.ToDocument(Type, Object) + 0x3c
+   at LiteDB.BsonMapper.ToDocument[T](T entity) + 0x38
+   at LiteDB.LiteCollection`1.Insert(T) + 0x64
+   at Program.IncludeLazyDbRefTest(String) + 0x14c
+   at Program.Main(String[] args) + 0xa18
+SCENARIO transactions: FAIL
+System.Exception: Assertion failed: committed doc missing
+   at Program.AssertTrue(Boolean, String) + 0x58
+   at Program.TransactionsTest(String) + 0x1f8
+   at Program.Main(String[] args) + 0xa18
+SCENARIO filestorage_upload_openread: FAIL
+LiteDB.LiteException: File 'file1' not found.
+   at LiteDB.LiteStorage`1.OpenRead(TFileId) + 0x40
+   at Program.FileStorageTest(String) + 0x194
+   at Program.Main(String[] args) + 0xa18
+SCENARIO types_enum_nullable_collections_dict: FAIL
+System.NullReferenceException: Object reference not set to an instance of an object.
+   at Program.TypesTest(String) + 0x3f4
+   at Program.Main(String[] args) + 0xa18
+SCENARIO bsonexpr_execute_and_scalar: PASS
+BsonExpression.Methods count = 110
+SCENARIO bsonexpr_static_ctor_only: PASS

@@ -1,0 +1,9 @@
+<Project TreatAsLocalProperty="PublishAot;IsAotCompatible;IlcTreatWarningsAsErrors;TrimmerSingleWarn">
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <Deterministic>true</Deterministic>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+</Project>

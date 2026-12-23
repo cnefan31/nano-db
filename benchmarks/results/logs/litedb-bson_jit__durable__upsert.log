@@ -1,0 +1,26 @@
+CMD: /usr/bin/time -l dotnet exec /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/LiteDB.AOT.Comparison.dll --mode litedb-bson --durability durable --count 10000 --scenario upsert --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/litedb-bson_jit__durable__upsert.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true
+CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit
+EXIT: 0
+--- STDOUT ---
+[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-litedb-bson-durable-upsert-8531170351f449e4856c3ee97067076c.db
+RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/litedb-bson_jit__durable__upsert.json
+
+--- STDERR ---
+        3.22 real         1.18 user         0.22 sys
+            78675968  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                6938  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                1990  voluntary context switches
+                 751  involuntary context switches
+         10352642055  instructions retired
+          3607217488  cycles elapsed
+            60376512  peak memory footprint

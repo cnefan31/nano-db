@@ -1,0 +1,18 @@
+/private/tmp/nanodb-m0/LiteDbProbe/Program.cs(122,9): warning CS8602: 解引用可能出现空引用。 [/private/tmp/nanodb-m0/LiteDbProbe/LiteDbProbe.csproj]
+ASSEMBLY: LiteDB, Version=5.0.21.0, Culture=neutral, PublicKeyToken=4ee40123013c9f27, Location='/private/tmp/nanodb-m0/LiteDbProbe/bin/Release/net10.0/LiteDB.dll', ProcessPath=/private/tmp/nanodb-m0/LiteDbProbe/bin/Release/net10.0/LiteDbProbe
+FILE_VERSION: 5.0.21, ProductVersion=5.0.21+391cc9318c5be6e56cb71b3ce14b1ed9cb324763
+MAPPER_GLOBAL_HASH: 32001227
+PROCESS_ARCH: Arm64, Framework=.NET 10.0.15
+SCENARIO crud_poco_mapper: PASS
+SCENARIO ensure_index: PASS
+SCENARIO where_string: PASS
+SCENARIO linq_where_orderby_select: PASS
+SCENARIO include_reference: PASS
+SCENARIO include_lazy_dbref: PASS
+SCENARIO transactions: PASS
+SCENARIO filestorage_upload_openread: PASS
+Enum LINQ Find (default EnumAsInteger=false) returned 1 docs
+SCENARIO types_enum_nullable_collections_dict: PASS
+SCENARIO bsonexpr_execute_and_scalar: PASS
+BsonExpression.Methods count = 110
+SCENARIO bsonexpr_static_ctor_only: PASS

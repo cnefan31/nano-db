@@ -1,0 +1,221 @@
+{
+  "config": {
+    "tool": "custom Stopwatch + GC.GetAllocatedBytesForCurrentThread harness (no BenchmarkDotNet)",
+    "harness_file": "benchmarks/LiteDB.AOT.Benchmarks/Program.cs",
+    "framework": ".NET 10.0.15",
+    "is_dynamic_code_supported": true,
+    "is_dynamic_code_compiled": true,
+    "runtime_mode": "jit",
+    "gc_server": false,
+    "invariant_globalization": true,
+    "doc_count": 10000,
+    "rounds": 3,
+    "seed": 42,
+    "entity": "BenchUser { Id(int), Name(string), Age(int), CreatedAt(DateTime), Tags(List<string>, 2 items), Address(City, Zip) }",
+    "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/micro-jit/LiteDB.AOT.Benchmarks.dll --out benchmarks/results/raw/micro-jit.json"
+  },
+  "mapping": {
+    "generated_write": {
+      "rounds_ops_per_sec": [
+        917539.9506069893,
+        1084745.7627118644,
+        1149634.600138692
+      ],
+      "median_ops_per_sec": 1084745.7627118644,
+      "p50_ms": 0.000625,
+      "p95_ms": 0.000792,
+      "p99_ms": 0.000875,
+      "mean_ms": 0.0008913203999998207,
+      "alloc_bytes_per_op": 1208,
+      "alloc_bytes_per_op_rounds": [
+        1208,
+        1208,
+        1208
+      ],
+      "latency_samples": 30000,
+      "checksum": 180000
+    },
+    "manual_write": {
+      "rounds_ops_per_sec": [
+        920527.7975000859,
+        949814.1925985729,
+        1068395.1305541457
+      ],
+      "median_ops_per_sec": 949814.1925985729,
+      "p50_ms": 0.000584,
+      "p95_ms": 0.00075,
+      "p99_ms": 0.000875,
+      "mean_ms": 0.0010018907666663624,
+      "alloc_bytes_per_op": 1208,
+      "alloc_bytes_per_op_rounds": [
+        1208,
+        1208,
+        1208
+      ],
+      "latency_samples": 30000,
+      "checksum": 180000
+    },
+    "generated_read": {
+      "rounds_ops_per_sec": [
+        1406041.2248475044,
+        1616150.6459269286,
+        1693695.2195452428
+      ],
+      "median_ops_per_sec": 1616150.6459269286,
+      "p50_ms": 0.000542,
+      "p95_ms": 0.000667,
+      "p99_ms": 0.000792,
+      "mean_ms": 0.0005813075666665672,
+      "alloc_bytes_per_op": 336,
+      "alloc_bytes_per_op_rounds": [
+        336,
+        336,
+        336
+      ],
+      "latency_samples": 30000,
+      "checksum": 150075000
+    },
+    "manual_read": {
+      "rounds_ops_per_sec": [
+        1283532.280836863,
+        1338255.078644567,
+        1415236.2637875855
+      ],
+      "median_ops_per_sec": 1338255.078644567,
+      "p50_ms": 0.000708,
+      "p95_ms": 0.000792,
+      "p99_ms": 0.000917,
+      "mean_ms": 0.0007236840999999116,
+      "alloc_bytes_per_op": 280,
+      "alloc_bytes_per_op_rounds": [
+        280,
+        280,
+        280
+      ],
+      "latency_samples": 30000,
+      "checksum": 150075000
+    },
+    "generated_write_then_read": {
+      "rounds_ops_per_sec": [
+        605224.5891614443,
+        689391.7296845391,
+        762897.7205150139
+      ],
+      "median_ops_per_sec": 689391.7296845391,
+      "p50_ms": 0.001167,
+      "p95_ms": 0.001375,
+      "p99_ms": 0.001417,
+      "mean_ms": 0.0014110697333331978,
+      "alloc_bytes_per_op": 1544,
+      "alloc_bytes_per_op_rounds": [
+        1544,
+        1544,
+        1544
+      ],
+      "latency_samples": 30000,
+      "checksum": 150015000
+    },
+    "manual_write_then_read": {
+      "rounds_ops_per_sec": [
+        606213.7025756746,
+        688282.5945170308,
+        700255.5932915515
+      ],
+      "median_ops_per_sec": 688282.5945170308,
+      "p50_ms": 0.001292,
+      "p95_ms": 0.0015,
+      "p99_ms": 0.001583,
+      "mean_ms": 0.001490751899999628,
+      "alloc_bytes_per_op": 1488,
+      "alloc_bytes_per_op_rounds": [
+        1488,
+        1488,
+        1488
+      ],
+      "latency_samples": 30000,
+      "checksum": 150015000
+    }
+  },
+  "expression": {
+    "expression": "$.Age > 18 AND UPPER($.Name) LIKE 'A%'",
+    "steady_state_preparsed": {
+      "rounds_ops_per_sec": [
+        1246993.032177034,
+        1389122.1456491791,
+        1688226.7288496846
+      ],
+      "median_ops_per_sec": 1389122.1456491791,
+      "p50_ms": 0.000542,
+      "p95_ms": 0.00075,
+      "p99_ms": 0.000834,
+      "mean_ms": 0.0006854361999999263,
+      "alloc_bytes_per_op": 633.5696,
+      "alloc_bytes_per_op_rounds": [
+        633.5696,
+        633.5696,
+        633.5696
+      ],
+      "latency_samples": 30000,
+      "checksum": 4933,
+      "matched_docs_of_10000": 4933
+    },
+    "cold_parse_plus_eval_per_doc": {
+      "rounds_ops_per_sec": [
+        111424.49249625683,
+        131951.8711355915,
+        136863.88880783506
+      ],
+      "median_ops_per_sec": 131951.8711355915,
+      "p50_ms": 0.006958,
+      "p95_ms": 0.009583,
+      "p99_ms": 0.010709,
+      "mean_ms": 0.007934140333333254,
+      "alloc_bytes_per_op": 6787.4088,
+      "alloc_bytes_per_op_rounds": [
+        6787.4088,
+        6787.4088,
+        6787.4088
+      ],
+      "latency_samples": 30000,
+      "checksum": 4933,
+      "matched_docs_of_10000": 4933,
+      "note": "BsonExpression.Create(ExprText) called fresh inside timed loop on every document (parse cost included per doc)."
+    },
+    "cold_parse_once_plus_eval_batch": {
+      "median_batch_ops_per_sec_including_single_parse": 1522987.5166805207,
+      "rounds_batch_ops_per_sec": [
+        1755040.2562358775,
+        1522987.5166805207,
+        1307680.9912221914
+      ],
+      "parse_ms_per_round": [
+        0.073833,
+        0.070792,
+        0.069041
+      ],
+      "median_parse_ms": 0.070792,
+      "alloc_bytes_per_doc_amortized": 634.352,
+      "note": "Parse expression once per cold query, then evaluate over all 10,000 docs (realistic cold-query batch execution)."
+    },
+    "function_dispatch_upper_only": {
+      "rounds_ops_per_sec": [
+        4543302.672098034,
+        4612990.827990336,
+        4765403.929933312
+      ],
+      "median_ops_per_sec": 4612990.827990336,
+      "p50_ms": 0.000167,
+      "p95_ms": 0.00025,
+      "p99_ms": 0.000375,
+      "mean_ms": 0.00019645286666668678,
+      "alloc_bytes_per_op": 227.6224,
+      "alloc_bytes_per_op_rounds": [
+        227.6224,
+        227.6224,
+        227.6224
+      ],
+      "latency_samples": 30000,
+      "checksum": 90150
+    }
+  }
+}

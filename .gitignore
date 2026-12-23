@@ -1,0 +1,14 @@
+bin/
+obj/
+artifacts/
+*.user
+*.suo
+.DS_Store
+publish/
+.vs/
+.idea/
+benchmarks/results/raw/*.tmp
+TestResults/
+benchmarks/results/publish/
+__pycache__/
+*.pyc

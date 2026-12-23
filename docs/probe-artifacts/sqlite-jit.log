@@ -1,0 +1,9 @@
+START main; arch=Arm64
+Assembly Microsoft.Data.Sqlite: Microsoft.Data.Sqlite, Version=10.0.16.0, Culture=neutral, PublicKeyToken=adb9793829ddae60
+Assembly SQLitePCLRaw.core: SQLitePCLRaw.core, Version=3.0.5.3129, Culture=neutral, PublicKeyToken=1488e028ca7ab535
+sqlite_version = 3.53.4
+SQLITE open_and_version: PASS
+SQLITE insert_crud: PASS
+row: 1 Alice 31
+row: 2 Carol 25
+SQLITE query_parameters_and_tx: PASS

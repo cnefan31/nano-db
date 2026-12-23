@@ -1,0 +1,13 @@
+[
+  {"Name": "crud_poco_mapper", "Pass": true, "Detail": "OK"},
+  {"Name": "ensure_index", "Pass": true, "Detail": "OK"},
+  {"Name": "where_string", "Pass": true, "Detail": "OK"},
+  {"Name": "linq_where_orderby_select", "Pass": true, "Detail": "OK"},
+  {"Name": "include_reference", "Pass": true, "Detail": "OK"},
+  {"Name": "include_lazy_dbref", "Pass": true, "Detail": "OK"},
+  {"Name": "transactions", "Pass": true, "Detail": "OK"},
+  {"Name": "filestorage_upload_openread", "Pass": true, "Detail": "OK"},
+  {"Name": "types_enum_nullable_collections_dict", "Pass": true, "Detail": "OK"},
+  {"Name": "bsonexpr_execute_and_scalar", "Pass": true, "Detail": "OK"},
+  {"Name": "bsonexpr_static_ctor_only", "Pass": true, "Detail": "OK"}
+]
