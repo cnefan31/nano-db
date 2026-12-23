@@ -122,20 +122,17 @@ namespace LiteDB.AOT
                 Select = "$",
                 Limit = 1
             };
-            q.Where.Add(BsonExpression.Create("$.`_id` = @0".Replace("$.`_id`", "$._id"), new BsonDocument { ["0"] = id }));
+            q.Where.Add(BsonExpression.Create("$._id = @0", new BsonDocument { ["0"] = id }));
 
             using (var reader = _engine.Query(_name, q))
             {
-                var arr = new List<BsonDocument>();
-                while (reader.Read())
+                if (reader.Read())
                 {
-                    arr.Add(reader.Current.AsDocument);
+                    return _schema.Converter.Read(reader.Current.AsDocument);
                 }
-                return arr.Count == 0 ? null : _schema.Converter.Read(arr[0]);
+                return null;
             }
         }
-
-        public T FindById(T id) => FindById(BsonValueHelper.ToBsonValue(id));
 
         public T FindById(object id) => FindById(BsonValueHelper.ToBsonValue(id));
 
@@ -194,6 +191,28 @@ namespace LiteDB.AOT
         }
 
         public long Count() => Count((NanoQuery)null);
+
+        /// <summary>Counts documents after applying filter + skip/take (used by NanoFind.Count/Any).</summary>
+        internal long CountInternal(NanoQuery query, int skip, int take)
+        {
+            var q = new global::LiteDB.AOT.Query
+            {
+                Select = BsonExpression.Create("COUNT(*)")
+            };
+            if (query?.Filter != null) q.Where.Add(query.Filter);
+            if (skip > 0) q.Offset = skip;
+            if (take >= 0) q.Limit = take;
+
+            using (var reader = _engine.Query(_name, q))
+            {
+                if (reader.Read())
+                {
+                    var d = reader.Current.AsDocument;
+                    foreach (var el in d.GetElements()) return el.Value.AsInt64;
+                }
+                return 0;
+            }
+        }
 
         public bool Exists(NanoQuery query = null) => FindOne(query) != null;
 
@@ -256,9 +275,8 @@ namespace LiteDB.AOT
 
         public int DeleteMany(NanoQuery query)
         {
-            if (query?.Filter == null)
-                return _engine.DeleteMany(_name, BsonExpression.Create("$.Id != null OR $._id != null"));
-            return _engine.DeleteMany(_name, query.Filter);
+            // null query means "no filter" and deletes every document in the collection (matches LiteDB DeleteMany(null) semantics)
+            return _engine.DeleteMany(_name, query?.Filter);
         }
 
         public int DeleteMany(string predicate, params BsonValue[] args) =>
@@ -274,46 +292,6 @@ namespace LiteDB.AOT
         /// Explicitly resolves a foreign-key field (e.g. "CustomerId") on a batch of documents against target collection's Id.
         /// Avoids N+1 queries and never uses reflection/proxies.
         /// </summary>
-        public Dictionary<BsonValue, List<TSource>> LoadRelatedMany<TSource>(IEnumerable<TSource> parents, Func<TSource, BsonValue> foreignKeySelector, string parentKeyField = "_id")
-            where TSource : class
-        {
-            if (parents == null) throw new ArgumentNullException(nameof(parents));
-            if (foreignKeySelector == null) throw new ArgumentNullException(nameof(foreignKeySelector));
-
-            var lookup = new Dictionary<BsonValue, List<TSource>>(BsonValueEqualityComparer.Instance);
-            var keys = new HashSet<BsonValue>(BsonValueEqualityComparer.Instance);
-
-            foreach (var p in parents)
-            {
-                var fk = foreignKeySelector(p);
-                if (fk == null || fk.IsNull) continue;
-                if (!lookup.TryGetValue(fk, out var list))
-                {
-                    list = new List<TSource>();
-                    lookup[fk] = list;
-                }
-                list.Add(p);
-                keys.Add(fk);
-            }
-
-            if (keys.Count == 0) return lookup;
-
-            var q = new global::LiteDB.AOT.Query { Select = "$" };
-            var keyArray = new BsonArray(keys);
-            q.Where.Add(BsonExpression.Create($"{(parentKeyField.StartsWith("$.") ? parentKeyField : "$." + parentKeyField)} IN @keys", new BsonDocument { ["keys"] = keyArray }));
-
-            foreach (var child in ExecuteTyped(q))
-            {
-                foreach (var p in parents)
-                {
-                    var fk = foreignKeySelector(p);
-                    // caller can map; here we attach nothing hidden — use LoadRelatedExplicit for assembled tuples
-                }
-            }
-
-            return lookup;
-        }
-
         public List<(TSource Parent, T Child)> LoadRelated<TSource>(IEnumerable<TSource> parents, Func<TSource, BsonValue> foreignKeySelector)
             where TSource : class
         {

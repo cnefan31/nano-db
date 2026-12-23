@@ -4,7 +4,7 @@
     <AssemblyName>LiteDB.AOT.Compat</AssemblyName>
     <RootNamespace>LiteDB.AOT.Compat</RootNamespace>
     <PackageId>LiteDB.AOT.Compat</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>cnefan31</Authors>
     <Description>JIT-only IQueryable/LINQ compatibility layer for LiteDB.AOT (not included in the AOT core package).</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

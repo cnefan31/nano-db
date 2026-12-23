@@ -40,9 +40,8 @@ namespace LiteDB.AOT
         {
             if (string.IsNullOrWhiteSpace(field)) throw new ArgumentNullException(nameof(field));
             var path = field.StartsWith("$", StringComparison.Ordinal) ? field : "$." + field;
-            var paramName = "__p" + Guid.NewGuid().ToString("N").Substring(0, 8);
-            // Use positional parameter syntax so Source stays deterministic? Source equality for index matching uses Left.Source == index.Expression ("$.Age"),
-            // so keep left side as plain path and right side as literal string when immutable or parameter. Use literal serialization for stable Source matching with index definitions.
+            // Left side stays a plain path so index matching (Left.Source == index.Expression) works;
+            // right side is a full-precision literal so the expression is immutable and index-selectable.
             var valueExpr = ToLiteral(BsonValueHelper.ToBsonValue(value));
             var expr = BsonExpression.Create($"{path} {op} {valueExpr}");
             return new NanoQuery(expr);
@@ -55,8 +54,16 @@ namespace LiteDB.AOT
             {
                 case BsonType.Int32: return value.AsInt32.ToString(CultureInfo.InvariantCulture);
                 case BsonType.Int64: return value.AsInt64.ToString(CultureInfo.InvariantCulture);
-                case BsonType.Double: return value.AsDouble.ToString("0.0########", CultureInfo.InvariantCulture);
-                case BsonType.Decimal: return value.AsDecimal.ToString(CultureInfo.InvariantCulture) + "m";
+                case BsonType.Double:
+                    var dbl = value.AsDouble;
+                    if (double.IsNaN(dbl)) return "DOUBLE('NaN')";
+                    if (double.IsPositiveInfinity(dbl)) return "DOUBLE('Infinity')";
+                    if (double.IsNegativeInfinity(dbl)) return "DOUBLE('-Infinity')";
+                    // round-trip precision: the parser formats Source with 8 decimals, but literals parse at full double precision
+                    return dbl.ToString("R", CultureInfo.InvariantCulture);
+                case BsonType.Decimal:
+                    // extended JSON literal is converted by DOCUMENT_INIT via invariant-culture DECIMAL(...), independent of DB collation
+                    return "{ \"$numberDecimal\": \"" + value.AsDecimal.ToString(CultureInfo.InvariantCulture) + "\" }";
                 case BsonType.Boolean: return value.AsBoolean ? "true" : "false";
                 case BsonType.String: return JsonSerializer.Serialize(value);
                 case BsonType.DateTime: return $"DATE('{value.AsDateTime.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture)}')";
@@ -77,18 +84,20 @@ namespace LiteDB.AOT
         public NanoQuery Skip(int count) => new NanoQuery(Filter, FieldName, OrderDirection, Math.Max(0, count), LimitValue);
         public NanoQuery Take(int count) => new NanoQuery(Filter, FieldName, OrderDirection, OffsetValue, Math.Max(0, count));
 
-        public NanoQuery And(NanoQuery other)
+        public NanoQuery And(NanoQuery other) => Combine(BsonExpressionType.And, other);
+
+        public NanoQuery Or(NanoQuery other) => Combine(BsonExpressionType.Or, other);
+
+        /// <summary>
+        /// Combines two filters at the AST level instead of re-parsing their Source strings.
+        /// Each side keeps its own parameter document (evaluated in its own parameter scope), so both
+        /// sides may use overlapping placeholder names such as @0 without clobbering each other.
+        /// </summary>
+        private NanoQuery Combine(BsonExpressionType type, NanoQuery other)
         {
             if (other?.Filter == null) return this;
             if (Filter == null) return other;
-            var combined = BsonExpression.Create($"({Filter.Source}) AND ({other.Filter.Source})");
-            return new NanoQuery(combined, FieldName, OrderDirection, OffsetValue, LimitValue);
-        }
-
-        public NanoQuery Or(NanoQuery other)
-        {
-            if (other == null) return this;
-            var combined = BsonExpression.Create($"({Filter.Source}) OR ({other.Filter.Source})");
+            var combined = BsonExpressionParser.CreateLogicExpression(type, Filter, other.Filter);
             return new NanoQuery(combined, FieldName, OrderDirection, OffsetValue, LimitValue);
         }
 
@@ -107,14 +116,17 @@ namespace LiteDB.AOT
         public static NanoQuery Eq(string field, object value) => NanoQuery.CreatePredicate(field, "=", value);
         public static NanoQuery NotEq(string field, object value) => NanoQuery.CreatePredicate(field, "!=", value);
         public static NanoQuery Like(string field, string pattern) => NanoQuery.CreatePredicate(field, "LIKE", pattern);
-        public static NanoQuery Between(string field, object start, object end)
+        // NOTE: named BetweenValues/InValues (not Between/In) because upstream Query already defines
+        // static helpers with those exact names taking BsonValue parameters, and overload resolution
+        // prefers BsonValue (better conversion target than object) which would silently return BsonExpression.
+        public static NanoQuery BetweenValues(string field, object start, object end)
         {
             var path = field.StartsWith("$", StringComparison.Ordinal) ? field : "$." + field;
             var s = NanoQuery.ToLiteral(BsonValueHelper.ToBsonValue(start));
             var e = NanoQuery.ToLiteral(BsonValueHelper.ToBsonValue(end));
             return new NanoQuery(BsonExpression.Create($"{path} BETWEEN {s} AND {e}"));
         }
-        public static NanoQuery In(string field, params object[] values) => InValues(field, values);
+        public static NanoQuery InValues(string field, params object[] values) => InValues(field, (IEnumerable<object>)values);
         public static NanoQuery InValues(string field, IEnumerable<object> values)
         {
             var path = field.StartsWith("$", StringComparison.Ordinal) ? field : "$." + field;

@@ -54,6 +54,9 @@
 ## 5. 查询语法支持
 
 - **字符串表达式（Tier-1）**：完整支持 LiteDB 字符串语法，由同一个 AST 解释器求值，内置全部 **110** 个上游方法重载（字符串/日期/数学/类型转换/聚合/JSON/EXTEND/COALESCE/IIF/MAP/FILTER/SORT/ANY/ALL/BETWEEN/IN/LIKE 等）。
-- **谓词构造器（Tier-2）**：`Query.Gt/Gte/Lt/Lte/Eq/NotEq/Like/Between/In/IsNull` 配合生成的 `<TypeName>Fields` 字段常量类与链式 `.OrderBy(...).Skip(...).Take(...).ToList()`。
+- **谓词构造器（Tier-2）**：`Query.Gt/Gte/Lt/Lte/Eq/NotEq/Like/BetweenValues/InValues/IsNull/StartsWithLike/ContainsLike` 配合生成的 `<TypeName>Fields` 字段常量类与链式 `.OrderBy(...).Skip(...).Take(...).ToList()`。
+  - 注意 `Between` / `In` 两个名字已被引擎原有静态助手 `Query.Between(string, BsonValue, BsonValue)` / `Query.In(string, params BsonValue[])` 占用（返回 `BsonExpression`，走 8 位小数 JSON 格式化，遇到 decimal 会失败），因此 NanoQuery 谓词版本命名为 `BetweenValues` / `InValues`；两者支持 `int/long/double/decimal/string/bool/DateTime/Guid/ObjectId` 全精度字面量。
+  - 谓词构造器生成的过滤表达式为不可变常量（如 `$.Price = { "$numberDecimal": "3.0" }`），可正常命中索引；`double` 以 `Format("R")` 全精度输出，`NaN/±Infinity` 用 `DOUBLE(...)` 函数字面量。
+  - `NanoQuery.And()/Or()` 在 AST 层合并并把两侧各自参数文档隔离求值，`@0` 等占位符重名不会互相覆盖。
 - **编译期 lambda 翻译（Tier-3，原 M5）**：当前版本未实现 lambda 表达式树翻译（刻意避免 `System.Linq.Expressions` 运行时解析），如需 lambda 风格请在 JIT 环境使用 `LiteDB.AOT.Compat` 或在应用层使用谓词构造器。
 - **索引键提取与查询共用同一求值器**：`LiteEngine.EnsureIndex` 接收的 `BsonExpression` 与查询过滤条件使用完全相同的 AST 解释器实例路径。

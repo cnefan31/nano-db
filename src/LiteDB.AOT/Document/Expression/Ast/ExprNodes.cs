@@ -271,6 +271,37 @@ namespace LiteDB.AOT
         }
     }
 
+    /// <summary>
+    /// Evaluates an inner node against its own parameter document, so separately created expressions
+    /// combined into one AST (for example via NanoQuery.And/Or) do not share/overwrite each other's @0, @1 placeholders.
+    /// </summary>
+    internal sealed class ParamScopeNode : ExprNode
+    {
+        private readonly ExprNode _inner;
+        private readonly BsonDocument _parameters;
+
+        public ParamScopeNode(ExprNode inner, BsonDocument parameters)
+        {
+            _inner = inner;
+            _parameters = parameters;
+        }
+
+        public override bool IsScalar => _inner.IsScalar;
+
+        private EvalContext Scope(EvalContext ctx) => new EvalContext
+        {
+            Source = ctx.Source,
+            Root = ctx.Root,
+            Current = ctx.Current,
+            Collation = ctx.Collation,
+            Parameters = _parameters ?? ctx.Parameters
+        };
+
+        public override BsonValue EvalScalar(EvalContext ctx) => _inner.EvalScalar(this.Scope(ctx));
+
+        public override IEnumerable<BsonValue> EvalMulti(EvalContext ctx) => _inner.EvalMulti(this.Scope(ctx));
+    }
+
     internal sealed class DocumentNode : ExprNode
     {
         private readonly string[] _keys;
@@ -442,12 +473,4 @@ namespace LiteDB.AOT
         }
     }
 
-    internal sealed class PassthroughNode : ExprNode
-    {
-        private readonly BsonExpression _inner;
-        public PassthroughNode(BsonExpression inner) { _inner = inner; }
-        public override bool IsScalar => _inner.IsScalar;
-        public override BsonValue EvalScalar(EvalContext ctx) => _inner.ExecuteScalar(ctx.Source, ctx.Root, ctx.Current, ctx.Collation);
-        public override IEnumerable<BsonValue> EvalMulti(EvalContext ctx) => _inner.Execute(ctx.Source, ctx.Root, ctx.Current, ctx.Collation);
-    }
 }

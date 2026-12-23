@@ -192,3 +192,9 @@ python3 benchmarks/generate_report.py
 ```
 
 原始数据目录：`benchmarks/results/raw/`；增量汇总与每次进程 RSS/命令行：`benchmarks/results/summary.json`；每次进程 stdout/stderr 与 `/usr/bin/time -l` 输出：`benchmarks/results/logs/`。
+
+---
+
+## 附：v0.1.1 门面修复对基准的影响
+
+v0.1.1 修复了审阅发现的门面缺陷（`NanoFileStorage.Delete` 分块键、`NanoQuery` 字面量精度、`NanoFind.Count/Any` 分页、`NanoQuery.And/Or` 参数隔离、`Query.BetweenValues/InValues` 命名消歧），全部改动位于 Facade 层，**不涉及引擎、表达式求值热路径**；基准 harness 使用的 `Query.Gt/Gte/Lt/Lte/Eq/NotEq/InValues/BetweenValues` 与 `Find().OrderBy().Skip().Take()` 语义不变，因此本报告上表数值仍然有效，未重新跑基准（仅在 v0.1.1 回归测试与三平台 AOT smoke 中复验正确性）。

@@ -79,7 +79,7 @@ namespace LiteDB.AOT.Differential
                     Assert.Equal("City0", u10.Address.City);
 
                     // Predicate builder query + index
-                    var adults = users.Find(LiteDB.AOT.Query.Between(DiskUserFields.Age, 20, 30)).ToList();
+                    var adults = users.Find(LiteDB.AOT.Query.BetweenValues(DiskUserFields.Age, 20, 30)).ToList();
                     Assert.True(adults.Count > 0);
 
                     // Insert via NanoDB and update upstream doc via NanoDB

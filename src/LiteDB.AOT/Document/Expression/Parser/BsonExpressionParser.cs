@@ -1173,7 +1173,7 @@ namespace LiteDB.AOT
                 UseSource = left.UseSource || right.UseSource,
                 IsScalar = left.IsScalar && right.IsScalar,
                 Fields = new HashSet<string>(StringComparer.OrdinalIgnoreCase).AddRange(left.Fields).AddRange(right.Fields),
-                Node = new LogicNode(type == BsonExpressionType.And, left.Node, right.Node),
+                Node = new LogicNode(type == BsonExpressionType.And, new ParamScopeNode(left.Node, left.Parameters), new ParamScopeNode(right.Node, right.Parameters)),
                 Left = left,
                 Right = right,
                 Source = left.Source + " " + (type.ToString().ToUpperInvariant()) + " " + right.Source

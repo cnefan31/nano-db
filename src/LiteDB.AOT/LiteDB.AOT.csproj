@@ -5,7 +5,7 @@
     <AssemblyName>LiteDB.AOT</AssemblyName>
     <RootNamespace>LiteDB.AOT</RootNamespace>
     <PackageId>LiteDB.AOT</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>cnefan31</Authors>
     <Product>LiteDB.AOT</Product>
     <Description>LiteDB.AOT - Native AOT friendly embedded document database, independently derived from LiteDB v5.0.21 (MIT). Storage engine and disk format preserved; mapping via source generators; expressions via AST interpreter.</Description>

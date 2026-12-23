@@ -38,8 +38,8 @@ namespace LiteDB.AOT
         public T First() => System.Linq.Enumerable.First(ExecuteMaterialized());
         public T SingleOrDefault() => System.Linq.Enumerable.SingleOrDefault(ExecuteMaterialized());
         public T Single() => System.Linq.Enumerable.Single(ExecuteMaterialized());
-        public int Count() => (int)_collection.Count(_query);
-        public bool Any() => _collection.FindOne(_query) != null;
+        public int Count() => (int)_collection.CountInternal(_query, _skip, _take);
+        public bool Any() => _collection.CountInternal(_query, _skip, _take) > 0;
 
         private IEnumerable<T> ExecuteMaterialized() =>
             _collection.FindInternal(_query, _orderField, _descending, _skip, _take);

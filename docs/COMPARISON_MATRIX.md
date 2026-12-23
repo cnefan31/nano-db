@@ -35,7 +35,7 @@ CREATE INDEX ix_users_name ON users(Name);
 ```
 
 - **等价查询语义**：
-  - 点查：`Id = ?`（对应 `FindById` / `Query.Eq("_id", id)`）。
+  - 点查：`Id = ?`（对应 `FindById(id)` / `Query.Eq("_id", id)`）。
   - 范围查询：`Age > ?` + `ORDER BY Id LIMIT 50`（与文档库 `Age > x` limit 50 的排序约定保持一致，报告中注明排序字段）。
   - 排序分页：`ORDER BY Name LIMIT 50 OFFSET n`（对应 `OrderBy(Name).Skip(n).Take(50)`）。
   - 全表计数：`SELECT COUNT(*) FROM users`（注意：无过滤 `COUNT(*)` 在 SQLite 上走优化计数，文档库 `COUNT(*)` 走引擎 `SelectAll` 扫描；报告中同时记录物化扫描行数的说明）。

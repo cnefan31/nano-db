@@ -54,3 +54,9 @@ These were reproduced side-by-side in `/tmp` scratch harnesses against both NuGe
   - Symptom: concurrent first-use of BSON expression methods (e.g. `NanoBsonCollection.Count()` which compiles `COUNT(*)`) threw `LiteException: Method 'COUNT' does not exist or contains invalid parameters` intermittently from multiple threads.
   - Cause: `EnsureInitialized()` set `_initialized = true` before running `InitializeMethods()` without any lock/memory barrier, so concurrent threads raced past the check and read a partially populated static `Dictionary<string, MethodDescriptor>` (plus unsynchronized concurrent writes to the same `Dictionary`).
   - Resolution: fixed by lead in `src/LiteDB.AOT` using static-constructor initialization with CLR memory barriers. Both `NanoBsonCollection.Count` and `NanoCollection<T>.Count` are exercised concurrently in this suite after the fix.
+
+---
+
+## v0.1.1 追加：Facade 回归测试补强
+
+审阅发现的 5 个 Facade 缺陷（详见 docs/REVIEW-2026-12-24.md）已修复并新增 `tests/LiteDB.AOT.Tests/FacadeRegressionTests.cs`（7 个用例，覆盖 FileStorage 删除后同 ID 重传、decimal/double/DateTime/Guid/ObjectId 谓词、NanoFind Count/Any 分页、NanoQuery.And/Or 参数隔离、DeleteMany(null)）。CrashRecovery 套件不受影响，仍 16/16 通过。

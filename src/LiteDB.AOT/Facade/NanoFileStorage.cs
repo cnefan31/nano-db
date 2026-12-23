@@ -198,8 +198,8 @@ namespace LiteDB.AOT
             if (id == null) return false;
             var removed = _engine.Delete(_filesName, new[] { id }) > 0;
 
-            // Delete all chunks with f == id using predicate on compound _id.f
-            _engine.DeleteMany(_chunksName, BsonExpression.Create("$.f = @0", new BsonDocument { ["0"] = id }));
+            // Chunk primary key is the compound document { f: fileId, n: chunkIndex }; delete by its f sub-field.
+            _engine.DeleteMany(_chunksName, BsonExpression.Create("$._id.f = @0", new BsonDocument { ["0"] = id }));
             return removed;
         }
 
