@@ -15,6 +15,22 @@ def find_scenarios(doc):
     if isinstance(doc, dict):
         if "scenarios" in doc and isinstance(doc["scenarios"], list):
             return doc["scenarios"]
+        # legacy shape: {"cells": {tag: {...}}, ...}
+        if "cells" in doc and isinstance(doc["cells"], dict):
+            rows = []
+            for tag, cell in doc["cells"].items():
+                if not isinstance(cell, dict):
+                    continue
+                row = dict(cell)
+                row.setdefault("implementation", cell.get("mode"))
+                row.setdefault("name", tag)
+                row.setdefault("scenario", cell.get("scenario", tag))
+                metrics = cell.get("metrics")
+                if isinstance(metrics, dict):
+                    for k, v in metrics.items():
+                        row.setdefault(k, v)
+                rows.append(row)
+            return rows
         for v in doc.values():
             found = find_scenarios(v)
             if found is not None:
@@ -25,6 +41,11 @@ def index_items(items):
     idx = {}
     for it in items or []:
         if isinstance(it, dict):
+            # for the cells format the tag is unique per (mode, execution, durability, scenario) cell, so it is the key
+            tag = it.get("name")
+            if tag and it.get("implementation"):
+                idx[(tag, it.get("execution"), it.get("durability"), it.get("scenario"))] = it
+                continue
             key = (it.get("impl") or it.get("implementation") or it.get("name"),
                    it.get("mode"), it.get("durability"), it.get("scenario"))
             if key[0] and key[3]:
@@ -51,7 +72,16 @@ def main():
         json.dump(json.load(open(summary_path)), open(baseline_path, "w"), indent=2)
         print("Baseline initialized/updated at benchmarks/results/baseline.json.")
         return
-    baseline = index_items(find_scenarios(json.load(open(baseline_path))))
+    baseline_doc = json.load(open(baseline_path))
+    base_env = baseline_doc.get("environment") or {}
+    cur_env = json.load(open(summary_path)).get("environment") or {}
+    # A baseline recorded on another OS/CPU is not comparable: refuse loudly instead of comparing noise.
+    for field in ("os", "arch", "cpu"):
+        if base_env.get(field) and cur_env.get(field) and base_env.get(field) != cur_env.get(field):
+            print(f"Baseline was recorded on a different machine ({field}: baseline={base_env.get(field)!r} current={cur_env.get(field)!r}).")
+            print("Re-bootstrap on this runner (python3 benchmarks/check_regression.py --bootstrap) or use a matching baseline; refusing to compare.")
+            sys.exit(3)
+    baseline = index_items(find_scenarios(baseline_doc))
     cur = index_items(current)
     failures = []
     checked = 0
@@ -72,6 +102,10 @@ def main():
         print("PERFORMANCE REGRESSION GATE FAILED:")
         for f in failures:
             print(" -", f)
+        sys.exit(1)
+    if checked == 0:
+        # an empty comparison must never look like a pass (the old implementation silently compared nothing)
+        print("PERFORMANCE REGRESSION GATE FAILED: no scenario could be matched between summary.json and baseline.json (format mismatch or empty baseline).")
         sys.exit(1)
     print(f"Performance regression gate PASSED ({checked} matched scenarios checked; unmatched scenarios noted, not hidden).")
 

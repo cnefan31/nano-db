@@ -12,7 +12,7 @@ namespace LiteDB.AOT
         private readonly ILiteEngine _engine;
         private bool _disposed;
 
-        public NanoDatabase(string filename, string password = null, Collation collation = null)
+        public NanoDatabase(string filename, string? password = null, Collation? collation = null)
         {
             if (string.IsNullOrWhiteSpace(filename)) throw new ArgumentNullException(nameof(filename));
             _engine = new LiteEngine(new EngineSettings

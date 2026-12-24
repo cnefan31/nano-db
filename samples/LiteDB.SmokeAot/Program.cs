@@ -103,7 +103,7 @@ namespace LiteDB.SmokeAot
             Assert(users.Find(Query.Eq(UserFields.Age, 18)).ToList().Count == 1, "index query after update");
             var u4 = new User { Id = 1000, Name = "Upserted", Age = 50 };
             users.Upsert(u4);
-            Assert(users.FindById(1000).Name == "Upserted", "upsert explicit id");
+            Assert(users.FindById(1000)!.Name == "Upserted", "upsert explicit id");
             Assert(users.Delete(999999) == false, "delete non-existing int is false");
             Assert(users.Delete(u4.Id), "delete by int id");
             Console.WriteLine($"[SmokeAOT] CRUD/Queries OK (count={users.Count()})");

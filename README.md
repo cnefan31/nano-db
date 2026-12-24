@@ -10,6 +10,13 @@
 
 > 声明：本项目为 LiteDB 的独立衍生实现，非 LiteDB 官方版本。许可证见 [LICENSE](LICENSE) 与 [NOTICE.md](NOTICE.md)。
 
+**v0.1.2 映射层修正（破坏性变更，请先看 [docs/MIGRATION.md](docs/MIGRATION.md)）**
+
+- `[Id]` 必须是可写属性：`{ get; init; }` / 只读 `[Id]` 现在编译期报 `NANODB007`（以前是静默空实现，插入后实体 `Id` 不回写）。
+- null 语义修正：引用类型成员为 `null` 时字段不写入、读回是 CLR `null`（不再返回 `new T()` / 空集合 / `""`）；`""` 存成空字符串。
+- `string` 主键不参与自增，未赋值 `Insert` 抛 `ArgumentException`；自引用 / 循环实体图报 `NANODB008`；`get`-only 计算属性自动跳过不再报错。
+- 详细策略见 [docs/SUPPORT_MATRIX.md](docs/SUPPORT_MATRIX.md) 与 [docs/REVIEW-2026-12-24-R2.md](docs/REVIEW-2026-12-24-R2.md)。
+
 ---
 
 ## 快速开始（Native AOT）
@@ -63,7 +70,7 @@ var list = users.Find(Query.Gt(UserFields.Age, 18))
 ```
 src/
   LiteDB.AOT              # 主包：保留引擎 + BSON + AST 表达式 + 门面 + 映射契约
-  LiteDB.AOT.Generators   # IIncrementalGenerator（打包至 analyzers/dotnet/cs）+ NANODB001-006 诊断
+  LiteDB.AOT.Generators   # IIncrementalGenerator（打包至 analyzers/dotnet/cs）+ NANODB001-009 诊断
   LiteDB.AOT.Compat       # 可选 JIT LINQ-to-Objects 桥接（不进入核心 AOT 包）
 tests/
   LiteDB.AOT.Tests              # 核心功能与类型矩阵单测

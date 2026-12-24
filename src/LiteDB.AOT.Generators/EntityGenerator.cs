@@ -18,15 +18,11 @@ namespace LiteDB.AOT.Generators
             var entities = context.SyntaxProvider.ForAttributeWithMetadataName(
                 EntityAttributeMetadata,
                 predicate: static (node, _) => node is TypeDeclarationSyntax,
-                transform: static (ctx, ct) => (INamedTypeSymbol)ctx.TargetSymbol);
+                transform: static (ctx, ct) => (INamedTypeSymbol)ctx.TargetSymbol)
+                .WithComparer(SymbolEqualityComparer.Default);
 
-            context.RegisterSourceOutput(entities.Collect(), static (spc, symbols) =>
-            {
-                foreach (var symbol in symbols.Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default))
-                {
-                    EmitEntity(spc, symbol);
-                }
-            });
+            // Per-entity source output: an edit to one entity only re-emits that entity (no Collect(), no static state).
+            context.RegisterSourceOutput(entities, static (spc, symbol) => EmitEntity(spc, symbol));
         }
 
         private static string FullName(ISymbol symbol) => symbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
@@ -72,14 +68,24 @@ namespace LiteDB.AOT.Generators
             }
 
             var props = CollectMappableProperties(type);
-            var idProps = props.Where(p => p.GetAttributes().Any(a => a.AttributeClass?.Name == "IdAttribute")).ToList();
-            if (idProps.Count != 1 || !TryGetIdInfo(idProps[0].Type, out _, out _))
+            // inspect every public instance property for [Id] (including get-only / init-only, which are not mappable)
+            var allPublicProps = CollectPublicProperties(type, requireSetter: false);
+            var idProps = allPublicProps.Where(p => p.GetAttributes().Any(a => a.AttributeClass?.Name == "IdAttribute")).ToList();
+            if (idProps.Count != 1 || !TryGetIdInfo(idProps[0].Type, out _, out _, out _))
             {
                 spc.ReportDiagnostic(Diagnostic.Create(Diagnostics.InvalidId, loc, typeName));
                 return;
             }
 
             var idProp = idProps[0];
+            var idSet = idProp.SetMethod;
+            if (idSet == null || idSet.IsStatic || idSet.IsInitOnly ||
+                (idSet.DeclaredAccessibility != Accessibility.Public && idSet.DeclaredAccessibility != Accessibility.Internal))
+            {
+                // NANODB007: init-only ids cannot be written back after Insert, so refuse them at compile time instead of a silent no-op.
+                spc.ReportDiagnostic(Diagnostic.Create(Diagnostics.IdNotWritable, idProp.Locations.FirstOrDefault() ?? loc, typeName, idProp.Name));
+                return;
+            }
             var usedBsonNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var usedConstNames = new HashSet<string>(StringComparer.Ordinal);
             var members = new List<MemberPlan>();
@@ -89,7 +95,7 @@ namespace LiteDB.AOT.Generators
                 var isId = SymbolEqualityComparer.Default.Equals(p, idProp);
                 var fieldAttr = p.GetAttributes().FirstOrDefault(a => a.AttributeClass?.Name == "FieldAttribute");
                 var bsonName = isId ? "_id" : (fieldAttr?.ConstructorArguments.FirstOrDefault().Value as string ?? p.Name);
-                string bsonPath = "$." + (IsSimpleWord(bsonName) ? bsonName : "[" + EscapeString(bsonName) + "]");
+                string bsonPath = "$." + (IsSimpleWord(bsonName) ? bsonName : "[" + JsonQuote(bsonName) + "]");
                 var constName = SanitizeIdentifier(p.Name);
 
                 if (!usedBsonNames.Add(bsonName) || !usedConstNames.Add(constName))
@@ -122,7 +128,15 @@ namespace LiteDB.AOT.Generators
                 });
             }
 
+            var cyclePath = FindCyclePath(type);
+            if (cyclePath != null)
+            {
+                spc.ReportDiagnostic(Diagnostic.Create(Diagnostics.CyclicEntityGraph, loc, typeName, cyclePath));
+                return;
+            }
+
             var indexDefs = new List<(string Name, string Expr, bool Unique, string Field)>();
+            var usedIndexNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var attr in type.GetAttributes().Where(a => a.AttributeClass?.Name == "IndexAttribute"))
             {
                 var arg = attr.ConstructorArguments.FirstOrDefault().Value as string;
@@ -150,16 +164,22 @@ namespace LiteDB.AOT.Generators
 
                 var expr = matched.BsonPath;
                 var idxName = name ?? ("idx_" + RegexSafeIndexName(expr).ToLowerInvariant());
+                if (!usedIndexNames.Add(idxName))
+                {
+                    spc.ReportDiagnostic(Diagnostic.Create(Diagnostics.IndexNameCollision, attr.ApplicationSyntaxReference?.GetSyntax().GetLocation() ?? loc, typeName, idxName));
+                    return;
+                }
                 indexDefs.Add((idxName, expr, unique, matched.BsonName));
             }
 
-            _tempCounter = 0;
             var ns = type.ContainingNamespace.IsGlobalNamespace ? "" : type.ContainingNamespace.ToDisplayString();
             var w = new CodeWriter();
             w.Line("// <auto-generated />");
             w.Line("using System;");
             w.Line("using LiteDB.AOT;");
-            w.Line("#nullable disable");
+            // ENG-3: annotations only - generated code is compiled with nullable annotations enabled but
+            // without producing warnings inside consumer projects that enable <Nullable>enable</Nullable>.
+            w.Line("#nullable enable annotations");
             if (ns.Length > 0) { w.Line($"namespace {ns}"); w.Open(); }
 
             EmitConverter(w, type, members);
@@ -182,7 +202,11 @@ namespace LiteDB.AOT.Generators
             public override string ToString() => _sb.ToString();
         }
 
-        private static List<IPropertySymbol> CollectMappableProperties(ITypeSymbol typeSymbol)
+        /// <summary>
+        /// P1-1: get-only (computed) properties are not mapped and not diagnosed, like upstream BsonMapper.
+        /// requireSetter=true is used for mapping; false is used only to inspect [Id] declarations.
+        /// </summary>
+        private static List<IPropertySymbol> CollectPublicProperties(ITypeSymbol typeSymbol, bool requireSetter)
         {
             var result = new List<IPropertySymbol>();
             if (typeSymbol is not INamedTypeSymbol type) return result;
@@ -193,6 +217,7 @@ namespace LiteDB.AOT.Generators
                 foreach (var m in t.GetMembers())
                 {
                     if (m is IPropertySymbol ps && !ps.IsStatic && !ps.IsIndexer && ps.GetMethod != null &&
+                        (!requireSetter || ps.SetMethod != null) &&
                         ps.DeclaredAccessibility == Accessibility.Public &&
                         !ps.GetAttributes().Any(a => a.AttributeClass?.Name == "IgnoreAttribute") &&
                         seen.Add(ps.Name))
@@ -204,6 +229,60 @@ namespace LiteDB.AOT.Generators
 
             for (var t = type; t != null && t.SpecialType != SpecialType.System_Object; t = t.BaseType) AddFrom(t);
             return result;
+        }
+
+        private static List<IPropertySymbol> CollectMappableProperties(ITypeSymbol typeSymbol) =>
+            CollectPublicProperties(typeSymbol, requireSetter: true);
+
+        /// <summary>
+        /// P0-4: the emitter recurses into composite types, so a self-referencing (or mutually referencing)
+        /// entity graph would overflow the stack. Walk the reachable types first and return the offending
+        /// member path ("A.Next -> A") when a cycle back to the root entity type exists.
+        /// </summary>
+        private static string FindCyclePath(INamedTypeSymbol root)
+        {
+            var onPath = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
+            var path = new List<string>();
+            return Visit(root, root, onPath, path) ? string.Join(" -> ", path) : null;
+
+            bool Visit(INamedTypeSymbol current, INamedTypeSymbol target, HashSet<INamedTypeSymbol> onPath, List<string> path)
+            {
+                onPath.Add(current);
+                foreach (var p in CollectMappableProperties(current))
+                {
+                    foreach (var nt in ExpandType(p.Type))
+                    {
+                        if (SymbolEqualityComparer.Default.Equals(nt, target))
+                        {
+                            path.Add(current.Name + "." + p.Name);
+                            return true;
+                        }
+                        if (nt.TypeKind == TypeKind.Class && nt.SpecialType == SpecialType.None && !nt.IsAbstract && !onPath.Contains(nt))
+                        {
+                            path.Add(current.Name + "." + p.Name);
+                            if (Visit(nt, target, onPath, path)) return true;
+                            path.RemoveAt(path.Count - 1);
+                        }
+                    }
+                }
+                onPath.Remove(current);
+                return false;
+            }
+
+            IEnumerable<INamedTypeSymbol> ExpandType(ITypeSymbol t)
+            {
+                if (t is IArrayTypeSymbol arr) { foreach (var x in ExpandType(arr.ElementType)) yield return x; yield break; }
+                if (t is INamedTypeSymbol nt && nt.IsGenericType)
+                {
+                    var def = nt.OriginalDefinition.ToDisplayString();
+                    if (def == "System.Collections.Generic.List<T>" || def == "System.Collections.Generic.Dictionary<TKey, TValue>")
+                    {
+                        foreach (var x in ExpandType(nt.TypeArguments[nt.TypeArguments.Length - 1])) yield return x;
+                        yield break;
+                    }
+                }
+                if (t is INamedTypeSymbol named && named.TypeKind == TypeKind.Class && named.SpecialType == SpecialType.None) yield return named;
+            }
         }
 
         private static bool HasAccessibleConstruction(ITypeSymbol typeSymbol, out ConstructorInfo ctor)
@@ -244,10 +323,11 @@ namespace LiteDB.AOT.Generators
             public List<IParameterSymbol> Parameters;
         }
 
-        private static bool TryGetIdInfo(ITypeSymbol type, out string bsonAs, out string autoIdExpr)
+        private static bool TryGetIdInfo(ITypeSymbol type, out string bsonAs, out string autoIdExpr, out bool autoIdSupported)
         {
             bsonAs = "";
             autoIdExpr = "BsonAutoId.Int32";
+            autoIdSupported = true;
             if (type == null) return false;
             var t = type;
             if (t.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T)
@@ -257,12 +337,22 @@ namespace LiteDB.AOT.Generators
             {
                 case "int": bsonAs = "AsInt32"; autoIdExpr = "BsonAutoId.Int32"; return true;
                 case "long": bsonAs = "AsInt64"; autoIdExpr = "BsonAutoId.Int64"; return true;
-                case "string": bsonAs = "AsString"; autoIdExpr = "BsonAutoId.Int32"; return true;
+                // P0-3: string ids are never auto-incremented; an unset string id is rejected at insert time.
+                case "string": bsonAs = "AsString"; autoIdExpr = "BsonAutoId.Int32"; autoIdSupported = false; return true;
                 case "System.Guid": bsonAs = "AsGuid"; autoIdExpr = "BsonAutoId.Guid"; return true;
                 case "LiteDB.AOT.ObjectId": bsonAs = "AsObjectId"; autoIdExpr = "BsonAutoId.ObjectId"; return true;
             }
             return false;
         }
+
+        private static bool IsLongBackedEnum(ITypeSymbol t)
+        {
+            if (t is not INamedTypeSymbol nt || nt.EnumUnderlyingType == null) return false;
+            var u = nt.EnumUnderlyingType.SpecialType;
+            return u == SpecialType.System_Int64 || u == SpecialType.System_UInt64 || u == SpecialType.System_UInt32;
+        }
+
+        private static string EnumNumericCast(ITypeSymbol t) => IsLongBackedEnum(t) ? "long" : "int";
 
         private static bool IsSimpleWord(string s)
         {
@@ -293,13 +383,71 @@ namespace LiteDB.AOT.Generators
             return sb.Length == 0 ? "expr" : sb.ToString();
         }
 
-        private static string EscapeString(string s) => s.Replace("\\", "\\\\").Replace("\"", "\\\"");
+        /// <summary>Escapes a string so it can be embedded in a C# regular string literal (one escape level).</summary>
+        private static string EscapeString(string s)
+        {
+            var sb = new StringBuilder(s.Length + 8);
+            foreach (var c in s)
+            {
+                switch (c)
+                {
+                    case '\\': sb.Append("\\\\"); break;
+                    case '"': sb.Append("\\\""); break;
+                    case '\n': sb.Append("\\n"); break;
+                    case '\r': sb.Append("\\r"); break;
+                    case '\t': sb.Append("\\t"); break;
+                    case '\0': sb.Append("\\0"); break;
+                    default:
+                        if (c < ' ' || c == '\u2028' || c == '\u2029')
+                            sb.Append("\\u").Append(((int)c).ToString("x4", System.Globalization.CultureInfo.InvariantCulture));
+                        else
+                            sb.Append(c);
+                        break;
+                }
+            }
+            return sb.ToString();
+        }
+
         private static string Quote(string s) => "\"" + EscapeString(s) + "\"";
+
+        /// <summary>JSON string literal (with quotes) as it must appear inside an expression bracket path: $.["name"].</summary>
+        private static string JsonQuote(string s)
+        {
+            var sb = new StringBuilder(s.Length + 8);
+            sb.Append('"');
+            foreach (var c in s)
+            {
+                switch (c)
+                {
+                    case '\\': sb.Append("\\\\"); break;
+                    case '"': sb.Append("\\\""); break;
+                    case '\b': sb.Append("\\b"); break;
+                    case '\f': sb.Append("\\f"); break;
+                    case '\n': sb.Append("\\n"); break;
+                    case '\r': sb.Append("\\r"); break;
+                    case '\t': sb.Append("\\t"); break;
+                    default:
+                        if (c < ' ' || c == '\u2028' || c == '\u2029')
+                            sb.Append("\\u").Append(((int)c).ToString("x4", System.Globalization.CultureInfo.InvariantCulture));
+                        else
+                            sb.Append(c);
+                        break;
+                }
+            }
+            sb.Append('"');
+            return sb.ToString();
+        }
 
         #region Type Support
 
+        /// <summary>ENG-3: nullable reference annotations (string?, Child?) are erased before type classification;
+        /// whether a member is nullable is a CLR fact (reference type) or the Nullable&lt;T&gt; wrapper (value type).</summary>
+        private static ITypeSymbol StripAnnotations(ITypeSymbol type) =>
+            type == null ? null : type.WithNullableAnnotation(NullableAnnotation.None);
+
         private static bool IsSupportedMemberType(ITypeSymbol type, HashSet<ITypeSymbol> visiting, out string reason)
         {
+            type = StripAnnotations(type);
             reason = "";
             if (type.SpecialType == SpecialType.System_Object || type.TypeKind == TypeKind.Interface || type.TypeKind == TypeKind.TypeParameter)
             {
@@ -386,9 +534,10 @@ namespace LiteDB.AOT.Generators
             w.Line($"        public void Write({fqType} v, global::LiteDB.AOT.BsonDocument d)");
             w.Line("        {");
             w.Line("            if (v is null) throw new ArgumentNullException(nameof(v));");
+            var writeCounter = 0;
             foreach (var m in members)
             {
-                WriteValueStatement(w, m.Symbol.Type, "v." + m.Symbol.Name, $"d[{Quote(m.BsonName)}]", "            ");
+                WriteValueStatement(w, m.Symbol.Type, "v." + m.Symbol.Name, $"d[{Quote(m.BsonName)}]", "            ", ref writeCounter);
             }
             w.Line("        }");
             w.Line();
@@ -444,18 +593,20 @@ namespace LiteDB.AOT.Generators
             w.Line("    }");
         }
 
-        private static int _tempCounter;
-        private static void WriteValueStatement(CodeWriter w, ITypeSymbol type, string valueExpr, string targetSlot, string indent)
+        private static void WriteValueStatement(CodeWriter w, ITypeSymbol type, string valueExpr, string targetSlot, string indent, ref int counter)
         {
-            var uid = "t" + (_tempCounter++).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            type = StripAnnotations(type);
+            var uid = "t" + (counter++).ToString(System.Globalization.CultureInfo.InvariantCulture);
             bool isNullable = type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T;
             var t = isNullable ? ((INamedTypeSymbol)type).TypeArguments[0] : type;
 
             if (type.SpecialType == SpecialType.System_String)
             {
+                // P0-1: null strings are omitted from the document (like upstream SerializeNullValues=false),
+                // while "" is persisted as an empty string so null and "" stay distinguishable on read.
                 w.Line(indent + "{");
                 w.Line($"{indent}    string __s = {valueExpr};");
-                w.Line($"{indent}    {targetSlot} = (!string.IsNullOrEmpty(__s)) ? (global::LiteDB.AOT.BsonValue)__s : global::LiteDB.AOT.BsonValue.Null;");
+                w.Line($"{indent}    if (__s != null) {{ {targetSlot} = (global::LiteDB.AOT.BsonValue)__s; }}");
                 w.Line(indent + "}");
                 return;
             }
@@ -468,7 +619,7 @@ namespace LiteDB.AOT.Generators
                 w.Line($"{indent}    if (!{tmp}.HasValue) {{ /* SerializeNullValues=false: omit null member like upstream LiteDB */ }}");
                 w.Line($"{indent}    else");
                 w.Line(indent + "    {");
-                WriteNonNullableStatement(w, t, tmp + ".Value", targetSlot, indent + "        ");
+                WriteNonNullableStatement(w, t, tmp + ".Value", targetSlot, indent + "        ", ref counter);
                 w.Line($"{indent}    }}");
                 w.Line(indent + "}");
                 return;
@@ -482,27 +633,33 @@ namespace LiteDB.AOT.Generators
                 w.Line($"{indent}    if ({tmp} is null) {{ /* omit null member */ }}");
                 w.Line($"{indent}    else");
                 w.Line(indent + "    {");
-                WriteNonNullableStatement(w, t, tmp, targetSlot, indent + "        ");
+                WriteNonNullableStatement(w, t, tmp, targetSlot, indent + "        ", ref counter);
                 w.Line($"{indent}    }}");
                 w.Line(indent + "}");
                 return;
             }
 
-            WriteNonNullableStatement(w, t, valueExpr, targetSlot, indent);
+            WriteNonNullableStatement(w, t, valueExpr, targetSlot, indent, ref counter);
         }
 
-        private static void WriteNonNullableStatement(CodeWriter w, ITypeSymbol t, string val, string targetSlot, string indent)
+        private static void WriteNonNullableStatement(CodeWriter w, ITypeSymbol t, string val, string targetSlot, string indent, ref int counter)
         {
+            t = StripAnnotations(t);
             if (t.TypeKind == TypeKind.Enum)
             {
-                w.Line($"{indent}{targetSlot} = (global::LiteDB.AOT.BsonValue)((int)({val}));");
+                // P1-7: enums are stored as their underlying numeric type, matching BsonValueHelper.ToBsonValue(Enum).
+                w.Line($"{indent}{targetSlot} = (global::LiteDB.AOT.BsonValue)(({EnumNumericCast(t)})({val}));");
                 return;
             }
 
             switch (t.ToDisplayString())
             {
+                case "System.DateTime":
+                    // P1-9: Utc/Unspecified are treated as UTC, Local is converted to UTC (see BsonValueHelper.ToBson(DateTime)).
+                    w.Line($"{indent}{targetSlot} = global::LiteDB.AOT.BsonValueHelper.ToBson({val});");
+                    return;
                 case "bool": case "int": case "long": case "double": case "decimal":
-                case "System.DateTime": case "System.Guid": case "LiteDB.AOT.ObjectId":
+                case "System.Guid": case "LiteDB.AOT.ObjectId":
                     w.Line($"{indent}{targetSlot} = (global::LiteDB.AOT.BsonValue)({val});");
                     return;
                 case "short": case "ushort": case "byte": case "sbyte":
@@ -560,7 +717,7 @@ namespace LiteDB.AOT.Generators
                 w.Line($"{indent}    foreach (var __item in {val})");
                 w.Line(indent + "    {");
                 w.Line($"{indent}        global::LiteDB.AOT.BsonValue __v = global::LiteDB.AOT.BsonValue.Null;");
-                WriteValueStatement(w, elem, "__item", "__v", indent + "        ");
+                WriteValueStatement(w, elem, "__item", "__v", indent + "        ", ref counter);
                 w.Line($"{indent}        __col.Add(__v ?? global::LiteDB.AOT.BsonValue.Null);");
                 w.Line($"{indent}    }}");
                 w.Line($"{indent}    {targetSlot} = __col;");
@@ -575,7 +732,7 @@ namespace LiteDB.AOT.Generators
                 w.Line($"{indent}    foreach (var __kv in {val})");
                 w.Line(indent + "    {");
                 w.Line($"{indent}        global::LiteDB.AOT.BsonValue __v = global::LiteDB.AOT.BsonValue.Null;");
-                WriteValueStatement(w, elem, "__kv.Value", "__v", indent + "        ");
+                WriteValueStatement(w, elem, "__kv.Value", "__v", indent + "        ", ref counter);
                 w.Line($"{indent}        __doc[__kv.Key] = __v ?? global::LiteDB.AOT.BsonValue.Null;");
                 w.Line($"{indent}    }}");
                 w.Line($"{indent}    {targetSlot} = __doc;");
@@ -589,7 +746,7 @@ namespace LiteDB.AOT.Generators
             foreach (var p in CollectMappableProperties(t))
             {
                 var bsonName = p.GetAttributes().FirstOrDefault(a => a.AttributeClass?.Name == "FieldAttribute")?.ConstructorArguments.FirstOrDefault().Value as string ?? p.Name;
-                WriteValueStatement(w, p.Type, $"{val}.{p.Name}", $"__obj[{Quote(bsonName)}]", indent + "    ");
+                WriteValueStatement(w, p.Type, $"{val}.{p.Name}", $"__obj[{Quote(bsonName)}]", indent + "    ", ref counter);
             }
             w.Line($"{indent}    {targetSlot} = __obj;");
             w.Line(indent + "}");
@@ -597,6 +754,7 @@ namespace LiteDB.AOT.Generators
 
         private static string ReadExpression(ITypeSymbol type, string bsonExpr)
         {
+            type = StripAnnotations(type);
             bool isNullable = type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T;
             var t = isNullable ? ((INamedTypeSymbol)type).TypeArguments[0] : type;
             string core;
@@ -624,7 +782,12 @@ namespace LiteDB.AOT.Generators
             else if (t is IArrayTypeSymbol arrBin && arrBin.ElementType.SpecialType == SpecialType.System_Byte)
                 core = $"({bsonExpr}.IsBinary ? {bsonExpr}.AsBinary : global::System.Array.Empty<byte>())";
             else if (t.TypeKind == TypeKind.Enum)
-                core = $"(({FullName(t)})({bsonExpr}.IsNumber ? {bsonExpr}.AsInt32 : 0))";
+            {
+                // P1-7: read the enum from its underlying numeric representation (long for 64-bit/uint enums).
+                core = IsLongBackedEnum(t)
+                    ? $"(({FullName(t)})({bsonExpr}.IsNumber ? {bsonExpr}.AsInt64 : 0L))"
+                    : $"(({FullName(t)})({bsonExpr}.IsNumber ? {bsonExpr}.AsInt32 : 0))";
+            }
             else if (t.ToDisplayString() == "LiteDB.AOT.BsonDocument") core = $"({bsonExpr}.AsDocument ?? new global::LiteDB.AOT.BsonDocument())";
             else if (t.ToDisplayString() == "LiteDB.AOT.BsonValue") core = $"({bsonExpr} ?? global::LiteDB.AOT.BsonValue.Null)";
             else if (t.ToDisplayString() == "LiteDB.AOT.BsonArray") core = $"({bsonExpr}.AsArray ?? new global::LiteDB.AOT.BsonArray())";
@@ -665,14 +828,16 @@ namespace LiteDB.AOT.Generators
                 return $"({bsonExpr}.IsNull ? default(global::System.Nullable<{FullName(t)}>) : new global::System.Nullable<{FullName(t)}>({core}))";
             }
 
+            if (t.ToDisplayString() == "LiteDB.AOT.BsonValue")
+            {
+                // BsonValue.Null is the null value of a BsonValue member (never a CLR null).
+                return core;
+            }
+
             if (t.IsReferenceType && type.SpecialType != SpecialType.System_String)
             {
-                string defaultInstance;
-                if (t is IArrayTypeSymbol arrDef)
-                    defaultInstance = $"global::System.Array.Empty<{FullName(arrDef.ElementType)}>()";
-                else
-                    defaultInstance = ReadCompositeDefault(t);
-                return $"({bsonExpr}.IsNull ? {defaultInstance} : {core})";
+                // P0-1: a missing/null BSON value maps to CLR null for reference members (nested object, collection, dictionary, byte[]).
+                return $"({bsonExpr}.IsNull ? default({FullName(t)}) : {core})";
             }
 
             return core;
@@ -680,6 +845,7 @@ namespace LiteDB.AOT.Generators
 
         private static string ReadComposite(ITypeSymbol t, string bsonExpr)
         {
+            t = StripAnnotations(t);
             var fq = FullName(t);
             var props = CollectMappableProperties(t).ToList();
             HasAccessibleConstruction(t, out var ctor);
@@ -715,16 +881,8 @@ namespace LiteDB.AOT.Generators
 
             var initTail = remainingInits.Count > 0 ? $" {{ {string.Join(", ", remainingInits)} }}" : "";
             var construct = $"new {fq}({ctorArgs}){initTail}";
-            return $"(({bsonExpr}.IsDocument) ? {construct} : {construct})";
-        }
-
-        private static string ReadCompositeDefault(ITypeSymbol t)
-        {
-            var fq = FullName(t);
-            HasAccessibleConstruction(t, out var ctor);
-            if (ctor.Parameters.Count == 0) return $"new {fq}()";
-            var args = ctor.Parameters.Select(cp => $"default({FullName(cp.Type)})");
-            return $"new {fq}({string.Join(", ", args)})";
+            // P0-1: the IsDocument guard is real now: a value that is neither null nor a document has no mapping.
+            return $"(({bsonExpr}.IsDocument) ? {construct} : default({fq}))";
         }
 
         private static string GetBsonName(IPropertySymbol p) =>
@@ -739,7 +897,7 @@ namespace LiteDB.AOT.Generators
             var fieldsClass = type.Name + "Fields";
             var fqType = FullName(type);
             var idMember = members.First(m => m.IsId);
-            TryGetIdInfo(idMember.Symbol.Type, out var bsonAs, out var autoIdExpr);
+            TryGetIdInfo(idMember.Symbol.Type, out var bsonAs, out var autoIdExpr, out var autoIdSupported);
 
             w.Line($"    public static class {schemaClass}");
             w.Line("    {");
@@ -760,17 +918,8 @@ namespace LiteDB.AOT.Generators
             {
                 w.Line($"            GetId = static x => (global::LiteDB.AOT.BsonValue)x!.{idMember.Symbol.Name},");
             }
-            var idIsInit = idMember.Symbol.SetMethod?.IsInitOnly == true;
-            if (idIsInit)
-            {
-                // C# forbids assigning init-only properties inside a lambda (CS8852). Auto-generated _id is returned by Insert.
-                w.Line("            SetId = static (x, v) => { },");
-            }
-            else
-            {
-                w.Line($"            SetId = static (x, v) => x.{idMember.Symbol.Name} = v.{bsonAs}!,");
-            }
-            w.Line("            SetIdOrClone = null,");
+            // NANODB007 guarantees a writable [Id] (init-only/get-only ids are rejected at compile time).
+            w.Line($"            SetId = static (x, v) => x.{idMember.Symbol.Name} = v.{bsonAs}!,");
             var idxItems = new List<string>();
             foreach (var ix in indexDefs)
             {
@@ -778,6 +927,7 @@ namespace LiteDB.AOT.Generators
             }
             w.Line("            Indexes = new global::LiteDB.AOT.IndexDefinition[] { " + string.Join(", ", idxItems) + " },");
             w.Line($"            AutoId = {autoIdExpr},");
+            if (!autoIdSupported) w.Line("            AutoIdSupported = false,");
             w.Line($"            Version = {GetEntityVersion(type)}");
             w.Line("        };");
             w.Line("    }");

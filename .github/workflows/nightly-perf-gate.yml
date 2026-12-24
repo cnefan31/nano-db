@@ -1,26 +1,42 @@
-name: Nightly Performance Gate
+name: Nightly Performance Gate (comparison matrix)
 
+# HONEST STATUS (ENG-1): this gate is NOT verified end-to-end yet.
+# - It used to target `runs-on: self-hosted` with no registered runner, so it never ran, requested
+#   `contents: write`, and only ran micro benchmarks (never the comparison matrix).
+# - It now targets a hosted runner, uses read-only permissions, runs benchmarks/run_matrix.py (the real
+#   comparison matrix) and evaluates benchmarks/check_regression.py against benchmarks/results/baseline.json.
+# - The committed baseline was recorded on macOS arm64 (Apple M1 Pro). A hosted ubuntu-latest runner is a
+#   different machine, so check_regression.py exits with code 3 ("different machine") instead of comparing
+#   incomparable numbers. Before this gate can be called active, a maintainer must run it once on the
+#   runner class in use and bootstrap a baseline there (`--bootstrap`, then commit the baseline).
+# - Until then the schedule is disabled: only manual dispatch runs it.
 on:
-  schedule:
-    - cron: '0 3 * * *'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   benchmark-gate:
-    runs-on: self-hosted
-    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.404
-      - name: Run deterministic benchmark suite
+      - name: Install NativeAOT prerequisites (Linux)
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+      - name: Publish comparison matrix binaries (JIT + NativeAOT)
         run: |
-          if [ -f benchmarks/LiteDB.AOT.Benchmarks/LiteDB.AOT.Benchmarks.csproj ]; then
-            dotnet run --project benchmarks/LiteDB.AOT.Benchmarks/LiteDB.AOT.Benchmarks.csproj -c Release
-          fi
-      - name: Check regression thresholds (>10% throughput drop or >15% p95 increase blocks)
+          dotnet publish benchmarks/LiteDB.AOT.Comparison -c Release -o benchmarks/results/publish/comparison-jit
+          dotnet publish benchmarks/LiteDB.AOT.Comparison.Aot -c Release -r linux-x64 -p:PublishAot=true -p:IlcTreatWarningsAsErrors=true -o benchmarks/results/publish/comparison-aot
+      - name: Run the comparison matrix (one process per mode x durability x scenario)
+        run: python3 benchmarks/run_matrix.py
+      - name: Evaluate regression gate against benchmarks/results/baseline.json
         run: python3 benchmarks/check_regression.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-summary
+          path: benchmarks/results/summary.json

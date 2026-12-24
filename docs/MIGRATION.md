@@ -28,6 +28,8 @@
 
 ## 3. 注意事项
 
-1. **`init` 主键与自动 ID 回填**：C# 禁止在 lambda 中给 `init` 属性赋值。如果实体使用 `public int Id { get; init; }`，插入时请将 `Insert` 的返回值用于后续查询（或改用 `{ get; set; }` 让生成器自动回填）。
-2. **外部数据文件移动**：若数据库旁存在 `<filename>-log`（WAL 日志），请将 `-log` 文件一并拷贝，或先正常关闭数据库完成 checkpoint。
-3. **JIT LINQ 需求**：核心包刻意不提供 `IQueryable`；如仅需在 JIT 服务中做内存 LINQ 过滤，可引用可选包 `LiteDB.AOT.Compat` 的 `WhereLinq` / `OrderByLinq` 扩展。
+1. **`init` 主键不再支持（v0.1.2 起为编译期错误 `NANODB007`）**：C# 禁止在 lambda 中给 `init` 属性赋值，之前生成的 `SetId` 是静默空实现（`Insert` 后实体 `Id` 仍为 0）。现在请把 `[Id]` 改成 `{ get; set; }`（`internal set` 也可以），生成器会在 `Insert` / `Insert(IEnumerable)` / `InsertBulk` / `Upsert` 后把 `_id` 回写到实例。只读计算属性（`get`-only）则自动跳过，不再报 `NANODB002`。
+2. **string 主键必须显式赋值**：`[Id] string` 不参与自增；未赋值（`null` / `""`）时 `Insert` 抛 `ArgumentException`（以前会走到引擎内部报 `Invalid BSON data type 'Null' on field '_id'` 之类的底层错误）。
+3. **null 语义（v0.1.2 修正）**：引用类型成员为 `null` 时字段不写入，读回是 CLR `null`（以前会变成 `new T()` / 空集合 / `""`）；`""` 保留为空字符串不再写成 null。自定义实体里如果依赖"读回非 null 默认实例"，请改为 `??=` 或给属性默认值并在读取后判断。
+4. **外部数据文件移动**：若数据库旁存在 `<filename>-log`（WAL 日志），请将 `-log` 文件一并拷贝，或先正常关闭数据库完成 checkpoint。
+5. **JIT LINQ 需求**：核心包刻意不提供 `IQueryable`；如仅需在 JIT 服务中做内存 LINQ 过滤，可引用可选包 `LiteDB.AOT.Compat` 的 `WhereLinq` / `OrderByLinq` 扩展。

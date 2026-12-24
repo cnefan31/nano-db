@@ -27,7 +27,11 @@ namespace LiteDB.AOT
         public bool EnsureIndex(string name, string expression, bool unique = false) =>
             _engine.EnsureIndex(_name, name, BsonExpression.Create(expression), unique);
 
-        public bool EnsureIndex(string field) => EnsureIndex("idx_" + field, field.StartsWith("$.") ? field : "$." + field, false);
+        public bool EnsureIndex(string field)
+        {
+            var path = NanoQuery.NormalizePath(field);
+            return EnsureIndex("idx_" + field, path, false);
+        }
         public bool DropIndex(string name) => _engine.DropIndex(_name, name);
 
         #region Insert
@@ -79,42 +83,65 @@ namespace LiteDB.AOT
             return count;
         }
 
+        /// <summary>
+        /// Inserts in batches inside one transaction: after each batch the generated ids are written back to
+        /// the entities (like Insert(IEnumerable&lt;T&gt;)). When the caller already holds an explicit transaction
+        /// (db.BeginTrans()) the outer transaction is reused and only the caller's Commit/Rollback decides the outcome
+        /// (P1-2, same nesting rule as LiteEngine.AutoTransaction).
+        /// </summary>
         public int InsertBulk(IEnumerable<T> entities, int batchSize = 1000)
         {
             if (entities == null) throw new ArgumentNullException(nameof(entities));
+            if (batchSize < 1) throw new ArgumentOutOfRangeException(nameof(batchSize), "batchSize must be >= 1");
             var count = 0;
             var batch = new List<BsonDocument>(batchSize);
+            var batchEntities = new List<(T Entity, BsonDocument Doc, bool AutoFilled)>(batchSize);
 
-            _engine.BeginTrans();
+            var ownTransaction = _engine.BeginTrans();
             try
             {
                 foreach (var e in entities)
                 {
                     var doc = ToDocument(e);
-                    RemoveDefaultId(doc);
+                    var removed = RemoveDefaultId(doc);
                     batch.Add(doc);
+                    batchEntities.Add((e, doc, removed));
                     if (batch.Count >= batchSize)
                     {
-                        count += _engine.Insert(_name, batch, _schema.AutoId);
-                        batch.Clear();
+                        count += FlushBatch(batch, batchEntities);
                     }
                 }
-                if (batch.Count > 0) count += _engine.Insert(_name, batch, _schema.AutoId);
-                _engine.Commit();
+                if (batch.Count > 0) count += FlushBatch(batch, batchEntities);
+                if (ownTransaction) _engine.Commit();
             }
             catch
             {
-                _engine.Rollback();
+                if (ownTransaction) _engine.Rollback();
                 throw;
             }
             return count;
+        }
+
+        private int FlushBatch(List<BsonDocument> batch, List<(T Entity, BsonDocument Doc, bool AutoFilled)> batchEntities)
+        {
+            var inserted = _engine.Insert(_name, batch, _schema.AutoId);
+            foreach (var (entity, doc, autoFilled) in batchEntities)
+            {
+                if (autoFilled && doc.TryGetValue("_id", out var assigned) && assigned != null)
+                {
+                    ApplyId(entity, assigned);
+                }
+            }
+            batch.Clear();
+            batchEntities.Clear();
+            return inserted;
         }
 
         #endregion
 
         #region Find / Point Get
 
-        public T FindById(BsonValue id)
+        public T? FindById(BsonValue id)
         {
             if (id == null || id.IsNull) return null;
             var q = new global::LiteDB.AOT.Query
@@ -134,9 +161,9 @@ namespace LiteDB.AOT
             }
         }
 
-        public T FindById(object id) => FindById(BsonValueHelper.ToBsonValue(id));
+        public T? FindById(object? id) => FindById(BsonValueHelper.ToBsonValue(id));
 
-        public NanoFind<T> Find(NanoQuery query = null) =>
+        public NanoFind<T> Find(NanoQuery? query = null) =>
             new NanoFind<T>(this, query);
 
         public NanoFind<T> Find(string predicate, params BsonValue[] args) =>
@@ -145,24 +172,25 @@ namespace LiteDB.AOT
         public NanoFind<T> Find(string predicate, BsonDocument parameters) =>
             new NanoFind<T>(this, new NanoQuery(BsonExpression.Create(predicate, parameters)));
 
-        internal IEnumerable<T> FindInternal(NanoQuery query, string orderByField, bool descending, int skip, int take)
+        internal IEnumerable<T> FindInternal(NanoQuery query, string orderByField, bool descending, int? skip, int? take)
         {
             var q = BuildQuery(query);
             if (orderByField != null)
             {
-                q.OrderBy = BsonExpression.Create(orderByField.StartsWith("$.") ? orderByField : "$." + orderByField);
+                q.OrderBy = BsonExpression.Create(NanoQuery.NormalizePath(orderByField));
                 q.Order = descending ? global::LiteDB.AOT.Query.Descending : global::LiteDB.AOT.Query.Ascending;
             }
-            if (skip > 0) q.Offset = skip;
-            else if (query != null && query.OffsetValue > 0) q.Offset = query.OffsetValue;
-            if (take >= 0) q.Limit = take;
-            else if (query != null && query.LimitValue.HasValue) q.Limit = query.LimitValue.Value;
+            // P1-3/P1-4: an explicit chain argument (including Skip(0)/Take(0)) wins over the query descriptor;
+            // only when the argument is unset (null) do the values carried by NanoQuery apply.
+            q.Offset = skip ?? (query?.OffsetValue ?? 0);
+            var limit = take ?? query?.LimitValue;
+            if (limit.HasValue) q.Limit = limit.Value;
 
             return ExecuteTyped(q);
         }
 
 
-        public T FindOne(NanoQuery query = null)
+        public T? FindOne(NanoQuery? query = null)
         {
             var q = BuildQuery(query);
             q.Limit = 1;
@@ -175,7 +203,7 @@ namespace LiteDB.AOT
 
 
 
-        public long Count(NanoQuery query = null)
+        public long Count(NanoQuery? query = null)
         {
             var q = new global::LiteDB.AOT.Query
             {
@@ -185,27 +213,8 @@ namespace LiteDB.AOT
 
             using (var reader = _engine.Query(_name, q))
             {
-                if (reader.Read()) { var d = reader.Current.AsDocument; foreach (var el in d.GetElements()) return el.Value.AsInt64; }
-                return 0;
-            }
-        }
-
-        public long Count() => Count((NanoQuery)null);
-
-        /// <summary>Counts documents after applying filter + skip/take (used by NanoFind.Count/Any).</summary>
-        internal long CountInternal(NanoQuery query, int skip, int take)
-        {
-            var q = new global::LiteDB.AOT.Query
-            {
-                Select = BsonExpression.Create("COUNT(*)")
-            };
-            if (query?.Filter != null) q.Where.Add(query.Filter);
-            if (skip > 0) q.Offset = skip;
-            if (take >= 0) q.Limit = take;
-
-            using (var reader = _engine.Query(_name, q))
-            {
-                if (reader.Read())
+                // COUNT(*) over a collection that does not exist yet yields a null row (previously an NRE).
+                if (reader.Read() && reader.Current != null && reader.Current.IsDocument)
                 {
                     var d = reader.Current.AsDocument;
                     foreach (var el in d.GetElements()) return el.Value.AsInt64;
@@ -214,7 +223,52 @@ namespace LiteDB.AOT
             }
         }
 
-        public bool Exists(NanoQuery query = null) => FindOne(query) != null;
+        public long Count() => Count((NanoQuery)null);
+
+        /// <summary>
+        /// Counts documents after applying filter + skip/take (used by NanoFind.Count/Any).
+        /// Engine fact (QueryPipe.Pipe): filters, ORDER BY, OFFSET and LIMIT run BEFORE the COUNT(*) aggregate,
+        /// so Count() on a paged chain returns the size of the page, not the total collection count (P1-6).
+        /// </summary>
+        internal long CountInternal(NanoQuery query, int? skip, int? take)
+        {
+            var q = new global::LiteDB.AOT.Query
+            {
+                Select = BsonExpression.Create("COUNT(*)")
+            };
+            if (query?.Filter != null) q.Where.Add(query.Filter);
+            q.Offset = skip ?? (query?.OffsetValue ?? 0);
+            var limit = take ?? query?.LimitValue;
+            if (limit.HasValue) q.Limit = limit.Value;
+
+            using (var reader = _engine.Query(_name, q))
+            {
+                if (reader.Read() && reader.Current != null && reader.Current.IsDocument)
+                {
+                    var d = reader.Current.AsDocument;
+                    foreach (var el in d.GetElements()) return el.Value.AsInt64;
+                }
+                return 0;
+            }
+        }
+
+        public bool Exists(NanoQuery? query = null) => FindOne(query) != null;
+
+        /// <summary>P1-5: existence check with LIMIT 1 (never counts the whole page); Take(0) means "no rows" -> false.</summary>
+        internal bool ExistsInternal(NanoQuery query, int? skip, int? take)
+        {
+            var limit = take ?? query?.LimitValue;
+            if (limit.HasValue && limit.Value <= 0) return false;
+
+            var q = BuildQuery(query);
+            q.Limit = 1;
+            var off = skip ?? (query?.OffsetValue ?? 0);
+            if (off > 0) q.Offset = off;
+            using (var reader = _engine.Query(_name, q))
+            {
+                return reader.Read();
+            }
+        }
 
         #endregion
 
@@ -254,13 +308,23 @@ namespace LiteDB.AOT
         {
             if (entities == null) throw new ArgumentNullException(nameof(entities));
             var docs = new List<BsonDocument>();
+            var targets = new List<(T Entity, BsonDocument Doc, bool AutoFilled)>();
             foreach (var e in entities)
             {
                 var d = ToDocument(e);
-                RemoveDefaultId(d);
+                var removed = RemoveDefaultId(d);
                 docs.Add(d);
+                targets.Add((e, d, removed));
             }
-            return _engine.Upsert(_name, docs, _schema.AutoId);
+            var count = _engine.Upsert(_name, docs, _schema.AutoId);
+            foreach (var (entity, doc, autoFilled) in targets)
+            {
+                if (autoFilled && doc.TryGetValue("_id", out var assigned) && assigned != null)
+                {
+                    ApplyId(entity, assigned);
+                }
+            }
+            return count;
         }
 
         public bool Delete(BsonValue id)
@@ -273,7 +337,7 @@ namespace LiteDB.AOT
 
         public int Delete(IEnumerable<BsonValue> ids) => _engine.Delete(_name, ids);
 
-        public int DeleteMany(NanoQuery query)
+        public int DeleteMany(NanoQuery? query)
         {
             // null query means "no filter" and deletes every document in the collection (matches LiteDB DeleteMany(null) semantics)
             return _engine.DeleteMany(_name, query?.Filter);
@@ -349,7 +413,7 @@ namespace LiteDB.AOT
             if (query?.Filter != null) q.Where.Add(query.Filter);
             if (query?.FieldName != null)
             {
-                q.OrderBy = BsonExpression.Create(query.FieldName.StartsWith("$.") ? query.FieldName : "$." + query.FieldName);
+                q.OrderBy = BsonExpression.Create(NanoQuery.NormalizePath(query.FieldName));
                 q.Order = query.OrderDirection ?? global::LiteDB.AOT.Query.Ascending;
             }
             if (query != null)
@@ -362,6 +426,17 @@ namespace LiteDB.AOT
 
         private bool RemoveDefaultId(BsonDocument doc)
         {
+            if (!_schema.AutoIdSupported)
+            {
+                // P0-3: string primary keys are never auto-generated. An unset/empty id is a caller bug,
+                // reported explicitly instead of failing deep inside the engine (or silently writing "").
+                if (!doc.TryGetValue("_id", out var sid) || sid == null || sid.IsNull || (sid.IsString && string.IsNullOrEmpty(sid.AsString)))
+                {
+                    throw new ArgumentException("Entity has a string [Id] that is null or empty. String primary keys are not auto-generated; assign the id before Insert.");
+                }
+                return false;
+            }
+
             if (doc.TryGetValue("_id", out var id) && id != null)
             {
                 if ((_schema.AutoId == BsonAutoId.Int32 && id.IsInt32 && id.AsInt32 == 0) ||
@@ -376,18 +451,7 @@ namespace LiteDB.AOT
             return false;
         }
 
-        private void ApplyId(T entity, BsonValue id)
-        {
-            if (_schema.SetIdOrClone != null)
-            {
-                var updated = _schema.SetIdOrClone(entity, id);
-                _schema.SetId(updated, id);
-            }
-            else
-            {
-                _schema.SetId(entity, id);
-            }
-        }
+        private void ApplyId(T entity, BsonValue id) => _schema.SetId(entity, id);
 
         #endregion
     }
@@ -396,7 +460,8 @@ namespace LiteDB.AOT
     {
         public static readonly BsonValueEqualityComparer Instance = new BsonValueEqualityComparer();
         public bool Equals(BsonValue x, BsonValue y) => Collation.Binary.Equals(x, y);
-        public int GetHashCode(BsonValue obj) => obj?.GetHashCode() ?? 0;
+        // P1-11: must match Collation.Binary.Equals (cross numeric types compare via decimal, DateTime via UTC ticks)
+        public int GetHashCode(BsonValue obj) => BsonValueHash.Compute(obj, Collation.Binary);
     }
 
     internal static class ConverterExtensions
@@ -432,9 +497,9 @@ namespace LiteDB.AOT
             return doc["_id"];
         }
         public bool Delete(BsonValue id) => _engine.Delete(_name, new[] { id }) > 0;
-        public BsonDocument FindById(BsonValue id) => FindOne(new NanoQuery(BsonExpression.Create("$._id = @0", new BsonDocument { ["0"] = id })));
+        public BsonDocument? FindById(BsonValue id) => FindOne(new NanoQuery(BsonExpression.Create("$._id = @0", new BsonDocument { ["0"] = id })));
 
-        public BsonDocument FindOne(NanoQuery query = null)
+        public BsonDocument? FindOne(NanoQuery? query = null)
         {
             var q = new global::LiteDB.AOT.Query { Select = "$", Limit = 1 };
             if (query?.Filter != null) q.Where.Add(query.Filter);
@@ -442,19 +507,20 @@ namespace LiteDB.AOT
                 return r.Read() ? r.Current.AsDocument : null;
         }
 
-        public List<BsonDocument> Find(NanoQuery query = null, string orderByField = null, bool descending = false, int skip = 0, int take = -1)
+        public List<BsonDocument> Find(NanoQuery? query = null, string? orderByField = null, bool descending = false, int skip = 0, int take = -1)
         {
             var q = new global::LiteDB.AOT.Query { Select = "$" };
             if (query?.Filter != null) q.Where.Add(query.Filter);
             var field = orderByField ?? query?.FieldName;
             if (field != null)
             {
-                q.OrderBy = BsonExpression.Create(field.StartsWith("$.") ? field : "$." + field);
+                q.OrderBy = BsonExpression.Create(NanoQuery.NormalizePath(field));
                 q.Order = (orderByField != null ? descending : query.OrderDirection == global::LiteDB.AOT.Query.Descending) ? global::LiteDB.AOT.Query.Descending : global::LiteDB.AOT.Query.Ascending;
             }
+            // P1-3/P1-4: same precedence as NanoCollection.FindInternal - explicit argument wins over the query.
             var off = skip > 0 ? skip : (query?.OffsetValue ?? 0);
             if (off > 0) q.Offset = off;
-            var lim = query?.LimitValue ?? (take >= 0 ? take : (int?)null);
+            var lim = take >= 0 ? take : query?.LimitValue;
             if (lim.HasValue) q.Limit = lim.Value;
 
             var list = new List<BsonDocument>();
@@ -463,12 +529,13 @@ namespace LiteDB.AOT
             return list;
         }
 
-        public long Count(NanoQuery query = null)
+        public long Count(NanoQuery? query = null)
         {
             var q = new global::LiteDB.AOT.Query { Select = BsonExpression.Create("COUNT(*)") };
             if (query?.Filter != null) q.Where.Add(query.Filter);
             using (var r = _engine.Query(_name, q))
-                if (r.Read()) { var d = r.Current.AsDocument; foreach (var el in d.GetElements()) return el.Value.AsInt64; } return 0;
+                if (r.Read() && r.Current != null && r.Current.IsDocument) { var d = r.Current.AsDocument; foreach (var el in d.GetElements()) return el.Value.AsInt64; }
+            return 0;
         }
 
         public bool EnsureIndex(string name, string expr, bool unique = false) => _engine.EnsureIndex(_name, name, BsonExpression.Create(expr), unique);

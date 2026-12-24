@@ -41,5 +41,23 @@ namespace LiteDB.AOT.Generators
             "Index references missing or ignored field",
             "Index on entity '{0}' references field '{1}' which does not exist on the entity or is marked [Ignore]",
             Category, DiagnosticSeverity.Error, true);
+
+        public static readonly DiagnosticDescriptor IdNotWritable = new DiagnosticDescriptor(
+            "NANODB007",
+            "[Id] property must be writable",
+            "Entity '{0}' declares [Id] property '{1}' which must have a public or internal set accessor; init-only or get-only ids are not supported because the generated code writes the assigned id back to the instance",
+            Category, DiagnosticSeverity.Error, true);
+
+        public static readonly DiagnosticDescriptor CyclicEntityGraph = new DiagnosticDescriptor(
+            "NANODB008",
+            "Cyclic entity graph is not supported",
+            "Member '{0}.{1}' leads back to entity type '{0}' (self-referencing or mutually referencing types cannot be serialized as nested documents); store the id and resolve it explicitly with LoadRelated instead",
+            Category, DiagnosticSeverity.Error, true);
+
+        public static readonly DiagnosticDescriptor IndexNameCollision = new DiagnosticDescriptor(
+            "NANODB009",
+            "Index name collision",
+            "Entity '{0}' declares more than one index named '{1}'; give one of them an explicit Name argument on the Index attribute",
+            Category, DiagnosticSeverity.Error, true);
     }
 }

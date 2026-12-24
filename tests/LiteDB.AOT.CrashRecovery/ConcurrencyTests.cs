@@ -52,17 +52,27 @@ namespace LiteDB.AOT.CrashRecovery
                         {
                             int inserted = writerCol.Insert(batch);
                             Assert.Equal(batch.Count, inserted);
+                            // Register the ids as committed BEFORE Commit(): a reader may observe the rows as soon as
+                            // the commit lands, and the checker below must not report them as phantoms (MVCC readers
+                            // never see uncommitted rows, so early registration cannot hide a real dirty read).
+                            lock (gate)
+                            {
+                                foreach (var d in batch) committedIds.Add(d["_id"].AsInt32);
+                            }
                             Assert.True(db.Commit());
                         }
                         catch
                         {
+                            lock (gate)
+                            {
+                                foreach (var d in batch) committedIds.Remove(d["_id"].AsInt32);
+                            }
                             try { db.Rollback(); } catch { }
                             throw;
                         }
                         next += batchSize;
                         lock (gate)
                         {
-                            foreach (var d in batch) committedIds.Add(d["_id"].AsInt32);
                             Volatile.Write(ref lastCommittedId, next - 1);
                         }
                     }

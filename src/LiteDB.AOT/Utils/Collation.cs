@@ -82,7 +82,9 @@ namespace LiteDB.AOT
 
         public int GetHashCode(BsonValue obj)
         {
-            return obj.GetHashCode();
+            // P1-11: must agree with Equals (which uses this collation's string comparison and BsonValue numeric/UTC
+            // normalization). BsonValue.GetHashCode() only hashes Type + RawValue and breaks the contract.
+            return BsonValueHash.Compute(obj, this);
         }
 
         public override string ToString()

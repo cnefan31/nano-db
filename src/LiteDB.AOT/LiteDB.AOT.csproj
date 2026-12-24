@@ -5,7 +5,7 @@
     <AssemblyName>LiteDB.AOT</AssemblyName>
     <RootNamespace>LiteDB.AOT</RootNamespace>
     <PackageId>LiteDB.AOT</PackageId>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <Authors>cnefan31</Authors>
     <Product>LiteDB.AOT</Product>
     <Description>LiteDB.AOT - Native AOT friendly embedded document database, independently derived from LiteDB v5.0.21 (MIT). Storage engine and disk format preserved; mapping via source generators; expressions via AST interpreter.</Description>
@@ -21,6 +21,9 @@
     <WarningsAsErrors>$(WarningsAsErrors);IL2026;IL2050;IL2070;IL2075;IL2080;IL3050</WarningsAsErrors>
     <!-- Upstream engine XML/obsolete warnings disabled; trim and AOT warnings are never suppressed -->
     <NoWarn>$(NoWarn);1591;1701;1702;1705;0649;CS0649;CA2022;CA2200</NoWarn>
+    <!-- ENG-3: public API carries nullable annotations (repository-wide default stays Nullable=disable for engine internals).
+         `annotations` = annotations are emitted and honoured without turning on warnings for the legacy engine code. -->
+    <Nullable>annotations</Nullable>
     <AnalysisLevel>8.0</AnalysisLevel>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>

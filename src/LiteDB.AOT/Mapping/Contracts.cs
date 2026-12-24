@@ -16,7 +16,7 @@ namespace LiteDB.AOT
     /// </summary>
     public sealed class IndexDefinition
     {
-        public IndexDefinition(string name, string expression, bool unique = false, string field = null)
+        public IndexDefinition(string name, string expression, bool unique = false, string? field = null)
         {
             Name = name;
             Expression = expression;
@@ -28,7 +28,7 @@ namespace LiteDB.AOT
         public string Expression { get; }
         public bool Unique { get; }
         /// <summary>BSON field name if single-field index, otherwise null.</summary>
-        public string Field { get; }
+        public string? Field { get; }
     }
 
     /// <summary>
@@ -41,16 +41,16 @@ namespace LiteDB.AOT
         public required Func<T, BsonValue> GetId { get; init; }
         public required Action<T, BsonValue> SetId { get; init; }
 
-        /// <summary>
-        /// Optional immutable-friendly id setter. When Id is an init-only property, SetId cannot assign in-place (CS8852),
-        /// so generated code assigns via object initializer and returns the instance here. NanoCollection calls SetIdOrClone first when non-null.
-        /// </summary>
-        public Func<T, BsonValue, T> SetIdOrClone { get; init; }
-
         public IndexDefinition[] Indexes { get; init; } = Array.Empty<IndexDefinition>();
 
         /// <summary>Default BsonAutoId inferred from the Id CLR type by the generator (nullable -> inferred at runtime too).</summary>
         public BsonAutoId AutoId { get; init; } = BsonAutoId.Int32;
+
+        /// <summary>
+        /// False when the Id CLR type has no engine auto-increment (string ids). In that case Insert requires an
+        /// explicitly assigned id and throws ArgumentException when it is missing/empty (NANODB/P0-3).
+        /// </summary>
+        public bool AutoIdSupported { get; init; } = true;
 
         /// <summary>Schema version from [Entity(Version = ...)] used for explicit migration tracking.</summary>
         public int Version { get; init; } = 1;
