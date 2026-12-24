@@ -1,6 +1,6 @@
 # PROBE_REPORT — M0 AOT 探针与基线报告
 
-> 状态：**已完成并附实测证据**。按设计稿第 0 节红线 #8，M0 原本要求暂停等待确认；用户在本任务中明确下达“完成开发实现、测试并推送仓库”指令，并随后确认包名改用 `LiteDB.AOT`，因此本报告作为 M0 存档依据，后续里程碑连续执行。
+> 状态：**已完成并附实测证据**。按设计稿第 0 节红线 #8，M0 原本要求暂停等待确认；用户在本任务中明确下达“完成开发实现、测试并推送仓库”指令，并随后确认包名改用 `PicoDB`，因此本报告作为 M0 存档依据，后续里程碑连续执行。
 > 探针机器：macOS 15.7.9 arm64，Apple M1 Pro（10 核），内存 32 GB，.NET SDK `10.0.404`，ILCompiler `10.0.15`，`clang` 与 `cmake` 已安装。
 > 原始日志与 JSON 原始数据：仓库 `docs/probe-artifacts/`（复制自探针工作目录原始输出）。
 
@@ -49,15 +49,15 @@
 | 场景（默认 `BsonMapper` 反射映射） | JIT | Native AOT（未 rooting） | AOT 失败现象 |
 |---|---|---|---|
 | POCO CRUD | PASS | **FAIL** | `InvalidCastException` 或构造失败；`_id` 映射错误 |
-| `EnsureIndex` 后查询 | PASS | **FAIL** | `LiteException: Failed to create instance for type 'Person' ... Type 'Person' does not have a default constructor`，栈顶 `System.Linq.Expressions.Expression.New(Type)` ← `LiteDB.Reflection.CreateClass` |
+| `EnsureIndex` 后查询 | PASS | **FAIL** | `PicoException: Failed to create instance for type 'Person' ... Type 'Person' does not have a default constructor`，栈顶 `System.Linq.Expressions.Expression.New(Type)` ← `LiteDB.Reflection.CreateClass` |
 | 字符串 `Where` 查询 | PASS | **FAIL** | 同上，`BsonMapper` 反序列化 POCO 失败 |
 | LINQ `Where`/`OrderBy`/`Select` | PASS | **FAIL** | 匿名类型 `Expression.New(ConstructorInfo)` 在 AOT 下需 `DynamicDependency` rooting 才能工作 |
-| `Include` 引用 / `[BsonRef]` | PASS | **FAIL** | `LiteException: There is no _id field mapped in your type: Author` |
+| `Include` 引用 / `[BsonRef]` | PASS | **FAIL** | `PicoException: There is no _id field mapped in your type: Author` |
 | 事务（POCO 集合） | PASS | **FAIL** | POCO `_id` 映射被破坏，FindById 查不到已提交行 |
 | `FileStorage` 上传读取 | PASS | **FAIL（静默损坏）** | 未 rooting 时 `LiteFileInfo<string>` 属性被裁剪，`ToDocument` 序列化为 `{}`，`_files` 写入仅含随机 ObjectId `_id` 的空文档，随后 `OpenRead` 抛 `File '...' not found` |
 | 枚举/可空/嵌套集合/字典 POCO | PASS | **FAIL** | POCO `_id` 映射错误导致 `FindById` 返回 null |
 | 纯 `BsonDocument` CRUD / 字符串表达式索引查询 / `OrderBy`+分页 / 事务 | PASS | **PASS** | 不经 `BsonMapper` 的 BSON 引擎路径在 AOT 下完全可用 |
-| `LiteEngine` 直接使用 | PASS | **PASS** | 公开 `new LiteEngine(settings)` 在 AOT 下完全可用 |
+| `PicoEngine` 直接使用 | PASS | **PASS** | 公开 `new PicoEngine(settings)` 在 AOT 下完全可用 |
 | `BsonExpression.Create(...).Execute` / `ExecuteScalar` | PASS | **PASS（有代价）** | .NET 10 ILC 对 `lambda.Compile()` 回退到 **LINQ 解释器**运行；未触发运行时异常但保留了动态代码编译依赖并触发 `IL3050` |
 
 - **补充实验：加 `[DynamicDependency(DynamicallyAccessedMemberTypes.All, typeof(T))]` 手工 rooting 后**：POCO CRUD、`LiteFileInfo<string>` FileStorage 能恢复工作（见 `rooted-aot.log`、`fs-rooted-aot.log`），证明 AOT 失败根因是 **反射映射 + 构造器/成员被裁剪 + `Expression.Compile` 动态代码告警**，而不是引擎本身。
@@ -90,14 +90,14 @@
   - 内建方法解析 `:927` `BsonExpression.GetMethod(...)` → `:975` `Expression.Call(method, args.ToArray())`；参数强转在 `:946-961` 使用 `Type.IsEnumerable()`（内部通过 `GetTypeInfo()` 反射判断）与 `GetParameters()` 反射检查。
   - `IsANY` 判断在 `BsonExpression.cs:115`：`this.Expression.ToString().Contains("_ANY")`（靠字符串匹配 LINQ 树中的方法名，而非显式标记）。
 
-### 3.3 `LiteEngine` 公开 API 是否够用 —— **够用**
+### 3.3 `PicoEngine` 公开 API 是否够用 —— **够用**
 
-- `ILiteEngine` 为公开接口（`Engine/ILiteEngine.cs:6`），`LiteEngine` 为公开 partial 类（`Engine/LiteEngine.cs:19`），公开构造函数 `:57`（内存库）、`:65`（文件名）、`:73`（`EngineSettings`）。
+- `IPicoEngine` 为公开接口（`Engine/IPicoEngine.cs:6`），`PicoEngine` 为公开 partial 类（`Engine/PicoEngine.cs:19`），公开构造函数 `:57`（内存库）、`:65`（文件名）、`:73`（`EngineSettings`）。
 - 公开方法完整覆盖门面需求：
   - CRUD：`Insert`（`Engine/Engine/Insert.cs:15`）、`Update`（`Update.cs:13`）、`UpdateMany`（`Update.cs:49`）、`Upsert`（`Upsert.cs:14`）、`Delete`（`Delete.cs:13`）、`DeleteMany`（`Delete.cs:59`）。
   - 查询：`IBsonDataReader Query(string collection, Query query)`（`Engine/Engine/Query.cs:15`）。`Query` 对象提供 `Select`、`Where`、`OrderBy`、`Order`、`GroupBy`、`Having`、`Offset`、`Limit`、`Into`、`ExplainPlan`（`Engine/Query/Query.cs:13-33`）。
-  - 索引与集合：`EnsureIndex`（`Index.cs:14`）、`DropIndex`（`Index.cs:100`）、`GetCollectionNames`（`Collection.cs:14`，仅在 `LiteEngine` 类上而非 `ILiteEngine`）、`DropCollection`（`:22`）、`RenameCollection`（`:51`）。
-  - 事务与维护：`BeginTrans`/`Commit`/`Rollback`（`Transaction.cs:15,33,58`）、`Checkpoint`（`LiteEngine.cs:256`）、`Rebuild`（`Rebuild.cs:18,41`）、`Pragma`（`Pragma.cs:14,22`）。
+  - 索引与集合：`EnsureIndex`（`Index.cs:14`）、`DropIndex`（`Index.cs:100`）、`GetCollectionNames`（`Collection.cs:14`，仅在 `PicoEngine` 类上而非 `IPicoEngine`）、`DropCollection`（`:22`）、`RenameCollection`（`:51`）。
+  - 事务与维护：`BeginTrans`/`Commit`/`Rollback`（`Transaction.cs:15,33,58`）、`Checkpoint`（`PicoEngine.cs:256`）、`Rebuild`（`Rebuild.cs:18,41`）、`Pragma`（`Pragma.cs:14,22`）。
 - **引擎对 `BsonMapper` 零代码引用**：`Engine/` 与 `Document/` 中没有任何 `BsonMapper` 类/实例引用（唯一出现是 `Document/BsonValue.cs:182` 的一句异常提示字符串）。因此删去 `BsonMapper` 后引擎可原样编译。
 
 ### 3.4 原 `LiteStorage` 对 `BsonMapper` 的强依赖
@@ -107,7 +107,7 @@
   - 默认集合名为 `_files` 和 `_chunks`（`Client/Database/LiteDatabase.cs:160`）。
   - 文件元数据字段：`_id`（文件 ID）、`filename`、`mimeType`、`length`、`chunks`、`uploadDate`、`metadata`。
   - 分块文档：`_id` 为复合文档 `{ f: fileId, n: chunkIndex }`，内容字段 `data` 为 `byte[]`，每块最大 **255 KB**（`255 * 1024`，`LiteFileStream.cs:13`）。
-- **实施**：本项目的 `NanoFileStorage` 按上述完全相同的 BSON 字段和分块规则直接操作 `_files`/`_chunks` 集合，测试已验证上游 `LiteDatabase.FileStorage` 能直接读取 `NanoFileStorage` 上传的文件。
+- **实施**：本项目的 `PicoFileStorage` 按上述完全相同的 BSON 字段和分块规则直接操作 `_files`/`_chunks` 集合，测试已验证上游 `LiteDatabase.FileStorage` 能直接读取 `PicoFileStorage` 上传的文件。
 
 ---
 
@@ -118,7 +118,7 @@
 - **持久化机制核实**：LiteDB v5 没有名为 `durability` 或 `async` 的 ConnectionString 开关；`Connection=Direct` 表示非共享进程模式（另一值为 `Shared`，`Client/Structures/ConnectionString.cs`）。默认 pragma `CHECKPOINT=1000`（按页数/阈值自动 checkpoint），**普通事务提交只写 WAL 页缓冲，不在每次 commit 执行 `fsync`**（`Engine/Disk/DiskService.cs` 仅在 checkpoint 与部分数据刷盘时调用 `FlushToDisk`）。
   - 默认 balanced 模式下 POCO 单条插入约 **5,207 ops/s**（p50 0.0918ms，p95 0.174ms，p99 0.469ms）。
   - 若强制每次操作显式事务 + `db.Checkpoint()`（durable），吞吐降至约 **199 ops/s**（p50 5.06ms），证明持久化级别对齐对跑分影响极大（约 25 倍），因此性能报告严格分开 durable 与 balanced。
-  - `LiteEngine` 直接插入 BSON 文档在 balanced 下约 **18.2k ops/s**（p50 0.027ms），反映 POCO 反射映射开销占比显著。
+  - `PicoEngine` 直接插入 BSON 文档在 balanced 下约 **18.2k ops/s**（p50 0.027ms），反映 POCO 反射映射开销占比显著。
 
 | 场景（LiteDB 5.0.21 JIT，balanced） | 延迟 p50 / p95 / p99 (ms) | 吞吐 |
 |---|---|---|
@@ -130,7 +130,7 @@
 | 全表计数扫描（20k 文档） | 7.08 / - / - | - |
 | 单条 Update / Upsert / Delete p50 | 0.076 / 0.086 / 0.047 ms | - |
 
-NanoDB 侧对比数据见 `docs/BENCHMARK_REPORT.md` 与 `benchmarks/results/`。
+PicoDB 侧对比数据见 `docs/BENCHMARK_REPORT.md` 与 `benchmarks/results/`。
 
 ---
 
@@ -142,7 +142,7 @@ NanoDB 侧对比数据见 `docs/BENCHMARK_REPORT.md` 与 `benchmarks/results/`�
 - **运行时约束**：发布目录包含主二进制（约 2.93 MB）和原生动态库 `libe_sqlite3.dylib`（约 1.70 MB）。`otool -L` 显示主二进制**未静态链接** `libe_sqlite3`，而是运行时 `dlopen`。
   - 在发布目录内或任意 cwd 运行（只要 dylib 与二进制同目录或动态库搜索路径可达）均通过。
   - **只复制单个二进制文件到隔离目录运行会失败**：`DllNotFoundException`（日志 `sqlite-aot-isolated.log`）。
-  - 对比结论：LiteDB.AOT 为**零 native 依赖、单文件自包含**（AOT Smoke 产物仅约 4.26 MB，无需随附 `.dylib`/`.so`/`.dll`）；SQLite AOT 需随包部署 native SQLite 动态库。
+  - 对比结论：PicoDB 为**零 native 依赖、单文件自包含**（AOT Smoke 产物仅约 4.26 MB，无需随附 `.dylib`/`.so`/`.dll`）；SQLite AOT 需随包部署 native SQLite 动态库。
 
 ---
 
@@ -150,7 +150,7 @@ NanoDB 侧对比数据见 `docs/BENCHMARK_REPORT.md` 与 `benchmarks/results/`�
 
 | 模块 | M0 预估改动点 | 实际实施结果 |
 |---|---|---|
-| 移除 `BsonMapper`/`EntityMapper`/`Reflection`/LINQ Visitor | 删除整个 `Client/Mapper`（约 40 文件），引擎需零改动 | 完成。`src/LiteDB.AOT` 不含 `Client/Mapper`，引擎 109 文件 1:1 保留，仅 2 处 PBKDF2 等价替换（详见 `ARCHITECTURE_DIFF.md`） |
+| 移除 `BsonMapper`/`EntityMapper`/`Reflection`/LINQ Visitor | 删除整个 `Client/Mapper`（约 40 文件），引擎需零改动 | 完成。`src/PicoDB` 不含 `Client/Mapper`，引擎 109 文件 1:1 保留，仅 2 处 PBKDF2 等价替换（详见 `ARCHITECTURE_DIFF.md`） |
 | `BsonExpression` 后端改 AST + 静态分派 | `BsonExpression.cs`（删 `Expression` 属性与 `Compile`）、`BsonExpressionParser.cs`（替换约 25 处 `Expression.*` 构造与全部 `MethodInfo` 表），保留 `Left/Right/Fields/Source/IsScalar/IsANY` 外观使引擎查询规划器零改动 | 完成。新增 `ExprNodes.cs` 与 110 项静态 `BsonFunctionTable.cs`，引擎 `QueryOptimization.cs`/`IndexCost.cs`/`QueryPipe.cs` 零改动；110+ 表达式差分测试对上游全绿 |
-| POCO 源生成映射 | 生成 `IBsonConverter<T>`、`EntitySchema<T>`、`Fields` 常量，诊断 `NANODB001-006` | 完成。增量源生成器已随 NuGet 打包到 `analyzers/dotnet/cs`，外部工程引用包发布 AOT 实测通过 |
-| FileStorage / Include / 事务门面 | 用纯 `BsonDocument` 重写 FileStorage；显式关联替代 DbRef/`Include` | 完成。`NanoFileStorage` 与上游磁盘布局双向兼容；提供 `LoadRelated` 批量关联查询，无动态代理懒加载 |
+| POCO 源生成映射 | 生成 `IBsonConverter<T>`、`EntitySchema<T>`、`Fields` 常量，诊断 `PICODB001-006` | 完成。增量源生成器已随 NuGet 打包到 `analyzers/dotnet/cs`，外部工程引用包发布 AOT 实测通过 |
+| FileStorage / Include / 事务门面 | 用纯 `BsonDocument` 重写 FileStorage；显式关联替代 DbRef/`Include` | 完成。`PicoFileStorage` 与上游磁盘布局双向兼容；提供 `LoadRelated` 批量关联查询，无动态代理懒加载 |

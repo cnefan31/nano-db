@@ -1,0 +1,33 @@
+{
+  "mode": "picodb-bson",
+  "durability": "balanced",
+  "count_requested": 10000,
+  "scenario_requested": "cold_open",
+  "seed": 42,
+  "runtime_mode": "nativeaot",
+  "is_dynamic_code_compiled": false,
+  "framework": ".NET 10.0.15",
+  "gc_server": false,
+  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot/PicoDB.Comparison.Aot --mode picodb-bson --durability balanced --count 10000 --scenario cold_open --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/picodb-bson_aot__cold_open_0.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true --dbpath /Users/cnefan31/development/nano-db/benchmarks/results/cold_dbs/picodb-bson_aot.db",
+  "processor_count": 10,
+  "process_working_set_before_bytes": 6258688,
+  "mapping": "bson-only",
+  "durability_settings": "LiteDB/PicoDB default: CHECKPOINT=1000 pages auto-checkpoint, WAL pages stream.Write buffered in OS page cache without per-commit fsync (DiskService.WriteLogDisk).",
+  "startup_open_and_first_op_ms": 1.962583,
+  "scenarios": {
+    "cold_open": {
+      "scenario": "cold_open",
+      "effective_write_ops": 10000,
+      "ops_note": "Exact `iterations` reported per scenario: balanced point_get/range=2,000 ops, orderby_skip=500, scan_count=100 (with 200 warmup ops excluded from reported throughput/counts). Durable single-op writes capped at 500 ops (insert_batch=10,000 docs in 10x1000 tx+checkpoint).",
+      "open_plus_first_query_ms_internal": 0.866541,
+      "second_query_ms_after_first": 0.023959,
+      "queried_id": 123,
+      "queried_found": 1,
+      "process_peak_rss_bytes_time_l": 10797056,
+      "process_wall_sec": 0.0094
+    }
+  },
+  "success": true,
+  "process_peak_working_set_bytes": 10747904,
+  "peak_rss_bytes_note": "Environment.WorkingSet at exit (peak RSS also collected by macOS runner via Mach/task_info or /usr/bin/time -l)"
+}

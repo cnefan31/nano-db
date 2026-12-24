@@ -8,11 +8,11 @@
   "is_dynamic_code_compiled": true,
   "framework": ".NET 10.0.15",
   "gc_server": false,
-  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/LiteDB.AOT.Comparison.dll --mode litedb-bson --durability balanced --count 10000 --scenario cold_open --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/litedb-bson_jit__cold_open_1.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true --dbpath /Users/cnefan31/development/nano-db/benchmarks/results/cold_dbs/litedb-bson_jit.db",
+  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/PicoDB.Comparison.dll --mode litedb-bson --durability balanced --count 10000 --scenario cold_open --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/litedb-bson_jit__cold_open_1.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true --dbpath /Users/cnefan31/development/nano-db/benchmarks/results/cold_dbs/litedb-bson_jit.db",
   "processor_count": 10,
   "process_working_set_before_bytes": 33652736,
   "mapping": "bson-only",
-  "durability_settings": "LiteDB/NanoDB default: CHECKPOINT=1000 pages auto-checkpoint, WAL pages stream.Write buffered in OS page cache without per-commit fsync (DiskService.WriteLogDisk).",
+  "durability_settings": "LiteDB/PicoDB default: CHECKPOINT=1000 pages auto-checkpoint, WAL pages stream.Write buffered in OS page cache without per-commit fsync (DiskService.WriteLogDisk).",
   "startup_open_and_first_op_ms": 70.5455,
   "scenarios": {
     "cold_open": {

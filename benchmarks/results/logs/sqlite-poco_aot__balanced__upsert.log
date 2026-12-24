@@ -1,4 +1,4 @@
-CMD: /usr/bin/time -l /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot/LiteDB.AOT.Comparison.Aot --mode sqlite-poco --durability balanced --count 10000 --scenario upsert --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-poco_aot__balanced__upsert.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true
+CMD: /usr/bin/time -l /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot/PicoDB.Comparison.Aot --mode sqlite-poco --durability balanced --count 10000 --scenario upsert --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-poco_aot__balanced__upsert.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true
 CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot
 EXIT: 0
 --- STDOUT ---

@@ -8,7 +8,7 @@
   "is_dynamic_code_compiled": true,
   "framework": ".NET 10.0.15",
   "gc_server": false,
-  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/LiteDB.AOT.Comparison.dll --mode sqlite-manual --durability durable --count 10000 --scenario point_get --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-manual_jit__durable__point_get.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true",
+  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/PicoDB.Comparison.dll --mode sqlite-manual --durability durable --count 10000 --scenario point_get --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-manual_jit__durable__point_get.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true",
   "processor_count": 10,
   "process_working_set_before_bytes": 34275328,
   "mapping": "manual prepared ADO.NET (cached SqliteCommand reused with parameter rebinding; SqlUser materialized)",

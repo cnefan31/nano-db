@@ -1,17 +1,20 @@
-> **实施命名调整说明（用户确认）**：本文件为原始 v0.4 设计稿 `NanoDB-Design-AOT.md` 的镜像副本。
-> 实施过程中发现 NuGet 包 ID `NanoDB`（实际注册名 `NanoDb`）已被 ZenProgramming.it 占用（版本 1.0.2 / 1.0.3）。
-> 触发原设计红线 #9（NuGet ID 冲突需用户决定），用户明确指示改用 **`LiteDB.AOT`**。
+> **实施命名调整说明（用户确认）**：本文件为原始 v0.4 设计稿 `NanoDB-Design-AOT.md` 的镜像副本（正文按当前名称 `PicoDB` 记录）。
+> 命名沿革：设计稿原名 `NanoDB` → NuGet 上 `NanoDb` 已被 ZenProgramming.it 占用（版本 1.0.2 / 1.0.3，触发原设计红线 #9「NuGet ID 冲突需用户决定」）
+> → 用户先指示改用 `LiteDB.AOT`（v0.1.0–v0.1.2 已交付的包 ID）→ 审阅指出 `LiteDB.AOT` 易被误认为官方 LiteDB 出品（BLOCK-1）
+> → 用户 2026-12-24 指示最终定为 **`PicoDB`**（v0.1.3 全量更名）。
 > 实际交付映射关系：
-> - NuGet 包 ID / 程序集名 / 根命名空间：`LiteDB.AOT`（引擎内部命名空间相应变为 `LiteDB.AOT.Engine`，保留引擎类型名称 `LiteEngine`）。
-> - 主包目录：`src/LiteDB.AOT`；生成器：`src/LiteDB.AOT.Generators`（打包在 `LiteDB.AOT` 的 `analyzers/dotnet/cs` 中）；可选 JIT 兼容包：`src/LiteDB.AOT.Compat`。
-> - 门面主类型保持设计稿草案命名：`NanoDatabase` / `NanoCollection<T>` / `EntitySchema<T>` / `IBsonConverter<T>` / `IndexDefinition`。
-> - 测试与样例项目目录：`tests/LiteDB.AOT.*`、`samples/LiteDB.SmokeAot`、`benchmarks/LiteDB.AOT.*`。
+> - NuGet 包 ID / 程序集名 / 根命名空间：`PicoDB`（引擎内部命名空间为 `PicoDB.Engine`，引擎类型 `PicoEngine` / `IPicoEngine` / `PicoException` 同样更名）。
+> - 主包目录：`src/PicoDB`；生成器：`src/PicoDB.Generators`（打包在 `PicoDB` 的 `analyzers/dotnet/cs` 中）；可选 JIT 兼容包：`src/PicoDB.Compat`。
+> - 门面主类型随更名：`PicoDatabase` / `PicoCollection<T>` / `PicoFind<T>` / `PicoQuery` / `PicoFileStorage` / `PicoFileInfo` / `PicoBsonCollection`（另有设计稿既有类型 `EntitySchema<T>` / `IBsonConverter<T>` / `IndexDefinition`）。
+> - 编译期诊断 ID：`PICODB001`–`PICODB009`。
+> - 测试与样例项目目录：`tests/PicoDB.*`、`samples/PicoDB.SmokeAot`、`benchmarks/PicoDB.*`，解决方案 `PicoDB.slnx`。
 > - GitHub 仓库仍为 `https://github.com/cnefan31/nano-db`。
+> - 完整更名清单见 `docs/MIGRATION.md` §4。
 
-# NanoDB — AOT 原生嵌入式文档数据库设计与实施规格书
+# PicoDB — AOT 原生嵌入式文档数据库设计与实施规格书
 
-项目 / 包名：NanoDB
-根命名空间：NanoDB
+项目 / 包名：PicoDB
+根命名空间：PicoDB
 文档版本：v0.4
 日期：2026-12-23
 状态：可执行设计稿
@@ -32,7 +35,7 @@
 6. **每个里程碑结束必须完成 AOT 发布并实际运行产物。** 仅在 JIT 下跑通单元测试不算通过。
 7. **IL2xxx / IL3xxx 警告视为错误。** 不得用 `#pragma` 或 `SuppressTrimAnalysisWarnings` 掩盖。
 8. **M0 完成后必须暂停并输出探针报告，等待确认后再进入 M1。**
-9. **包名固定为 NanoDB。** 若 NuGet ID 冲突或不可用，暂停汇报，由用户决定，不得擅自改名。
+9. **包名固定为 PicoDB。** 若 NuGet ID 冲突或不可用，暂停汇报，由用户决定，不得擅自改名。
 10. **性能对比必须诚实。** 不得通过关闭持久化、禁用索引、挑选最好成绩、混淆 JIT/AOT 或不对齐 durability profile 来制造优势。所有对比必须标注运行模式、持久化级别、映射方式与原始数据。
 
 ---
@@ -41,7 +44,7 @@
 
 ### 1.1 目标
 
-- 提供名为 NanoDB 的纯托管、无 native 依赖嵌入式文档数据库。
+- 提供名为 PicoDB 的纯托管、无 native 依赖嵌入式文档数据库。
 - 完整支持 .NET Native AOT，AOT 产物可运行全部核心功能。
 - 库自身零 IL2xxx / IL3xxx 裁剪与 AOT 分析器警告。
 - POCO 映射由源生成器在编译期完成，运行时零反射。
@@ -101,11 +104,11 @@ AOT 改造改的是代码路径，不是数据格式。引擎 diff 最小化，�
   ↓
 源生成器（编译期）→ Converter / Schema / 字段常量 / 索引元数据
   ↓
-类型化 API 层（NanoDB）→ NanoDatabase / NanoCollection<T> / Query Builder
+类型化 API 层（PicoDB）→ PicoDatabase / PicoCollection<T> / Query Builder
   ↓
 表达式层（重写）→ Parser → AST → 解释求值 + 静态函数表
   ↓
-存储引擎（保留）→ LiteEngine / 页存储 / WAL / 索引 / 事务
+存储引擎（保留）→ PicoEngine / 页存储 / WAL / 索引 / 事务
   ↓
 单文件数据库
 ```
@@ -207,12 +210,12 @@ public static class UserFields
 
 | ID | 触发条件 |
 |---|---|
-| NANODB001 | 实体缺少可访问的构造路径 |
-| NANODB002 | 字段类型不受支持（如 `object`、接口） |
-| NANODB003 | 缺少 `[Id]` 或 Id 类型不受支持 |
-| NANODB004 | 字段名冲突或重复 |
-| NANODB005 | 实体未声明 `partial` |
-| NANODB006 | 索引引用了不存在或被忽略的字段 |
+| PICODB001 | 实体缺少可访问的构造路径 |
+| PICODB002 | 字段类型不受支持（如 `object`、接口） |
+| PICODB003 | 缺少 `[Id]` 或 Id 类型不受支持 |
+| PICODB004 | 字段名冲突或重复 |
+| PICODB005 | 实体未声明 `partial` |
+| PICODB006 | 索引引用了不存在或被忽略的字段 |
 
 ### 5.6 表达式层：AST 解释器 + 静态分派
 
@@ -263,12 +266,12 @@ internal static class FunctionTable
 | 2 | 字段常量 + 谓词构造器 `Query.Gt(UserFields.Age, 18)` | 主推 |
 | 3 | 源生成器编译期翻译 `x => x.Age > 18` | v2 |
 
-AOT 核心包不提供运行时 `IQueryable`。JIT 兼容需求另出 `NanoDB.Compat` 包。
+AOT 核心包不提供运行时 `IQueryable`。JIT 兼容需求另出 `PicoDB.Compat` 包。
 
 ### 5.8 门面 API 草案
 
 ```csharp
-using var db = new NanoDatabase("app.db");
+using var db = new PicoDatabase("app.db");
 var users = db.Collection(UserSchema.Instance);
 
 users.Insert(new User { Name = "Tom", Age = 20 });
@@ -279,7 +282,7 @@ var list = users.Find(Query.Gt(UserFields.Age, 18))
                 .ToList();
 ```
 
-`NanoCollection<T>` 是引擎之上的薄封装，POCO ↔ `BsonDocument` 转换全部由生成的 converter 完成。引擎 API 签名以实际锁定版本为准。
+`PicoCollection<T>` 是引擎之上的薄封装，POCO ↔ `BsonDocument` 转换全部由生成的 converter 完成。引擎 API 签名以实际锁定版本为准。
 
 ### 5.9 关联与 Include
 
@@ -328,21 +331,21 @@ var list = users.Find(Query.Gt(UserFields.Age, 18))
 
 ```
 src/
-  NanoDB                  // 主包：引擎 + 契约 + 类型化 API，IsAotCompatible=true
-  NanoDB.Generators       // netstandard2.0 增量源生成器，随 NanoDB 打包
-  NanoDB.Compat           // 可选：JIT 场景兼容层，独立包
+  PicoDB                  // 主包：引擎 + 契约 + 类型化 API，IsAotCompatible=true
+  PicoDB.Generators       // netstandard2.0 增量源生成器，随 PicoDB 打包
+  PicoDB.Compat           // 可选：JIT 场景兼容层，独立包
 tests/
-  NanoDB.Tests            // 常规 JIT 全量功能
-  NanoDB.Differential     // 与原版 LiteDB 结果比对
-  NanoDB.CrashRecovery    // WAL / checkpoint / 并发 / 损坏恢复
+  PicoDB.Tests            // 常规 JIT 全量功能
+  PicoDB.Differential     // 与原版 LiteDB 结果比对
+  PicoDB.CrashRecovery    // WAL / checkpoint / 并发 / 损坏恢复
 benchmarks/
-  NanoDB.Benchmarks       // 微基准：映射、表达式求值、函数分派
-  NanoDB.Comparison       // 端到端对比：NanoDB / LiteDB / SQLite
-  NanoDB.AotHarness       // PublishAot=true 的独立性能 harness
+  PicoDB.Benchmarks       // 微基准：映射、表达式求值、函数分派
+  PicoDB.Comparison       // 端到端对比：PicoDB / LiteDB / SQLite
+  PicoDB.AotHarness       // PublishAot=true 的独立性能 harness
   versions.lock.json      // 所有对比实现的精确版本
   results/                // 原始结果、环境信息、生成报告
 samples/
-  NanoDB.SmokeAot         // PublishAot=true，CI 必须发布并运行成功
+  PicoDB.SmokeAot         // PublishAot=true，CI 必须发布并运行成功
 docs/
   DESIGN.md               // 本文档
   PROBE_REPORT.md         // M0 探针报告
@@ -352,7 +355,7 @@ docs/
   BENCHMARK_REPORT.md     // 性能与对比报告
 ```
 
-生成器以 `IIncrementalGenerator` 实现，打包时 dll 置于 NanoDB 包的 `analyzers/dotnet/cs`。
+生成器以 `IIncrementalGenerator` 实现，打包时 dll 置于 PicoDB 包的 `analyzers/dotnet/cs`。
 
 ---
 
@@ -368,7 +371,7 @@ docs/
 验证命令模板（RID 按平台替换）：
 
 ```bash
-dotnet publish samples/NanoDB.SmokeAot -r win-x64 -c Release \
+dotnet publish samples/PicoDB.SmokeAot -r win-x64 -c Release \
   -p:PublishAot=true -p:TrimmerSingleWarn=false -p:IlcTreatWarningsAsErrors=true
 # 随后必须实际执行发布产物并校验退出码与输出
 ```
@@ -383,8 +386,8 @@ dotnet publish samples/NanoDB.SmokeAot -r win-x64 -c Release \
 
 | 实现 | 模式 | 说明 |
 |---|---|---|
-| NanoDB | JIT / AOT | 本项目，POCO 生成映射 |
-| NanoDB.BsonOnly | JIT / AOT | 仅 `BsonDocument` 进出，隔离映射成本 |
+| PicoDB | JIT / AOT | 本项目，POCO 生成映射 |
+| PicoDB.BsonOnly | JIT / AOT | 仅 `BsonDocument` 进出，隔离映射成本 |
 | LiteDB upstream | JIT | M0 锁定的同一版本，POCO 反射映射 |
 | LiteDB.BsonOnly | JIT | 仅 `BsonDocument`，隔离映射成本 |
 | LiteDB upstream | AOT | 探针产物；若无法运行，记录失败原因，不伪造数据 |
@@ -399,7 +402,7 @@ dotnet publish samples/NanoDB.SmokeAot -r win-x64 -c Release \
 
 - 同一硬件、OS、.NET SDK、RID、Release 配置。
 - 同一数据集、固定随机种子、相同索引定义、相同查询语义。
-- 明确区分 JIT 与 AOT；不得把 NanoDB AOT 与 LiteDB JIT 的对比包装成同模式对比。
+- 明确区分 JIT 与 AOT；不得把 PicoDB AOT 与 LiteDB JIT 的对比包装成同模式对比。
 - 明确持久化级别：`durable`（每次提交确保持久化）与 `balanced`（WAL/常规提交）。SQLite 需标注 `journal_mode` 与 `synchronous`。不同持久化级别的结果不得混排。
 - 明确映射方式：generated / reflection / manual / bson-only。
 - 每项测试独立进程运行，避免 GC/JIT 交叉污染。
@@ -457,9 +460,9 @@ SQLite 对照使用等价表结构：标量列 + JSON 列存嵌套数据；索�
 | 项 | 目标 |
 |---|---|
 | 生成映射微基准 | alloc/op ≤ 手写映射 1.2x；吞吐 ≥ 手写映射 0.9x |
-| 核心 CRUD（JIT） | NanoDB ≥ LiteDB upstream JIT 0.9x（同持久化级别） |
-| 核心 CRUD（AOT） | NanoDB AOT ≥ NanoDB JIT 0.85x 吞吐；p95 ≤ JIT 1.2x |
-| AOT 体积/启动 | 优于 LiteDB AOT 探针产物；若探针不可运行，记录为 NanoDB 独有能力 |
+| 核心 CRUD（JIT） | PicoDB ≥ LiteDB upstream JIT 0.9x（同持久化级别） |
+| 核心 CRUD（AOT） | PicoDB AOT ≥ PicoDB JIT 0.85x 吞吐；p95 ≤ JIT 1.2x |
+| AOT 体积/启动 | 优于 LiteDB AOT 探针产物；若探针不可运行，记录为 PicoDB 独有能力 |
 | 回归门禁 |  nightly 对比基线：吞吐下降 >10% 或 p95 上升 >15% 必须解释或阻断 |
 
 若目标未达成，必须报告差距与原因，不得调整测试条件来掩盖。
@@ -494,10 +497,10 @@ SQLite 对照使用等价表结构：标量列 + JSON 列存嵌套数据；索�
 ### M0 — AOT 探针与基线（必须先完成并暂停汇报）
 
 - [ ] 锁定 LiteDB 版本，记录版本号与 commit。
-- [ ] 建 `samples/NanoDB.SmokeAot`，引入原版 LiteDB。
+- [ ] 建 `samples/PicoDB.SmokeAot`，引入原版 LiteDB。
 - [ ] 覆盖 CRUD、`EnsureIndex`、LINQ `Where/OrderBy`、`Include`、事务、`FileStorage`、枚举/Nullable/嵌套集合/字典。
 - [ ] AOT 发布并运行，收集全部 IL2xxx/IL3xxx 与运行时异常。
-- [ ] 读源码核实：`BsonExpression` 是否走 `Expression.Compile`；内置函数是否走 `MethodInfo.Invoke`；`LiteEngine` 公开 API 是否够用。
+- [ ] 读源码核实：`BsonExpression` 是否走 `Expression.Compile`；内置函数是否走 `MethodInfo.Invoke`；`PicoEngine` 公开 API 是否够用。
 - [ ] 采集 LiteDB JIT 核心 CRUD 基线性能。
 - [ ] 核实 SQLite embedded 的 AOT 可发布性。
 - [ ] 输出 `docs/PROBE_REPORT.md`，含证据（文件路径 + 行号）与工作量评估。
@@ -508,8 +511,8 @@ SQLite 对照使用等价表结构：标量列 + JSON 列存嵌套数据；索�
 
 - [ ] Fork 源码，建立 `src/` 结构，保留 LICENSE 与版权声明。
 - [ ] 删除 `BsonMapper` / `EntityMapper` / `Reflection` 及 LINQ 相关文件。
-- [ ] 实现 `IBsonConverter<T>` / `EntitySchema<T>` / `NanoDatabase` / `NanoCollection<T>`。
-- [ ] 实现增量源生成器：converter、schema、字段常量、诊断 NANODB001–006。
+- [ ] 实现 `IBsonConverter<T>` / `EntitySchema<T>` / `PicoDatabase` / `PicoCollection<T>`。
+- [ ] 实现增量源生成器：converter、schema、字段常量、诊断 PICODB001–006。
 - [ ] SmokeAot 覆盖 CRUD + 索引 + 事务。
 - [ ] 建立映射微基准，对比生成映射 vs 手写映射 vs LiteDB 反射映射。
 
@@ -539,12 +542,12 @@ SQLite 对照使用等价表结构：标量列 + JSON 列存嵌套数据；索�
 
 - [ ] 关联替代方案、schema 迁移。
 - [ ] CI 三平台 AOT 矩阵，IL 警告视为错误。
-- [ ] 完成 NanoDB / LiteDB / SQLite 全量对比，产出 `docs/BENCHMARK_REPORT.md`。
+- [ ] 完成 PicoDB / LiteDB / SQLite 全量对比，产出 `docs/BENCHMARK_REPORT.md`。
 - [ ] 建立 nightly 性能回归门禁。
-- [ ] 确认 NuGet ID `NanoDB` 可用；若冲突，暂停汇报。
-- [ ] 打包 NanoDB（生成器置于 `analyzers/dotnet/cs`）、README、迁移指南、支持矩阵文档。
+- [ ] 确认 NuGet ID `PicoDB` 可用；若冲突，暂停汇报。
+- [ ] 打包 PicoDB（生成器置于 `analyzers/dotnet/cs`）、README、迁移指南、支持矩阵文档。
 
-验收：CI 全绿；性能报告可复现；NanoDB 包可被外部项目引用并在 AOT 下正常工作。
+验收：CI 全绿；性能报告可复现；PicoDB 包可被外部项目引用并在 AOT 下正常工作。
 
 ### M5 — 编译期 lambda 翻译（可选）
 
@@ -574,11 +577,11 @@ SQLite 对照使用等价表结构：标量列 + JSON 列存嵌套数据；索�
 ## 13. 许可证与命名
 
 - LiteDB 为 MIT，fork 须保留原版权与 LICENSE，并注明修改。
-- 包名固定为 `NanoDB`，根命名空间为 `NanoDB`。
-- 主类型命名：`NanoDatabase` / `NanoCollection<T>`。
-- 诊断 ID 前缀：`NANODB`。
-- 仓库显著位置声明：NanoDB 为 LiteDB 的独立衍生实现，非官方 LiteDB 版本。
-- 若 NuGet ID `NanoDB` 不可用，暂停汇报，不擅自改名。
+- 包名固定为 `PicoDB`，根命名空间为 `PicoDB`。
+- 主类型命名：`PicoDatabase` / `PicoCollection<T>`。
+- 诊断 ID 前缀：`PICODB`。
+- 仓库显著位置声明：PicoDB 为 LiteDB 的独立衍生实现，非官方 LiteDB 版本。
+- 若 NuGet ID `PicoDB` 不可用，暂停汇报，不擅自改名。
 
 ---
 
@@ -593,12 +596,12 @@ SQLite 对照使用等价表结构：标量列 + JSON 列存嵌套数据；索�
 - [ ] 不支持类型在编译期报错，诊断信息清晰。
 - [ ] LICENSE 与衍生声明完备。
 - [ ] 文档齐备：DESIGN / PROBE_REPORT / SUPPORT_MATRIX / PERFORMANCE_PLAN / COMPARISON_MATRIX / BENCHMARK_REPORT / 迁移指南。
-- [ ] NuGet 包 ID 为 NanoDB，且可被外部 AOT 项目正常引用。
-- [ ] 性能报告包含 NanoDB / LiteDB / SQLite 对比，原始数据与环境信息可复现。
+- [ ] NuGet 包 ID 为 PicoDB，且可被外部 AOT 项目正常引用。
+- [ ] 性能报告包含 PicoDB / LiteDB / SQLite 对比，原始数据与环境信息可复现。
 - [ ] nightly 性能回归门禁已建立。
 
 ---
 
 ## 15. 一句话总结
 
-改动严格限制在映射层与表达式求值层，存储引擎原封不动，磁盘格式保持不变；对外包名与根命名空间统一为 NanoDB；性能必须可复现，并与 LiteDB / SQLite 做公平对比。
+改动严格限制在映射层与表达式求值层，存储引擎原封不动，磁盘格式保持不变；对外包名与根命名空间统一为 PicoDB；性能必须可复现，并与 LiteDB / SQLite 做公平对比。

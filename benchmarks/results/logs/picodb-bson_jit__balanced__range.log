@@ -1,0 +1,26 @@
+CMD: /usr/bin/time -l dotnet exec /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/PicoDB.Comparison.dll --mode picodb-bson --durability balanced --count 10000 --scenario range --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/picodb-bson_jit__balanced__range.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true
+CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit
+EXIT: 0
+--- STDOUT ---
+[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-picodb-bson-balanced-range-7b860d296113421296a30e3312b82928.db
+RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/picodb-bson_jit__balanced__range.json
+
+--- STDERR ---
+        0.98 real         1.11 user         0.03 sys
+            71139328  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                6262  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  14  voluntary context switches
+                 734  involuntary context switches
+         11895071315  instructions retired
+          3537817317  cycles elapsed
+            54724160  peak memory footprint

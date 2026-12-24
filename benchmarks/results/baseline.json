@@ -4,15 +4,15 @@
   "count_arg": 10000,
   "seed": 42,
   "cells": {
-    "nanodb-poco_jit__balanced__insert_batch": {
-      "mode": "nanodb-poco",
+    "picodb-poco_jit__balanced__insert_batch": {
+      "mode": "picodb-poco",
       "execution": "jit",
       "durability": "balanced",
       "scenario": "insert_batch",
       "exit_code": 0,
       "wall_time_sec": 0.614,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_jit__balanced__insert_batch.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_jit__balanced__insert_batch.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_jit__balanced__insert_batch.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_jit__balanced__insert_batch.log",
       "peak_rss_bytes": 66863104,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -29,15 +29,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-poco_jit__balanced__single_insert": {
-      "mode": "nanodb-poco",
+    "picodb-poco_jit__balanced__single_insert": {
+      "mode": "picodb-poco",
       "execution": "jit",
       "durability": "balanced",
       "scenario": "single_insert",
       "exit_code": 0,
       "wall_time_sec": 1.872,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_jit__balanced__single_insert.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_jit__balanced__single_insert.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_jit__balanced__single_insert.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_jit__balanced__single_insert.log",
       "peak_rss_bytes": 76152832,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -54,15 +54,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-poco_jit__balanced__point_get": {
-      "mode": "nanodb-poco",
+    "picodb-poco_jit__balanced__point_get": {
+      "mode": "picodb-poco",
       "execution": "jit",
       "durability": "balanced",
       "scenario": "point_get",
       "exit_code": 0,
       "wall_time_sec": 0.561,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_jit__balanced__point_get.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_jit__balanced__point_get.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_jit__balanced__point_get.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_jit__balanced__point_get.log",
       "peak_rss_bytes": 69320704,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -79,15 +79,15 @@
         "import_ms_preload_10000": 395.971958
       }
     },
-    "nanodb-poco_jit__balanced__range": {
-      "mode": "nanodb-poco",
+    "picodb-poco_jit__balanced__range": {
+      "mode": "picodb-poco",
       "execution": "jit",
       "durability": "balanced",
       "scenario": "range",
       "exit_code": 0,
       "wall_time_sec": 1.006,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_jit__balanced__range.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_jit__balanced__range.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_jit__balanced__range.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_jit__balanced__range.log",
       "peak_rss_bytes": 71303168,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -104,15 +104,15 @@
         "import_ms_preload_10000": 488.822041
       }
     },
-    "nanodb-poco_jit__balanced__orderby_skip": {
-      "mode": "nanodb-poco",
+    "picodb-poco_jit__balanced__orderby_skip": {
+      "mode": "picodb-poco",
       "execution": "jit",
       "durability": "balanced",
       "scenario": "orderby_skip",
       "exit_code": 0,
       "wall_time_sec": 2.795,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_jit__balanced__orderby_skip.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_jit__balanced__orderby_skip.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_jit__balanced__orderby_skip.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_jit__balanced__orderby_skip.log",
       "peak_rss_bytes": 82526208,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -129,15 +129,15 @@
         "import_ms_preload_10000": 478.600875
       }
     },
-    "nanodb-poco_jit__balanced__scan_count": {
-      "mode": "nanodb-poco",
+    "picodb-poco_jit__balanced__scan_count": {
+      "mode": "picodb-poco",
       "execution": "jit",
       "durability": "balanced",
       "scenario": "scan_count",
       "exit_code": 0,
       "wall_time_sec": 1.689,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_jit__balanced__scan_count.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_jit__balanced__scan_count.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_jit__balanced__scan_count.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_jit__balanced__scan_count.log",
       "peak_rss_bytes": 85966848,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -154,15 +154,15 @@
         "import_ms_preload_10000": 405.229125
       }
     },
-    "nanodb-poco_jit__balanced__update": {
-      "mode": "nanodb-poco",
+    "picodb-poco_jit__balanced__update": {
+      "mode": "picodb-poco",
       "execution": "jit",
       "durability": "balanced",
       "scenario": "update",
       "exit_code": 0,
       "wall_time_sec": 2.909,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_jit__balanced__update.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_jit__balanced__update.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_jit__balanced__update.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_jit__balanced__update.log",
       "peak_rss_bytes": 79478784,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -179,15 +179,15 @@
         "import_ms_preload_10000": 394.113833
       }
     },
-    "nanodb-poco_jit__balanced__upsert": {
-      "mode": "nanodb-poco",
+    "picodb-poco_jit__balanced__upsert": {
+      "mode": "picodb-poco",
       "execution": "jit",
       "durability": "balanced",
       "scenario": "upsert",
       "exit_code": 0,
       "wall_time_sec": 3.019,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_jit__balanced__upsert.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_jit__balanced__upsert.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_jit__balanced__upsert.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_jit__balanced__upsert.log",
       "peak_rss_bytes": 80642048,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -204,15 +204,15 @@
         "import_ms_preload_10000": 402.338917
       }
     },
-    "nanodb-poco_jit__balanced__delete": {
-      "mode": "nanodb-poco",
+    "picodb-poco_jit__balanced__delete": {
+      "mode": "picodb-poco",
       "execution": "jit",
       "durability": "balanced",
       "scenario": "delete",
       "exit_code": 0,
       "wall_time_sec": 1.963,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_jit__balanced__delete.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_jit__balanced__delete.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_jit__balanced__delete.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_jit__balanced__delete.log",
       "peak_rss_bytes": 77987840,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -229,15 +229,15 @@
         "import_ms_preload_10000": 390.677708
       }
     },
-    "nanodb-poco_jit__durable__insert_batch": {
-      "mode": "nanodb-poco",
+    "picodb-poco_jit__durable__insert_batch": {
+      "mode": "picodb-poco",
       "execution": "jit",
       "durability": "durable",
       "scenario": "insert_batch",
       "exit_code": 0,
       "wall_time_sec": 0.739,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_jit__durable__insert_batch.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_jit__durable__insert_batch.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_jit__durable__insert_batch.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_jit__durable__insert_batch.log",
       "peak_rss_bytes": 64536576,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -254,15 +254,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-poco_jit__durable__single_insert": {
-      "mode": "nanodb-poco",
+    "picodb-poco_jit__durable__single_insert": {
+      "mode": "picodb-poco",
       "execution": "jit",
       "durability": "durable",
       "scenario": "single_insert",
       "exit_code": 0,
       "wall_time_sec": 2.661,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_jit__durable__single_insert.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_jit__durable__single_insert.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_jit__durable__single_insert.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_jit__durable__single_insert.log",
       "peak_rss_bytes": 61308928,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -279,15 +279,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-poco_jit__durable__update": {
-      "mode": "nanodb-poco",
+    "picodb-poco_jit__durable__update": {
+      "mode": "picodb-poco",
       "execution": "jit",
       "durability": "durable",
       "scenario": "update",
       "exit_code": 0,
       "wall_time_sec": 3.279,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_jit__durable__update.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_jit__durable__update.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_jit__durable__update.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_jit__durable__update.log",
       "peak_rss_bytes": 70451200,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -304,15 +304,15 @@
         "import_ms_preload_10000": 471.024625
       }
     },
-    "nanodb-poco_jit__durable__upsert": {
-      "mode": "nanodb-poco",
+    "picodb-poco_jit__durable__upsert": {
+      "mode": "picodb-poco",
       "execution": "jit",
       "durability": "durable",
       "scenario": "upsert",
       "exit_code": 0,
       "wall_time_sec": 3.172,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_jit__durable__upsert.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_jit__durable__upsert.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_jit__durable__upsert.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_jit__durable__upsert.log",
       "peak_rss_bytes": 71401472,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -329,15 +329,15 @@
         "import_ms_preload_10000": 460.781167
       }
     },
-    "nanodb-poco_jit__durable__delete": {
-      "mode": "nanodb-poco",
+    "picodb-poco_jit__durable__delete": {
+      "mode": "picodb-poco",
       "execution": "jit",
       "durability": "durable",
       "scenario": "delete",
       "exit_code": 0,
       "wall_time_sec": 3.306,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_jit__durable__delete.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_jit__durable__delete.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_jit__durable__delete.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_jit__durable__delete.log",
       "peak_rss_bytes": 70287360,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -354,15 +354,15 @@
         "import_ms_preload_10000": 540.122458
       }
     },
-    "nanodb-bson_jit__balanced__insert_batch": {
-      "mode": "nanodb-bson",
+    "picodb-bson_jit__balanced__insert_batch": {
+      "mode": "picodb-bson",
       "execution": "jit",
       "durability": "balanced",
       "scenario": "insert_batch",
       "exit_code": 0,
       "wall_time_sec": 0.56,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_jit__balanced__insert_batch.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_jit__balanced__insert_batch.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_jit__balanced__insert_batch.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_jit__balanced__insert_batch.log",
       "peak_rss_bytes": 63143936,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -379,15 +379,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_jit__balanced__single_insert": {
-      "mode": "nanodb-bson",
+    "picodb-bson_jit__balanced__single_insert": {
+      "mode": "picodb-bson",
       "execution": "jit",
       "durability": "balanced",
       "scenario": "single_insert",
       "exit_code": 0,
       "wall_time_sec": 1.794,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_jit__balanced__single_insert.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_jit__balanced__single_insert.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_jit__balanced__single_insert.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_jit__balanced__single_insert.log",
       "peak_rss_bytes": 75300864,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -404,15 +404,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_jit__balanced__point_get": {
-      "mode": "nanodb-bson",
+    "picodb-bson_jit__balanced__point_get": {
+      "mode": "picodb-bson",
       "execution": "jit",
       "durability": "balanced",
       "scenario": "point_get",
       "exit_code": 0,
       "wall_time_sec": 0.534,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_jit__balanced__point_get.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_jit__balanced__point_get.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_jit__balanced__point_get.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_jit__balanced__point_get.log",
       "peak_rss_bytes": 70598656,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -429,15 +429,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_jit__balanced__range": {
-      "mode": "nanodb-bson",
+    "picodb-bson_jit__balanced__range": {
+      "mode": "picodb-bson",
       "execution": "jit",
       "durability": "balanced",
       "scenario": "range",
       "exit_code": 0,
       "wall_time_sec": 0.989,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_jit__balanced__range.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_jit__balanced__range.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_jit__balanced__range.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_jit__balanced__range.log",
       "peak_rss_bytes": 71139328,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -454,15 +454,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_jit__balanced__orderby_skip": {
-      "mode": "nanodb-bson",
+    "picodb-bson_jit__balanced__orderby_skip": {
+      "mode": "picodb-bson",
       "execution": "jit",
       "durability": "balanced",
       "scenario": "orderby_skip",
       "exit_code": 0,
       "wall_time_sec": 2.849,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_jit__balanced__orderby_skip.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_jit__balanced__orderby_skip.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_jit__balanced__orderby_skip.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_jit__balanced__orderby_skip.log",
       "peak_rss_bytes": 83951616,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -479,15 +479,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_jit__balanced__scan_count": {
-      "mode": "nanodb-bson",
+    "picodb-bson_jit__balanced__scan_count": {
+      "mode": "picodb-bson",
       "execution": "jit",
       "durability": "balanced",
       "scenario": "scan_count",
       "exit_code": 0,
       "wall_time_sec": 1.903,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_jit__balanced__scan_count.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_jit__balanced__scan_count.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_jit__balanced__scan_count.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_jit__balanced__scan_count.log",
       "peak_rss_bytes": 87834624,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -504,15 +504,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_jit__balanced__update": {
-      "mode": "nanodb-bson",
+    "picodb-bson_jit__balanced__update": {
+      "mode": "picodb-bson",
       "execution": "jit",
       "durability": "balanced",
       "scenario": "update",
       "exit_code": 0,
       "wall_time_sec": 2.467,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_jit__balanced__update.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_jit__balanced__update.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_jit__balanced__update.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_jit__balanced__update.log",
       "peak_rss_bytes": 85458944,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -529,15 +529,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_jit__balanced__upsert": {
-      "mode": "nanodb-bson",
+    "picodb-bson_jit__balanced__upsert": {
+      "mode": "picodb-bson",
       "execution": "jit",
       "durability": "balanced",
       "scenario": "upsert",
       "exit_code": 0,
       "wall_time_sec": 2.643,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_jit__balanced__upsert.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_jit__balanced__upsert.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_jit__balanced__upsert.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_jit__balanced__upsert.log",
       "peak_rss_bytes": 85622784,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -554,15 +554,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_jit__balanced__delete": {
-      "mode": "nanodb-bson",
+    "picodb-bson_jit__balanced__delete": {
+      "mode": "picodb-bson",
       "execution": "jit",
       "durability": "balanced",
       "scenario": "delete",
       "exit_code": 0,
       "wall_time_sec": 2.056,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_jit__balanced__delete.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_jit__balanced__delete.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_jit__balanced__delete.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_jit__balanced__delete.log",
       "peak_rss_bytes": 79282176,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -579,15 +579,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_jit__durable__insert_batch": {
-      "mode": "nanodb-bson",
+    "picodb-bson_jit__durable__insert_batch": {
+      "mode": "picodb-bson",
       "execution": "jit",
       "durability": "durable",
       "scenario": "insert_batch",
       "exit_code": 0,
       "wall_time_sec": 0.517,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_jit__durable__insert_batch.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_jit__durable__insert_batch.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_jit__durable__insert_batch.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_jit__durable__insert_batch.log",
       "peak_rss_bytes": 62373888,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -604,15 +604,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_jit__durable__single_insert": {
-      "mode": "nanodb-bson",
+    "picodb-bson_jit__durable__single_insert": {
+      "mode": "picodb-bson",
       "execution": "jit",
       "durability": "durable",
       "scenario": "single_insert",
       "exit_code": 0,
       "wall_time_sec": 2.539,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_jit__durable__single_insert.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_jit__durable__single_insert.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_jit__durable__single_insert.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_jit__durable__single_insert.log",
       "peak_rss_bytes": 60260352,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -629,15 +629,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_jit__durable__update": {
-      "mode": "nanodb-bson",
+    "picodb-bson_jit__durable__update": {
+      "mode": "picodb-bson",
       "execution": "jit",
       "durability": "durable",
       "scenario": "update",
       "exit_code": 0,
       "wall_time_sec": 3.251,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_jit__durable__update.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_jit__durable__update.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_jit__durable__update.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_jit__durable__update.log",
       "peak_rss_bytes": 70647808,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -654,15 +654,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_jit__durable__upsert": {
-      "mode": "nanodb-bson",
+    "picodb-bson_jit__durable__upsert": {
+      "mode": "picodb-bson",
       "execution": "jit",
       "durability": "durable",
       "scenario": "upsert",
       "exit_code": 0,
       "wall_time_sec": 3.215,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_jit__durable__upsert.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_jit__durable__upsert.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_jit__durable__upsert.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_jit__durable__upsert.log",
       "peak_rss_bytes": 70402048,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -679,15 +679,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_jit__durable__delete": {
-      "mode": "nanodb-bson",
+    "picodb-bson_jit__durable__delete": {
+      "mode": "picodb-bson",
       "execution": "jit",
       "durability": "durable",
       "scenario": "delete",
       "exit_code": 0,
       "wall_time_sec": 3.145,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_jit__durable__delete.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_jit__durable__delete.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_jit__durable__delete.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_jit__durable__delete.log",
       "peak_rss_bytes": 70352896,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -704,15 +704,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-poco_aot__balanced__insert_batch": {
-      "mode": "nanodb-poco",
+    "picodb-poco_aot__balanced__insert_batch": {
+      "mode": "picodb-poco",
       "execution": "aot",
       "durability": "balanced",
       "scenario": "insert_batch",
       "exit_code": 0,
       "wall_time_sec": 0.26,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_aot__balanced__insert_batch.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_aot__balanced__insert_batch.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_aot__balanced__insert_batch.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_aot__balanced__insert_batch.log",
       "peak_rss_bytes": 28819456,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -729,15 +729,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-poco_aot__balanced__single_insert": {
-      "mode": "nanodb-poco",
+    "picodb-poco_aot__balanced__single_insert": {
+      "mode": "picodb-poco",
       "execution": "aot",
       "durability": "balanced",
       "scenario": "single_insert",
       "exit_code": 0,
       "wall_time_sec": 1.597,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_aot__balanced__single_insert.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_aot__balanced__single_insert.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_aot__balanced__single_insert.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_aot__balanced__single_insert.log",
       "peak_rss_bytes": 32161792,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -754,15 +754,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-poco_aot__balanced__point_get": {
-      "mode": "nanodb-poco",
+    "picodb-poco_aot__balanced__point_get": {
+      "mode": "picodb-poco",
       "execution": "aot",
       "durability": "balanced",
       "scenario": "point_get",
       "exit_code": 0,
       "wall_time_sec": 0.233,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_aot__balanced__point_get.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_aot__balanced__point_get.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_aot__balanced__point_get.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_aot__balanced__point_get.log",
       "peak_rss_bytes": 27918336,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -779,15 +779,15 @@
         "import_ms_preload_10000": 184.281125
       }
     },
-    "nanodb-poco_aot__balanced__range": {
-      "mode": "nanodb-poco",
+    "picodb-poco_aot__balanced__range": {
+      "mode": "picodb-poco",
       "execution": "aot",
       "durability": "balanced",
       "scenario": "range",
       "exit_code": 0,
       "wall_time_sec": 0.405,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_aot__balanced__range.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_aot__balanced__range.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_aot__balanced__range.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_aot__balanced__range.log",
       "peak_rss_bytes": 29081600,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -804,15 +804,15 @@
         "import_ms_preload_10000": 182.874834
       }
     },
-    "nanodb-poco_aot__balanced__orderby_skip": {
-      "mode": "nanodb-poco",
+    "picodb-poco_aot__balanced__orderby_skip": {
+      "mode": "picodb-poco",
       "execution": "aot",
       "durability": "balanced",
       "scenario": "orderby_skip",
       "exit_code": 0,
       "wall_time_sec": 2.657,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_aot__balanced__orderby_skip.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_aot__balanced__orderby_skip.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_aot__balanced__orderby_skip.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_aot__balanced__orderby_skip.log",
       "peak_rss_bytes": 39682048,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -829,15 +829,15 @@
         "import_ms_preload_10000": 187.561541
       }
     },
-    "nanodb-poco_aot__balanced__scan_count": {
-      "mode": "nanodb-poco",
+    "picodb-poco_aot__balanced__scan_count": {
+      "mode": "picodb-poco",
       "execution": "aot",
       "durability": "balanced",
       "scenario": "scan_count",
       "exit_code": 0,
       "wall_time_sec": 1.577,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_aot__balanced__scan_count.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_aot__balanced__scan_count.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_aot__balanced__scan_count.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_aot__balanced__scan_count.log",
       "peak_rss_bytes": 43696128,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -854,15 +854,15 @@
         "import_ms_preload_10000": 189.895125
       }
     },
-    "nanodb-poco_aot__balanced__update": {
-      "mode": "nanodb-poco",
+    "picodb-poco_aot__balanced__update": {
+      "mode": "picodb-poco",
       "execution": "aot",
       "durability": "balanced",
       "scenario": "update",
       "exit_code": 0,
       "wall_time_sec": 2.541,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_aot__balanced__update.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_aot__balanced__update.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_aot__balanced__update.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_aot__balanced__update.log",
       "peak_rss_bytes": 35831808,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -879,15 +879,15 @@
         "import_ms_preload_10000": 188.953
       }
     },
-    "nanodb-poco_aot__balanced__upsert": {
-      "mode": "nanodb-poco",
+    "picodb-poco_aot__balanced__upsert": {
+      "mode": "picodb-poco",
       "execution": "aot",
       "durability": "balanced",
       "scenario": "upsert",
       "exit_code": 0,
       "wall_time_sec": 2.586,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_aot__balanced__upsert.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_aot__balanced__upsert.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_aot__balanced__upsert.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_aot__balanced__upsert.log",
       "peak_rss_bytes": 35717120,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -904,15 +904,15 @@
         "import_ms_preload_10000": 190.211584
       }
     },
-    "nanodb-poco_aot__balanced__delete": {
-      "mode": "nanodb-poco",
+    "picodb-poco_aot__balanced__delete": {
+      "mode": "picodb-poco",
       "execution": "aot",
       "durability": "balanced",
       "scenario": "delete",
       "exit_code": 0,
       "wall_time_sec": 1.514,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_aot__balanced__delete.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_aot__balanced__delete.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_aot__balanced__delete.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_aot__balanced__delete.log",
       "peak_rss_bytes": 35438592,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -929,15 +929,15 @@
         "import_ms_preload_10000": 184.301208
       }
     },
-    "nanodb-poco_aot__durable__insert_batch": {
-      "mode": "nanodb-poco",
+    "picodb-poco_aot__durable__insert_batch": {
+      "mode": "picodb-poco",
       "execution": "aot",
       "durability": "durable",
       "scenario": "insert_batch",
       "exit_code": 0,
       "wall_time_sec": 0.263,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_aot__durable__insert_batch.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_aot__durable__insert_batch.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_aot__durable__insert_batch.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_aot__durable__insert_batch.log",
       "peak_rss_bytes": 26263552,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -954,15 +954,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-poco_aot__durable__single_insert": {
-      "mode": "nanodb-poco",
+    "picodb-poco_aot__durable__single_insert": {
+      "mode": "picodb-poco",
       "execution": "aot",
       "durability": "durable",
       "scenario": "single_insert",
       "exit_code": 0,
       "wall_time_sec": 2.787,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_aot__durable__single_insert.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_aot__durable__single_insert.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_aot__durable__single_insert.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_aot__durable__single_insert.log",
       "peak_rss_bytes": 17989632,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -979,15 +979,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-poco_aot__durable__update": {
-      "mode": "nanodb-poco",
+    "picodb-poco_aot__durable__update": {
+      "mode": "picodb-poco",
       "execution": "aot",
       "durability": "durable",
       "scenario": "update",
       "exit_code": 0,
       "wall_time_sec": 3.393,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_aot__durable__update.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_aot__durable__update.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_aot__durable__update.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_aot__durable__update.log",
       "peak_rss_bytes": 27492352,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -1004,15 +1004,15 @@
         "import_ms_preload_10000": 196.757459
       }
     },
-    "nanodb-poco_aot__durable__upsert": {
-      "mode": "nanodb-poco",
+    "picodb-poco_aot__durable__upsert": {
+      "mode": "picodb-poco",
       "execution": "aot",
       "durability": "durable",
       "scenario": "upsert",
       "exit_code": 0,
       "wall_time_sec": 3.271,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_aot__durable__upsert.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_aot__durable__upsert.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_aot__durable__upsert.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_aot__durable__upsert.log",
       "peak_rss_bytes": 27688960,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -1029,15 +1029,15 @@
         "import_ms_preload_10000": 183.2965
       }
     },
-    "nanodb-poco_aot__durable__delete": {
-      "mode": "nanodb-poco",
+    "picodb-poco_aot__durable__delete": {
+      "mode": "picodb-poco",
       "execution": "aot",
       "durability": "durable",
       "scenario": "delete",
       "exit_code": 0,
       "wall_time_sec": 2.869,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_aot__durable__delete.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_aot__durable__delete.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_aot__durable__delete.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_aot__durable__delete.log",
       "peak_rss_bytes": 27590656,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -1054,15 +1054,15 @@
         "import_ms_preload_10000": 182.7735
       }
     },
-    "nanodb-bson_aot__balanced__insert_batch": {
-      "mode": "nanodb-bson",
+    "picodb-bson_aot__balanced__insert_batch": {
+      "mode": "picodb-bson",
       "execution": "aot",
       "durability": "balanced",
       "scenario": "insert_batch",
       "exit_code": 0,
       "wall_time_sec": 0.183,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_aot__balanced__insert_batch.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_aot__balanced__insert_batch.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_aot__balanced__insert_batch.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_aot__balanced__insert_batch.log",
       "peak_rss_bytes": 24510464,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -1079,15 +1079,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_aot__balanced__single_insert": {
-      "mode": "nanodb-bson",
+    "picodb-bson_aot__balanced__single_insert": {
+      "mode": "picodb-bson",
       "execution": "aot",
       "durability": "balanced",
       "scenario": "single_insert",
       "exit_code": 0,
       "wall_time_sec": 1.552,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_aot__balanced__single_insert.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_aot__balanced__single_insert.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_aot__balanced__single_insert.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_aot__balanced__single_insert.log",
       "peak_rss_bytes": 32096256,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -1104,15 +1104,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_aot__balanced__point_get": {
-      "mode": "nanodb-bson",
+    "picodb-bson_aot__balanced__point_get": {
+      "mode": "picodb-bson",
       "execution": "aot",
       "durability": "balanced",
       "scenario": "point_get",
       "exit_code": 0,
       "wall_time_sec": 0.22,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_aot__balanced__point_get.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_aot__balanced__point_get.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_aot__balanced__point_get.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_aot__balanced__point_get.log",
       "peak_rss_bytes": 29114368,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -1129,15 +1129,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_aot__balanced__range": {
-      "mode": "nanodb-bson",
+    "picodb-bson_aot__balanced__range": {
+      "mode": "picodb-bson",
       "execution": "aot",
       "durability": "balanced",
       "scenario": "range",
       "exit_code": 0,
       "wall_time_sec": 0.376,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_aot__balanced__range.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_aot__balanced__range.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_aot__balanced__range.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_aot__balanced__range.log",
       "peak_rss_bytes": 29507584,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -1154,15 +1154,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_aot__balanced__orderby_skip": {
-      "mode": "nanodb-bson",
+    "picodb-bson_aot__balanced__orderby_skip": {
+      "mode": "picodb-bson",
       "execution": "aot",
       "durability": "balanced",
       "scenario": "orderby_skip",
       "exit_code": 0,
       "wall_time_sec": 2.681,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_aot__balanced__orderby_skip.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_aot__balanced__orderby_skip.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_aot__balanced__orderby_skip.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_aot__balanced__orderby_skip.log",
       "peak_rss_bytes": 40583168,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -1179,15 +1179,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_aot__balanced__scan_count": {
-      "mode": "nanodb-bson",
+    "picodb-bson_aot__balanced__scan_count": {
+      "mode": "picodb-bson",
       "execution": "aot",
       "durability": "balanced",
       "scenario": "scan_count",
       "exit_code": 0,
       "wall_time_sec": 1.571,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_aot__balanced__scan_count.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_aot__balanced__scan_count.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_aot__balanced__scan_count.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_aot__balanced__scan_count.log",
       "peak_rss_bytes": 45760512,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -1204,15 +1204,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_aot__balanced__update": {
-      "mode": "nanodb-bson",
+    "picodb-bson_aot__balanced__update": {
+      "mode": "picodb-bson",
       "execution": "aot",
       "durability": "balanced",
       "scenario": "update",
       "exit_code": 0,
       "wall_time_sec": 2.306,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_aot__balanced__update.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_aot__balanced__update.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_aot__balanced__update.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_aot__balanced__update.log",
       "peak_rss_bytes": 41385984,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -1229,15 +1229,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_aot__balanced__upsert": {
-      "mode": "nanodb-bson",
+    "picodb-bson_aot__balanced__upsert": {
+      "mode": "picodb-bson",
       "execution": "aot",
       "durability": "balanced",
       "scenario": "upsert",
       "exit_code": 0,
       "wall_time_sec": 2.259,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_aot__balanced__upsert.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_aot__balanced__upsert.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_aot__balanced__upsert.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_aot__balanced__upsert.log",
       "peak_rss_bytes": 41467904,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -1254,15 +1254,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_aot__balanced__delete": {
-      "mode": "nanodb-bson",
+    "picodb-bson_aot__balanced__delete": {
+      "mode": "picodb-bson",
       "execution": "aot",
       "durability": "balanced",
       "scenario": "delete",
       "exit_code": 0,
       "wall_time_sec": 1.535,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_aot__balanced__delete.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_aot__balanced__delete.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_aot__balanced__delete.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_aot__balanced__delete.log",
       "peak_rss_bytes": 36700160,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -1279,15 +1279,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_aot__durable__insert_batch": {
-      "mode": "nanodb-bson",
+    "picodb-bson_aot__durable__insert_batch": {
+      "mode": "picodb-bson",
       "execution": "aot",
       "durability": "durable",
       "scenario": "insert_batch",
       "exit_code": 0,
       "wall_time_sec": 0.222,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_aot__durable__insert_batch.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_aot__durable__insert_batch.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_aot__durable__insert_batch.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_aot__durable__insert_batch.log",
       "peak_rss_bytes": 23265280,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -1304,15 +1304,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_aot__durable__single_insert": {
-      "mode": "nanodb-bson",
+    "picodb-bson_aot__durable__single_insert": {
+      "mode": "picodb-bson",
       "execution": "aot",
       "durability": "durable",
       "scenario": "single_insert",
       "exit_code": 0,
       "wall_time_sec": 2.627,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_aot__durable__single_insert.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_aot__durable__single_insert.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_aot__durable__single_insert.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_aot__durable__single_insert.log",
       "peak_rss_bytes": 17956864,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -1329,15 +1329,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_aot__durable__update": {
-      "mode": "nanodb-bson",
+    "picodb-bson_aot__durable__update": {
+      "mode": "picodb-bson",
       "execution": "aot",
       "durability": "durable",
       "scenario": "update",
       "exit_code": 0,
       "wall_time_sec": 3.108,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_aot__durable__update.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_aot__durable__update.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_aot__durable__update.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_aot__durable__update.log",
       "peak_rss_bytes": 28409856,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -1354,15 +1354,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_aot__durable__upsert": {
-      "mode": "nanodb-bson",
+    "picodb-bson_aot__durable__upsert": {
+      "mode": "picodb-bson",
       "execution": "aot",
       "durability": "durable",
       "scenario": "upsert",
       "exit_code": 0,
       "wall_time_sec": 3.172,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_aot__durable__upsert.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_aot__durable__upsert.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_aot__durable__upsert.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_aot__durable__upsert.log",
       "peak_rss_bytes": 28622848,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -1379,15 +1379,15 @@
         "import_ms_preload_10000": null
       }
     },
-    "nanodb-bson_aot__durable__delete": {
-      "mode": "nanodb-bson",
+    "picodb-bson_aot__durable__delete": {
+      "mode": "picodb-bson",
       "execution": "aot",
       "durability": "durable",
       "scenario": "delete",
       "exit_code": 0,
       "wall_time_sec": 3.136,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_aot__durable__delete.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_aot__durable__delete.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_aot__durable__delete.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_aot__durable__delete.log",
       "peak_rss_bytes": 28573696,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -3504,15 +3504,15 @@
         "import_ms_preload_10000": 29.986875
       }
     },
-    "nanodb-poco_jit__durable__point_get": {
-      "mode": "nanodb-poco",
+    "picodb-poco_jit__durable__point_get": {
+      "mode": "picodb-poco",
       "execution": "jit",
       "durability": "durable",
       "scenario": "point_get",
       "exit_code": 0,
       "wall_time_sec": 0.567,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_jit__durable__point_get.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_jit__durable__point_get.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_jit__durable__point_get.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_jit__durable__point_get.log",
       "peak_rss_bytes": 69566464,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -3526,15 +3526,15 @@
         "db_size_total_bytes": 3088384
       }
     },
-    "nanodb-poco_aot__durable__point_get": {
-      "mode": "nanodb-poco",
+    "picodb-poco_aot__durable__point_get": {
+      "mode": "picodb-poco",
       "execution": "aot",
       "durability": "durable",
       "scenario": "point_get",
       "exit_code": 0,
       "wall_time_sec": 0.239,
-      "raw_file": "benchmarks/results/raw/nanodb-poco_aot__durable__point_get.json",
-      "log_file": "benchmarks/results/logs/nanodb-poco_aot__durable__point_get.log",
+      "raw_file": "benchmarks/results/raw/picodb-poco_aot__durable__point_get.json",
+      "log_file": "benchmarks/results/logs/picodb-poco_aot__durable__point_get.log",
       "peak_rss_bytes": 27951104,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -3548,15 +3548,15 @@
         "db_size_total_bytes": 3088384
       }
     },
-    "nanodb-bson_jit__durable__point_get": {
-      "mode": "nanodb-bson",
+    "picodb-bson_jit__durable__point_get": {
+      "mode": "picodb-bson",
       "execution": "jit",
       "durability": "durable",
       "scenario": "point_get",
       "exit_code": 0,
       "wall_time_sec": 0.586,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_jit__durable__point_get.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_jit__durable__point_get.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_jit__durable__point_get.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_jit__durable__point_get.log",
       "peak_rss_bytes": 71155712,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -3570,15 +3570,15 @@
         "db_size_total_bytes": 3088384
       }
     },
-    "nanodb-bson_aot__durable__point_get": {
-      "mode": "nanodb-bson",
+    "picodb-bson_aot__durable__point_get": {
+      "mode": "picodb-bson",
       "execution": "aot",
       "durability": "durable",
       "scenario": "point_get",
       "exit_code": 0,
       "wall_time_sec": 0.22,
-      "raw_file": "benchmarks/results/raw/nanodb-bson_aot__durable__point_get.json",
-      "log_file": "benchmarks/results/logs/nanodb-bson_aot__durable__point_get.log",
+      "raw_file": "benchmarks/results/raw/picodb-bson_aot__durable__point_get.json",
+      "log_file": "benchmarks/results/logs/picodb-bson_aot__durable__point_get.log",
       "peak_rss_bytes": 29147136,
       "peak_rss_bytes_kind": "/usr/bin/time -l maximum resident set size",
       "success": true,
@@ -3726,11 +3726,11 @@
     }
   },
   "cold_open": {
-    "nanodb-poco_jit": [
+    "picodb-poco_jit": [
       {
         "rep": 0,
         "rc": 0,
-        "raw_file": "benchmarks/results/raw/nanodb-poco_jit__cold_open_0.json",
+        "raw_file": "benchmarks/results/raw/picodb-poco_jit__cold_open_0.json",
         "open_ms_internal": 47.8112,
         "open_plus_first_query_ms": 47.811167,
         "second_query_ms": 0.158375,
@@ -3741,7 +3741,7 @@
       {
         "rep": 1,
         "rc": 0,
-        "raw_file": "benchmarks/results/raw/nanodb-poco_jit__cold_open_1.json",
+        "raw_file": "benchmarks/results/raw/picodb-poco_jit__cold_open_1.json",
         "open_ms_internal": 47.2176,
         "open_plus_first_query_ms": 47.217625,
         "second_query_ms": 0.150875,
@@ -3752,7 +3752,7 @@
       {
         "rep": 2,
         "rc": 0,
-        "raw_file": "benchmarks/results/raw/nanodb-poco_jit__cold_open_2.json",
+        "raw_file": "benchmarks/results/raw/picodb-poco_jit__cold_open_2.json",
         "open_ms_internal": 56.8899,
         "open_plus_first_query_ms": 56.889917,
         "second_query_ms": 0.193291,
@@ -3761,11 +3761,11 @@
         "queried_found": 1
       }
     ],
-    "nanodb-poco_aot": [
+    "picodb-poco_aot": [
       {
         "rep": 0,
         "rc": 0,
-        "raw_file": "benchmarks/results/raw/nanodb-poco_aot__cold_open_0.json",
+        "raw_file": "benchmarks/results/raw/picodb-poco_aot__cold_open_0.json",
         "open_ms_internal": 0.9355,
         "open_plus_first_query_ms": 0.935542,
         "second_query_ms": 0.022458,
@@ -3776,7 +3776,7 @@
       {
         "rep": 1,
         "rc": 0,
-        "raw_file": "benchmarks/results/raw/nanodb-poco_aot__cold_open_1.json",
+        "raw_file": "benchmarks/results/raw/picodb-poco_aot__cold_open_1.json",
         "open_ms_internal": 0.9021,
         "open_plus_first_query_ms": 0.902083,
         "second_query_ms": 0.023167,
@@ -3787,7 +3787,7 @@
       {
         "rep": 2,
         "rc": 0,
-        "raw_file": "benchmarks/results/raw/nanodb-poco_aot__cold_open_2.json",
+        "raw_file": "benchmarks/results/raw/picodb-poco_aot__cold_open_2.json",
         "open_ms_internal": 0.9879,
         "open_plus_first_query_ms": 0.987917,
         "second_query_ms": 0.026125,
@@ -3796,11 +3796,11 @@
         "queried_found": 1
       }
     ],
-    "nanodb-bson_jit": [
+    "picodb-bson_jit": [
       {
         "rep": 0,
         "rc": 0,
-        "raw_file": "benchmarks/results/raw/nanodb-bson_jit__cold_open_0.json",
+        "raw_file": "benchmarks/results/raw/picodb-bson_jit__cold_open_0.json",
         "open_ms_internal": 63.7977,
         "open_plus_first_query_ms": 63.797667,
         "second_query_ms": 0.355875,
@@ -3811,7 +3811,7 @@
       {
         "rep": 1,
         "rc": 0,
-        "raw_file": "benchmarks/results/raw/nanodb-bson_jit__cold_open_1.json",
+        "raw_file": "benchmarks/results/raw/picodb-bson_jit__cold_open_1.json",
         "open_ms_internal": 54.1971,
         "open_plus_first_query_ms": 54.197125,
         "second_query_ms": 0.329667,
@@ -3822,7 +3822,7 @@
       {
         "rep": 2,
         "rc": 0,
-        "raw_file": "benchmarks/results/raw/nanodb-bson_jit__cold_open_2.json",
+        "raw_file": "benchmarks/results/raw/picodb-bson_jit__cold_open_2.json",
         "open_ms_internal": 47.1443,
         "open_plus_first_query_ms": 47.144334,
         "second_query_ms": 0.230583,
@@ -3831,11 +3831,11 @@
         "queried_found": 1
       }
     ],
-    "nanodb-bson_aot": [
+    "picodb-bson_aot": [
       {
         "rep": 0,
         "rc": 0,
-        "raw_file": "benchmarks/results/raw/nanodb-bson_aot__cold_open_0.json",
+        "raw_file": "benchmarks/results/raw/picodb-bson_aot__cold_open_0.json",
         "open_ms_internal": 0.8665,
         "open_plus_first_query_ms": 0.866541,
         "second_query_ms": 0.023959,
@@ -3846,7 +3846,7 @@
       {
         "rep": 1,
         "rc": 0,
-        "raw_file": "benchmarks/results/raw/nanodb-bson_aot__cold_open_1.json",
+        "raw_file": "benchmarks/results/raw/picodb-bson_aot__cold_open_1.json",
         "open_ms_internal": 0.8156,
         "open_plus_first_query_ms": 0.815625,
         "second_query_ms": 0.026875,
@@ -3857,7 +3857,7 @@
       {
         "rep": 2,
         "rc": 0,
-        "raw_file": "benchmarks/results/raw/nanodb-bson_aot__cold_open_2.json",
+        "raw_file": "benchmarks/results/raw/picodb-bson_aot__cold_open_2.json",
         "open_ms_internal": 0.8491,
         "open_plus_first_query_ms": 0.849083,
         "second_query_ms": 0.022583,

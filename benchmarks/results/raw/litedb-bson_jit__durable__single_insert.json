@@ -8,11 +8,11 @@
   "is_dynamic_code_compiled": true,
   "framework": ".NET 10.0.15",
   "gc_server": false,
-  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/LiteDB.AOT.Comparison.dll --mode litedb-bson --durability durable --count 10000 --scenario single_insert --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/litedb-bson_jit__durable__single_insert.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true",
+  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/PicoDB.Comparison.dll --mode litedb-bson --durability durable --count 10000 --scenario single_insert --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/litedb-bson_jit__durable__single_insert.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true",
   "processor_count": 10,
   "process_working_set_before_bytes": 33669120,
   "mapping": "bson-only",
-  "durability_settings": "LiteDB/NanoDB: Pragma(CHECKPOINT, 0) + explicit BeginTrans/op/Commit + Checkpoint() per write op (per batch of 1000 for insert_batch). Engine fact verified from source: WAL pages written via stream.Write without fsync (DiskService.WriteLogDisk lines 167-208); FileStream.Flush(true) (fsync) happens in WriteDataDisk (DiskService.cs:305) triggered by Checkpoint().",
+  "durability_settings": "LiteDB/PicoDB: Pragma(CHECKPOINT, 0) + explicit BeginTrans/op/Commit + Checkpoint() per write op (per batch of 1000 for insert_batch). Engine fact verified from source: WAL pages written via stream.Write without fsync (DiskService.WriteLogDisk lines 167-208); FileStream.Flush(true) (fsync) happens in WriteDataDisk (DiskService.cs:305) triggered by Checkpoint().",
   "startup_open_and_first_op_ms": -4249152.012583,
   "scenarios": {
     "single_insert": {

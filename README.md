@@ -1,30 +1,38 @@
-# LiteDB.AOT
+# PicoDB
 
 一个原生支持 **.NET Native AOT** 的纯托管嵌入式文档数据库，基于 **LiteDB v5.0.21（MIT）** 独立衍生实现。
 
-- **包 ID / 程序集名 / 根命名空间**：`LiteDB.AOT`（NuGet 原名 `NanoDb` 已被第三方占用，经作者确认更名为 `LiteDB.AOT`）
+- **包 ID / 程序集名 / 根命名空间**：`PicoDB`（命名沿革：原设计稿 `NanoDB` → NuGet 上 `NanoDb` 被第三方占用 → `LiteDB.AOT` → 经用户确认定名 **`PicoDB`**，避免与上游 LiteDB 名称混淆）
 - **保留存储引擎与磁盘格式**：直接读写原版 LiteDB v5 数据文件（含主键索引、WAL、加密数据库）
 - **编译期源生成映射**：Roslyn `IIncrementalGenerator` 产出 `IBsonConverter<T>`、`EntitySchema<T>`、`Fields` 字段常量，运行时零反射、零 `BsonMapper`
 - **AST 表达式解释器 + 静态函数表**：彻底移除 `Expression.Compile`、`MethodInfo.Invoke`、`Reflection.Emit` 与运行时 `System.Linq.Expressions` 依赖
-- **类型化门面 API**：`NanoDatabase` / `NanoCollection<T>`，支持字符串谓词与字段常量谓词构造器两档查询
+- **类型化门面 API**：`PicoDatabase` / `PicoCollection<T>`，支持字符串谓词与字段常量谓词构造器两档查询
 
 > 声明：本项目为 LiteDB 的独立衍生实现，非 LiteDB 官方版本。许可证见 [LICENSE](LICENSE) 与 [NOTICE.md](NOTICE.md)。
 
+**v0.1.3 更名（破坏性，请先看 [docs/MIGRATION.md](docs/MIGRATION.md) §4）**
+
+- 包 ID / 程序集名 / 根命名空间：`LiteDB.AOT` → **`PicoDB`**；`LiteDB.AOT.Engine` → `PicoDB.Engine`。
+- 公开类型同步更名：`NanoDatabase` → `PicoDatabase`、`NanoCollection<T>` → `PicoCollection<T>`、`NanoFind<T>` → `PicoFind<T>`、`NanoQuery` → `PicoQuery`、`NanoFileStorage` → `PicoFileStorage`、`NanoFileInfo` → `PicoFileInfo`、`NanoBsonCollection` → `PicoBsonCollection`、`LiteEngine` → `PicoEngine`、`ILiteEngine` → `IPicoEngine`、`LiteException` → `PicoException`。
+- 编译期诊断 ID：`NANODB001-009` → **`PICODB001-009`**；生成器 hint 名 `*.PicoDB.g.cs`。
+- 项目/目录/解决方案：`src/PicoDB*`、`tests/PicoDB.*`、`benchmarks/PicoDB.*`、`samples/PicoDB.SmokeAot`、`PicoDB.slnx`。
+- 未改：上游 LiteDB 的引用（NuGet 包 `LiteDB` 5.0.21、`LICENSE-LiteDB`、`NOTICE.md` 的衍生声明）、Git 仓库名 `nano-db`、以及 `PicoDB-Review-2026-12-24.md` 这份审阅输入原文（保留 `LiteDB.AOT` 字样作为当时证据）。
+
 **v0.1.2 映射层修正（破坏性变更，请先看 [docs/MIGRATION.md](docs/MIGRATION.md)）**
 
-- `[Id]` 必须是可写属性：`{ get; init; }` / 只读 `[Id]` 现在编译期报 `NANODB007`（以前是静默空实现，插入后实体 `Id` 不回写）。
+- `[Id]` 必须是可写属性：`{ get; init; }` / 只读 `[Id]` 现在编译期报 `PICODB007`（以前是静默空实现，插入后实体 `Id` 不回写）。
 - null 语义修正：引用类型成员为 `null` 时字段不写入、读回是 CLR `null`（不再返回 `new T()` / 空集合 / `""`）；`""` 存成空字符串。
-- `string` 主键不参与自增，未赋值 `Insert` 抛 `ArgumentException`；自引用 / 循环实体图报 `NANODB008`；`get`-only 计算属性自动跳过不再报错。
+- `string` 主键不参与自增，未赋值 `Insert` 抛 `ArgumentException`；自引用 / 循环实体图报 `PICODB008`；`get`-only 计算属性自动跳过不再报错。
 - 详细策略见 [docs/SUPPORT_MATRIX.md](docs/SUPPORT_MATRIX.md) 与 [docs/REVIEW-2026-12-24-R2.md](docs/REVIEW-2026-12-24-R2.md)。
 
 ---
 
 ## 快速开始（Native AOT）
 
-`dotnet add package LiteDB.AOT`
+`dotnet add package PicoDB`
 
 ```csharp
-using LiteDB.AOT;
+using PicoDB;
 
 [Entity("users")]
 [Index("Age")]
@@ -36,7 +44,7 @@ public partial class User
     [Ignore] public string? Cache { get; set; }
 }
 
-using var db = new NanoDatabase("app.db");
+using var db = new PicoDatabase("app.db");
 var users = db.Collection(UserSchema.Instance); // 自动 EnsureIndex 来自 [Index] 声明
 
 users.Insert(new User { Name = "Tom", Age = 20 });
@@ -69,16 +77,16 @@ var list = users.Find(Query.Gt(UserFields.Age, 18))
 
 ```
 src/
-  LiteDB.AOT              # 主包：保留引擎 + BSON + AST 表达式 + 门面 + 映射契约
-  LiteDB.AOT.Generators   # IIncrementalGenerator（打包至 analyzers/dotnet/cs）+ NANODB001-009 诊断
-  LiteDB.AOT.Compat       # 可选 JIT LINQ-to-Objects 桥接（不进入核心 AOT 包）
+  PicoDB              # 主包：保留引擎 + BSON + AST 表达式 + 门面 + 映射契约
+  PicoDB.Generators   # IIncrementalGenerator（打包至 analyzers/dotnet/cs）+ PICODB001-009 诊断
+  PicoDB.Compat       # 可选 JIT LINQ-to-Objects 桥接（不进入核心 AOT 包）
 tests/
-  LiteDB.AOT.Tests              # 核心功能与类型矩阵单测
-  LiteDB.AOT.Generators.Tests   # 生成器编译期诊断测试
-  LiteDB.AOT.Differential       # 与上游 LiteDB 5.0.21 差分 + 磁盘/加密互通测试
-  LiteDB.AOT.CrashRecovery      # WAL / SIGKILL 崩溃恢复 / 事务回滚 / 并发测试
+  PicoDB.Tests              # 核心功能与类型矩阵单测
+  PicoDB.Generators.Tests   # 生成器编译期诊断测试
+  PicoDB.Differential       # 与上游 LiteDB 5.0.21 差分 + 磁盘/加密互通测试
+  PicoDB.CrashRecovery      # WAL / SIGKILL 崩溃恢复 / 事务回滚 / 并发测试
 samples/
-  LiteDB.SmokeAot         # PublishAot=true（零 IL 警告即错误）全场景 smoke，CI 必跑
+  PicoDB.SmokeAot         # PublishAot=true（零 IL 警告即错误）全场景 smoke，CI 必跑
 benchmarks/               # 微基准与 LiteDB / SQLite 端到端对比（含 versions.lock.json 与原始结果）
 docs/                     # DESIGN、PROBE_REPORT、SUPPORT_MATRIX、MIGRATION、性能报告等
 ```
@@ -87,39 +95,40 @@ docs/                     # DESIGN、PROBE_REPORT、SUPPORT_MATRIX、MIGRATION�
 
 ```bash
 # 运行全部 JIT 测试
-dotnet test tests/LiteDB.AOT.Tests -c Release
-dotnet test tests/LiteDB.AOT.Generators.Tests -c Release
-dotnet test tests/LiteDB.AOT.Differential -c Release
-dotnet test tests/LiteDB.AOT.CrashRecovery -c Release
+dotnet test tests/PicoDB.Tests -c Release
+dotnet test tests/PicoDB.Generators.Tests -c Release
+dotnet test tests/PicoDB.Differential -c Release
+dotnet test tests/PicoDB.CrashRecovery -c Release
 
 # 严格 Native AOT 发布并实际执行 smoke
 # 注意：必须用「本机」的 RID（osx-arm64 / linux-x64 / win-x64）；跨操作系统交叉 AOT 发布不受支持。
 # 一键脚本（自动取 RID、发布到 ./artifacts/smoke-aot 并执行）：
-./samples/LiteDB.SmokeAot/publish-aot.sh          # Windows: bash samples/LiteDB.SmokeAot/publish-aot.sh win-x64
+./samples/PicoDB.SmokeAot/publish-aot.sh          # Windows: bash samples/PicoDB.SmokeAot/publish-aot.sh win-x64
 
 # 等价的显式命令：
 RID=$(dotnet --info | awk '/RID:/ {print $2}')
-dotnet publish samples/LiteDB.SmokeAot -c Release -r $RID \
+dotnet publish samples/PicoDB.SmokeAot -c Release -r $RID \
   -p:PublishAot=true -p:TrimmerSingleWarn=false -p:IlcTreatWarningsAsErrors=true \
   -o ./artifacts/smoke-aot
-./artifacts/smoke-aot/LiteDB.SmokeAot   # Windows 为 LiteDB.SmokeAot.exe
+./artifacts/smoke-aot/PicoDB.SmokeAot   # Windows 为 PicoDB.SmokeAot.exe
 ```
 
 ### AOT 产物在哪里 & 常见"无法执行"原因
 
 | 情况 | 说明 / 解决 |
 |---|---|
-| 不加 `-o` 直接 `dotnet publish samples/LiteDB.SmokeAot -c Release -r osx-arm64` | 产物在 `samples/LiteDB.SmokeAot/bin/Release/net10.0/osx-arm64/publish/LiteDB.SmokeAot`（中间目录 `.../osx-arm64/native/LiteDB.SmokeAot` 同样是可执行的原生二进制）。**不存在** `bin/Release/net10.0/publish/` 这个目录 |
-| 只做了 `dotnet build`（加了 `-r osx-arm64`） | `bin/Release/net10.0/osx-arm64/LiteDB.SmokeAot` 是 apphost（需本机 dotnet 运行时，仍能跑但并非 AOT 原生码）；不带 `-r` 的 build 只有 `LiteDB.SmokeAot.dll`，没有原生可执行文件 |
-| 在 Finder 里双击 | 裸 Mach-O 命令行程序不是 `.app` bundle，双击报 `No application knows how to open ...`。请在终端里 `./LiteDB.SmokeAot`，或 `open -a Terminal <路径>` |
-| `dotnet ./LiteDB.SmokeAot` | AOT 产物是原生可执行文件，不是 IL dll，不能交给 `dotnet` 启动；直接 `./LiteDB.SmokeAot` |
+| 不加 `-o` 直接 `dotnet publish samples/PicoDB.SmokeAot -c Release -r osx-arm64` | 产物在 `samples/PicoDB.SmokeAot/bin/Release/net10.0/osx-arm64/publish/PicoDB.SmokeAot`（中间目录 `.../osx-arm64/native/PicoDB.SmokeAot` 同样是可执行的原生二进制）。**不存在** `bin/Release/net10.0/publish/` 这个目录 |
+| 只做了 `dotnet build`（加了 `-r osx-arm64`） | `bin/Release/net10.0/osx-arm64/PicoDB.SmokeAot` 是 apphost（需本机 dotnet 运行时，仍能跑但并非 AOT 原生码）；不带 `-r` 的 build 只有 `PicoDB.SmokeAot.dll`，没有原生可执行文件 |
+| 在 Finder 里双击 | 裸 Mach-O 命令行程序不是 `.app` bundle，双击报 `No application knows how to open ...`。请在终端里 `./PicoDB.SmokeAot`，或 `open -a Terminal <路径>` |
+| `dotnet ./PicoDB.SmokeAot` | AOT 产物是原生可执行文件，不是 IL dll，不能交给 `dotnet` 启动；直接 `./PicoDB.SmokeAot` |
 | 交叉 RID | 在 macOS 上 `-r win-x64` 会报 `Cross-OS native compilation is not supported`，`-r linux-x64` 会因缺 `llvm-objcopy` 失败。请用本机 RID，其他平台交给 GitHub Actions 三平台 CI |
-| 拷贝/压缩包传送后无法执行 | 可执行位丢失时 `chmod +x LiteDB.SmokeAot`；从网络下载带 quarantine 时 `xattr -d com.apple.quarantine LiteDB.SmokeAot`（本仓库构建产物不带 quarantine，实测可直接运行） |
-| 目录里同时存在多个构建产物 | `bin/` 下可能残留之前 JIT build 的 apphost 或 `native/` 中间文件；判断原生 AOT 产物：`file LiteDB.SmokeAot` 显示 `Mach-O 64-bit executable arm64`，运行首行会打印 `RuntimeFeature.IsDynamicCodeSupported=False` |
+| 拷贝/压缩包传送后无法执行 | 可执行位丢失时 `chmod +x PicoDB.SmokeAot`；从网络下载带 quarantine 时 `xattr -d com.apple.quarantine PicoDB.SmokeAot`（本仓库构建产物不带 quarantine，实测可直接运行） |
+| 目录里同时存在多个构建产物 | `bin/` 下可能残留之前 JIT build 的 apphost 或 `native/` 中间文件；判断原生 AOT 产物：`file PicoDB.SmokeAot` 显示 `Mach-O 64-bit executable arm64`，运行首行会打印 `RuntimeFeature.IsDynamicCodeSupported=False` |
 
 ## 文档导航
 
-- 原始设计稿（v0.4）：[docs/NanoDB-Design-AOT.md](docs/NanoDB-Design-AOT.md) / 附命名调整说明的镜像 [docs/DESIGN.md](docs/DESIGN.md)
+- 原始设计稿（v0.4）：[docs/PicoDB-Design-AOT.md](docs/PicoDB-Design-AOT.md) / 附命名调整说明的镜像 [docs/DESIGN.md](docs/DESIGN.md)
+- 更名记录（`LiteDB.AOT` → `PicoDB`，v0.1.3）：[docs/MIGRATION.md](docs/MIGRATION.md) §4
 - 存储引擎 diff 与合规审计：[docs/ARCHITECTURE_DIFF.md](docs/ARCHITECTURE_DIFF.md)
 - 崩溃恢复测试说明：[docs/CRASH_RECOVERY_NOTES.md](docs/CRASH_RECOVERY_NOTES.md)
 - 最终验收清单核对：[docs/ACCEPTANCE_CHECKLIST.md](docs/ACCEPTANCE_CHECKLIST.md)

@@ -1,4 +1,4 @@
-CMD: /usr/bin/time -l dotnet exec /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/LiteDB.AOT.Comparison.dll --mode litedb-bson --durability balanced --count 10000 --scenario scan_count --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/litedb-bson_jit__balanced__scan_count.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true
+CMD: /usr/bin/time -l dotnet exec /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/PicoDB.Comparison.dll --mode litedb-bson --durability balanced --count 10000 --scenario scan_count --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/litedb-bson_jit__balanced__scan_count.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true
 CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit
 EXIT: 0
 --- STDOUT ---

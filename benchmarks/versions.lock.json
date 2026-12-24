@@ -15,9 +15,9 @@
     "nuget_build_commit": "391cc9318c5be6e56cb71b3ce14b1ed9cb324763",
     "note": "Upstream tag commit 84065086... vs NuGet package build commit 391cc931... (both locked from M0)."
   },
-  "nanodb_fork": {
-    "assembly": "LiteDB.AOT",
-    "namespace": "LiteDB.AOT",
+  "picodb_fork": {
+    "assembly": "PicoDB",
+    "namespace": "PicoDB",
     "version": "0.1.0",
     "base_litedb_version": "5.0.21"
   },

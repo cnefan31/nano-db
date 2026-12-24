@@ -1,0 +1,44 @@
+{
+  "mode": "picodb-poco",
+  "durability": "balanced",
+  "count_requested": 10000,
+  "scenario_requested": "single_insert",
+  "seed": 42,
+  "runtime_mode": "jit",
+  "is_dynamic_code_compiled": true,
+  "framework": ".NET 10.0.15",
+  "gc_server": false,
+  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/PicoDB.Comparison.dll --mode picodb-poco --durability balanced --count 10000 --scenario single_insert --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/picodb-poco_jit__balanced__single_insert.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true",
+  "processor_count": 10,
+  "process_working_set_before_bytes": 33947648,
+  "mapping": "generated (IBsonConverter<T> source-generated)",
+  "durability_settings": "LiteDB/PicoDB default: CHECKPOINT=1000 pages auto-checkpoint, WAL pages stream.Write buffered in OS page cache without per-commit fsync (DiskService.WriteLogDisk).",
+  "startup_open_and_first_op_ms": -4094045.181125,
+  "scenarios": {
+    "single_insert": {
+      "scenario": "single_insert",
+      "effective_write_ops": 10000,
+      "ops_note": "Full count inserted with explicit unique Ids starting at 100001.",
+      "iterations": 10000,
+      "elapsed_sec": 1.74526825,
+      "ops_per_sec": 5729.778216042147,
+      "p50_ms": 0.077396,
+      "p95_ms": 0.202838,
+      "p99_ms": 0.749564,
+      "min_ms": 0.04375,
+      "max_ms": 15.217417,
+      "mean_ms": 0.17380901210000035,
+      "alloc_bytes_total": 593306984,
+      "alloc_bytes_per_op": 59330.6984,
+      "latency_sample_unit": "ops",
+      "db_size_after_scenario": {
+        "data_file_bytes": 3072000,
+        "wal_or_log_file_bytes": 0,
+        "total_bytes": 3072000
+      }
+    }
+  },
+  "success": true,
+  "process_peak_working_set_bytes": 76054528,
+  "peak_rss_bytes_note": "Environment.WorkingSet at exit (peak RSS also collected by macOS runner via Mach/task_info or /usr/bin/time -l)"
+}

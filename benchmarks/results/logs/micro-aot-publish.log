@@ -1,9 +1,9 @@
   正在确定要还原的项目…
-  已还原 /Users/cnefan31/development/nano-db/benchmarks/LiteDB.AOT.Benchmarks/LiteDB.AOT.Benchmarks.csproj (用时 143 毫秒)。
-  已还原 /Users/cnefan31/development/nano-db/src/LiteDB.AOT/LiteDB.AOT.csproj (用时 143 毫秒)。
-  已还原 /Users/cnefan31/development/nano-db/src/LiteDB.AOT.Generators/LiteDB.AOT.Generators.csproj (用时 151 毫秒)。
-  LiteDB.AOT.Generators -> /Users/cnefan31/development/nano-db/src/LiteDB.AOT.Generators/bin/Release/netstandard2.0/LiteDB.AOT.Generators.dll
-  LiteDB.AOT -> /Users/cnefan31/development/nano-db/src/LiteDB.AOT/bin/Release/net10.0/LiteDB.AOT.dll
-  LiteDB.AOT.Benchmarks -> /Users/cnefan31/development/nano-db/benchmarks/LiteDB.AOT.Benchmarks/bin/Release/net10.0/osx-arm64/LiteDB.AOT.Benchmarks.dll
+  已还原 /Users/cnefan31/development/nano-db/benchmarks/PicoDB.Benchmarks/PicoDB.Benchmarks.csproj (用时 143 毫秒)。
+  已还原 /Users/cnefan31/development/nano-db/src/PicoDB/PicoDB.csproj (用时 143 毫秒)。
+  已还原 /Users/cnefan31/development/nano-db/src/PicoDB.Generators/PicoDB.Generators.csproj (用时 151 毫秒)。
+  PicoDB.Generators -> /Users/cnefan31/development/nano-db/src/PicoDB.Generators/bin/Release/netstandard2.0/PicoDB.Generators.dll
+  PicoDB -> /Users/cnefan31/development/nano-db/src/PicoDB/bin/Release/net10.0/PicoDB.dll
+  PicoDB.Benchmarks -> /Users/cnefan31/development/nano-db/benchmarks/PicoDB.Benchmarks/bin/Release/net10.0/osx-arm64/PicoDB.Benchmarks.dll
   Generating native code
-  LiteDB.AOT.Benchmarks -> /Users/cnefan31/development/nano-db/benchmarks/results/publish/micro-aot/
+  PicoDB.Benchmarks -> /Users/cnefan31/development/nano-db/benchmarks/results/publish/micro-aot/

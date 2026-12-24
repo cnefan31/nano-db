@@ -17,23 +17,23 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
       - name: Restore
-        run: dotnet restore src/LiteDB.AOT/LiteDB.AOT.csproj && dotnet restore tests/LiteDB.AOT.Tests/LiteDB.AOT.Tests.csproj && dotnet restore tests/LiteDB.AOT.Generators.Tests/LiteDB.AOT.Generators.Tests.csproj && dotnet restore tests/LiteDB.AOT.Differential/LiteDB.AOT.Differential.csproj && dotnet restore tests/LiteDB.AOT.CrashRecovery/LiteDB.AOT.CrashRecovery.csproj
+        run: dotnet restore src/PicoDB/PicoDB.csproj && dotnet restore tests/PicoDB.Tests/PicoDB.Tests.csproj && dotnet restore tests/PicoDB.Generators.Tests/PicoDB.Generators.Tests.csproj && dotnet restore tests/PicoDB.Differential/PicoDB.Differential.csproj && dotnet restore tests/PicoDB.CrashRecovery/PicoDB.CrashRecovery.csproj
       - name: Build Core (warnings as errors, IsAotCompatible)
-        run: dotnet build src/LiteDB.AOT/LiteDB.AOT.csproj -c Release --no-restore
+        run: dotnet build src/PicoDB/PicoDB.csproj -c Release --no-restore
       - name: Run Collation globalization probes (invariant on and off)
         run: |
-          dotnet build tests/LiteDB.AOT.GlobalizationProbe -c Release -p:InvariantGlobalization=true --artifacts-path ./artifacts/iso-inv-true
-          dotnet build tests/LiteDB.AOT.GlobalizationProbe -c Release -p:InvariantGlobalization=false --artifacts-path ./artifacts/iso-inv-false
-          cat ./artifacts/iso-inv-true/bin/LiteDB.AOT.GlobalizationProbe/release/LiteDB.AOT.GlobalizationProbe.runtimeconfig.json
-          cat ./artifacts/iso-inv-false/bin/LiteDB.AOT.GlobalizationProbe/release/LiteDB.AOT.GlobalizationProbe.runtimeconfig.json
-          dotnet ./artifacts/iso-inv-true/bin/LiteDB.AOT.GlobalizationProbe/release/LiteDB.AOT.GlobalizationProbe.dll inv-on
-          dotnet ./artifacts/iso-inv-false/bin/LiteDB.AOT.GlobalizationProbe/release/LiteDB.AOT.GlobalizationProbe.dll inv-off
+          dotnet build tests/PicoDB.GlobalizationProbe -c Release -p:InvariantGlobalization=true --artifacts-path ./artifacts/iso-inv-true
+          dotnet build tests/PicoDB.GlobalizationProbe -c Release -p:InvariantGlobalization=false --artifacts-path ./artifacts/iso-inv-false
+          cat ./artifacts/iso-inv-true/bin/PicoDB.GlobalizationProbe/release/PicoDB.GlobalizationProbe.runtimeconfig.json
+          cat ./artifacts/iso-inv-false/bin/PicoDB.GlobalizationProbe/release/PicoDB.GlobalizationProbe.runtimeconfig.json
+          dotnet ./artifacts/iso-inv-true/bin/PicoDB.GlobalizationProbe/release/PicoDB.GlobalizationProbe.dll inv-on
+          dotnet ./artifacts/iso-inv-false/bin/PicoDB.GlobalizationProbe/release/PicoDB.GlobalizationProbe.dll inv-off
       - name: Run JIT unit, generator diagnostic, differential and crash-recovery tests
         run: |
-          dotnet test tests/LiteDB.AOT.Tests/LiteDB.AOT.Tests.csproj -c Release --no-restore
-          dotnet test tests/LiteDB.AOT.Generators.Tests/LiteDB.AOT.Generators.Tests.csproj -c Release --no-restore
-          dotnet test tests/LiteDB.AOT.Differential/LiteDB.AOT.Differential.csproj -c Release --no-restore
-          dotnet test tests/LiteDB.AOT.CrashRecovery/LiteDB.AOT.CrashRecovery.csproj -c Release --no-restore
+          dotnet test tests/PicoDB.Tests/PicoDB.Tests.csproj -c Release --no-restore
+          dotnet test tests/PicoDB.Generators.Tests/PicoDB.Generators.Tests.csproj -c Release --no-restore
+          dotnet test tests/PicoDB.Differential/PicoDB.Differential.csproj -c Release --no-restore
+          dotnet test tests/PicoDB.CrashRecovery/PicoDB.CrashRecovery.csproj -c Release --no-restore
 
   aot-smoke-matrix:
     strategy:
@@ -42,13 +42,13 @@ jobs:
         include:
           - os: ubuntu-latest
             rid: linux-x64
-            bin: LiteDB.SmokeAot
+            bin: PicoDB.SmokeAot
           - os: windows-latest
             rid: win-x64
-            bin: LiteDB.SmokeAot.exe
+            bin: PicoDB.SmokeAot.exe
           - os: macos-latest
             rid: osx-arm64
-            bin: LiteDB.SmokeAot
+            bin: PicoDB.SmokeAot
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -62,7 +62,7 @@ jobs:
           sudo apt-get install -y clang zlib1g-dev
       - name: Publish NativeAOT Smoke (IL warnings as errors)
         run: >
-          dotnet publish samples/LiteDB.SmokeAot/LiteDB.SmokeAot.csproj
+          dotnet publish samples/PicoDB.SmokeAot/PicoDB.SmokeAot.csproj
           -c Release -r ${{ matrix.rid }}
           -p:PublishAot=true -p:TrimmerSingleWarn=false -p:IlcTreatWarningsAsErrors=true
           -o ./artifacts/smoke
@@ -71,9 +71,9 @@ jobs:
           ./artifacts/smoke/${{ matrix.bin }}
       - name: Pack NuGet package
         if: matrix.rid == 'osx-arm64'
-        run: dotnet pack src/LiteDB.AOT/LiteDB.AOT.csproj -c Release -o ./artifacts/nupkg
+        run: dotnet pack src/PicoDB/PicoDB.csproj -c Release -o ./artifacts/nupkg
       - uses: actions/upload-artifact@v4
         if: matrix.rid == 'osx-arm64'
         with:
-          name: LiteDB.AOT-nupkg
+          name: PicoDB-nupkg
           path: ./artifacts/nupkg/*.nupkg

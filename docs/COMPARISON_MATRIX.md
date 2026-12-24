@@ -4,8 +4,8 @@
 
 | 实现 | 版本 / 标识 | 映射方式 | 支持模式 | 原生依赖 |
 |---|---|---|---|---|
-| LiteDB.AOT（NanoDB） | 本仓库 `0.1.0` | `generated`（源生成）或 `bson-only` | JIT / Native AOT | 无（纯托管） |
-| LiteDB.AOT.BsonOnly | 本仓库 `0.1.0` | `bson-only` | JIT / Native AOT | 无 |
+| PicoDB（PicoDB） | 本仓库 `0.1.0` | `generated`（源生成）或 `bson-only` | JIT / Native AOT | 无（纯托管） |
+| PicoDB.BsonOnly | 本仓库 `0.1.0` | `bson-only` | JIT / Native AOT | 无 |
 | LiteDB upstream | NuGet `5.0.21`（源码对应 `391cc931`，tag `84065086`） | `reflection`（`BsonMapper`）或 `bson-only` | JIT（AOT 实测默认失败，见 PROBE_REPORT） | 无（纯托管） |
 | SQLite embedded | `Microsoft.Data.Sqlite` `10.0.16` + `SQLitePCLRaw.bundle_e_sqlite3` `3.0.5`（SQLite `3.53.4`） | `manual`（手写参数绑定/列读取） | JIT / Native AOT | `libe_sqlite3` 动态库（AOT 发布产物外置） |
 
@@ -13,7 +13,7 @@
 
 ## 2. 等价语义映射表（SQLite 对照表结构）
 
-文档模型实体（LiteDB / LiteDB.AOT）：
+文档模型实体（LiteDB / PicoDB）：
 
 ```text
 User { int Id, string Name, int Age, DateTime CreatedAt, List<string> Tags }

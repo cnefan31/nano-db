@@ -29,8 +29,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
       - name: Publish comparison matrix binaries (JIT + NativeAOT)
         run: |
-          dotnet publish benchmarks/LiteDB.AOT.Comparison -c Release -o benchmarks/results/publish/comparison-jit
-          dotnet publish benchmarks/LiteDB.AOT.Comparison.Aot -c Release -r linux-x64 -p:PublishAot=true -p:IlcTreatWarningsAsErrors=true -o benchmarks/results/publish/comparison-aot
+          dotnet publish benchmarks/PicoDB.Comparison -c Release -o benchmarks/results/publish/comparison-jit
+          dotnet publish benchmarks/PicoDB.Comparison.Aot -c Release -r linux-x64 -p:PublishAot=true -p:IlcTreatWarningsAsErrors=true -o benchmarks/results/publish/comparison-aot
       - name: Run the comparison matrix (one process per mode x durability x scenario)
         run: python3 benchmarks/run_matrix.py
       - name: Evaluate regression gate against benchmarks/results/baseline.json

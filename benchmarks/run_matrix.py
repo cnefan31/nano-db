@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproducible independent-process matrix runner for NanoDB / LiteDB / SQLite comparison.
+"""Reproducible independent-process matrix runner for PicoDB / LiteDB / SQLite comparison.
 
 Each (mode, durability, scenario) runs as its own OS process invocation, exactly once per cell.
 Raw JSON per cell is written to benchmarks/results/raw/<mode>__<durability>__<scenario>.json,
@@ -26,21 +26,21 @@ os.makedirs(LOGS, exist_ok=True)
 os.makedirs(DBROOT, exist_ok=True)
 
 JIT_DIR = os.path.join(PUB, "comparison-jit")
-JIT_DLL = os.path.join(JIT_DIR, "LiteDB.AOT.Comparison.dll")
+JIT_DLL = os.path.join(JIT_DIR, "PicoDB.Comparison.dll")
 AOT_DIR = os.path.join(PUB, "comparison-aot")
-AOT_BIN = os.path.join(AOT_DIR, "LiteDB.AOT.Comparison.Aot")
+AOT_BIN = os.path.join(AOT_DIR, "PicoDB.Comparison.Aot")
 
 # Modes that run on JIT published output vs NativeAOT published output.
 # Upstream LiteDB cannot be compiled into the same AOT binary (LiteDB.dll fails ILC IL2104/IL3053).
 RUN_PLAN = [
-    ("nanodb-poco", "jit", "balanced", "all"),
-    ("nanodb-poco", "jit", "durable", "writes"),
-    ("nanodb-bson", "jit", "balanced", "all"),
-    ("nanodb-bson", "jit", "durable", "writes"),
-    ("nanodb-poco", "aot", "balanced", "all"),
-    ("nanodb-poco", "aot", "durable", "writes"),
-    ("nanodb-bson", "aot", "balanced", "all"),
-    ("nanodb-bson", "aot", "durable", "writes"),
+    ("picodb-poco", "jit", "balanced", "all"),
+    ("picodb-poco", "jit", "durable", "writes"),
+    ("picodb-bson", "jit", "balanced", "all"),
+    ("picodb-bson", "jit", "durable", "writes"),
+    ("picodb-poco", "aot", "balanced", "all"),
+    ("picodb-poco", "aot", "durable", "writes"),
+    ("picodb-bson", "aot", "balanced", "all"),
+    ("picodb-bson", "aot", "durable", "writes"),
     ("litedb-poco", "jit", "balanced", "all"),
     ("litedb-poco", "jit", "durable", "writes"),
     ("litedb-bson", "jit", "balanced", "all"),
@@ -199,8 +199,8 @@ def main():
     # Cold open measurement: pre-populate 10k doc DBs per mode, then fresh process open + first point query
     print("[ColdOpen] Preloading persistent DB files and measuring fresh-process open+first-query...", flush=True)
     cold_modes = [
-        ("nanodb-poco", "jit"), ("nanodb-poco", "aot"),
-        ("nanodb-bson", "jit"), ("nanodb-bson", "aot"),
+        ("picodb-poco", "jit"), ("picodb-poco", "aot"),
+        ("picodb-bson", "jit"), ("picodb-bson", "aot"),
         ("litedb-poco", "jit"), ("litedb-bson", "jit"),
         ("sqlite-poco", "jit"), ("sqlite-poco", "aot"),
         ("sqlite-manual", "jit"), ("sqlite-manual", "aot"),
@@ -261,7 +261,7 @@ def main():
                     continue
                 sz = os.path.getsize(fp)
                 total_b += sz
-                if fn in ("LiteDB.AOT.Benchmarks", "LiteDB.AOT.Comparison.Aot", "LiteDB.AOT.Comparison.dll"):
+                if fn in ("PicoDB.Benchmarks", "PicoDB.Comparison.Aot", "PicoDB.Comparison.dll"):
                     main_bin = sz
         pub_sizes[label] = {"total_files_bytes_excluding_pdb_dsym": total_b, "main_binary_bytes": main_bin}
     summary["publish_sizes"] = pub_sizes

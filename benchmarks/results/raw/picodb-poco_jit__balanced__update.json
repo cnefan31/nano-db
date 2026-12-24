@@ -1,0 +1,52 @@
+{
+  "mode": "picodb-poco",
+  "durability": "balanced",
+  "count_requested": 10000,
+  "scenario_requested": "update",
+  "seed": 42,
+  "runtime_mode": "jit",
+  "is_dynamic_code_compiled": true,
+  "framework": ".NET 10.0.15",
+  "gc_server": false,
+  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/PicoDB.Comparison.dll --mode picodb-poco --durability balanced --count 10000 --scenario update --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/picodb-poco_jit__balanced__update.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true",
+  "processor_count": 10,
+  "process_working_set_before_bytes": 33521664,
+  "mapping": "generated (IBsonConverter<T> source-generated)",
+  "durability_settings": "LiteDB/PicoDB default: CHECKPOINT=1000 pages auto-checkpoint, WAL pages stream.Write buffered in OS page cache without per-commit fsync (DiskService.WriteLogDisk).",
+  "startup_open_and_first_op_ms": 469.24575,
+  "scenarios": {
+    "update": {
+      "scenario": "update",
+      "effective_write_ops": 10000,
+      "ops_note": "Exact `iterations` reported per scenario: balanced point_get/range=2,000 ops, orderby_skip=500, scan_count=100 (with 200 warmup ops excluded from reported throughput/counts). Durable single-op writes capped at 500 ops (insert_batch=10,000 docs in 10x1000 tx+checkpoint).",
+      "import_ms_preload_10000": 394.113833,
+      "indexes": "Age ($.Age), Name ($.Name) via EntitySchema [Index] auto-ensure",
+      "cold_first_point_get_ms_after_preload": 4.788875,
+      "db_size_after_import": {
+        "data_file_bytes": 3088384,
+        "wal_or_log_file_bytes": 0,
+        "total_bytes": 3088384
+      },
+      "iterations": 10000,
+      "elapsed_sec": 2.386394875,
+      "ops_per_sec": 4190.421335865465,
+      "p50_ms": 0.097458,
+      "p95_ms": 0.216565,
+      "p99_ms": 9.791253,
+      "min_ms": 0.016125,
+      "max_ms": 16.709958,
+      "mean_ms": 0.23861734810000035,
+      "alloc_bytes_total": 713366768,
+      "alloc_bytes_per_op": 71336.6768,
+      "latency_sample_unit": "ops",
+      "db_size_after_scenario": {
+        "data_file_bytes": 3088384,
+        "wal_or_log_file_bytes": 0,
+        "total_bytes": 3088384
+      }
+    }
+  },
+  "success": true,
+  "process_peak_working_set_bytes": 79429632,
+  "peak_rss_bytes_note": "Environment.WorkingSet at exit (peak RSS also collected by macOS runner via Mach/task_info or /usr/bin/time -l)"
+}

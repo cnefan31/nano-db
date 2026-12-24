@@ -1,7 +1,7 @@
   正在确定要还原的项目…
-  已还原 /Users/cnefan31/development/nano-db/benchmarks/LiteDB.AOT.Benchmarks/LiteDB.AOT.Benchmarks.csproj (用时 132 毫秒)。
+  已还原 /Users/cnefan31/development/nano-db/benchmarks/PicoDB.Benchmarks/PicoDB.Benchmarks.csproj (用时 132 毫秒)。
   2 个项目(共 3 个)是最新的，无法还原。
-  LiteDB.AOT.Generators -> /Users/cnefan31/development/nano-db/src/LiteDB.AOT.Generators/bin/Release/netstandard2.0/LiteDB.AOT.Generators.dll
-  LiteDB.AOT -> /Users/cnefan31/development/nano-db/src/LiteDB.AOT/bin/Release/net10.0/LiteDB.AOT.dll
-  LiteDB.AOT.Benchmarks -> /Users/cnefan31/development/nano-db/benchmarks/LiteDB.AOT.Benchmarks/bin/Release/net10.0/LiteDB.AOT.Benchmarks.dll
-  LiteDB.AOT.Benchmarks -> /Users/cnefan31/development/nano-db/benchmarks/results/publish/micro-jit/
+  PicoDB.Generators -> /Users/cnefan31/development/nano-db/src/PicoDB.Generators/bin/Release/netstandard2.0/PicoDB.Generators.dll
+  PicoDB -> /Users/cnefan31/development/nano-db/src/PicoDB/bin/Release/net10.0/PicoDB.dll
+  PicoDB.Benchmarks -> /Users/cnefan31/development/nano-db/benchmarks/PicoDB.Benchmarks/bin/Release/net10.0/PicoDB.Benchmarks.dll
+  PicoDB.Benchmarks -> /Users/cnefan31/development/nano-db/benchmarks/results/publish/micro-jit/

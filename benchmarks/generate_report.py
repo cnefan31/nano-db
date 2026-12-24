@@ -123,7 +123,7 @@ def ratio(a, b):
 lines = []
 A = lines.append
 
-A("# NanoDB 基准测试报告（Benchmark Report）")
+A("# PicoDB 基准测试报告（Benchmark Report）")
 A("")
 A("本报告中的所有数字均来自在本机实际运行并保存到 `benchmarks/results/` 下的原始 JSON 结果（`benchmarks/results/raw/*.json` 与 `benchmarks/results/summary.json`），无任何编造或外推数字。生成脚本：`benchmarks/generate_report.py`。")
 A("")
@@ -137,10 +137,10 @@ A("- **Disk**: APFS 内置 SSD（Apple Fabric，Solid State）")
 A(f"- **.NET SDK / Runtime**: SDK `{env.get('dotnet_sdk', verlock['dotnet_sdk'])}`；运行时 `{verlock['runtime_framework']}`")
 A("- **GC 模式 / Globalization**: Workstation GC (`GCSettings.IsServerGC=false`)，ServerGC=off；所有基准项目 `InvariantGlobalization=true`；`ImplicitUsings=disable`, `Nullable=disable`")
 A("- **持久化级别**:")
-A("  - `balanced`：LiteDB / NanoDB 使用默认 `CHECKPOINT=1000` 页自动 checkpoint；WAL 日志页通过 `stream.Write` 写入，不做每次提交 fsync（源码证据：`src/LiteDB.AOT/Engine/Disk/DiskService.cs:167-208` 的 `WriteLogDisk` 仅调用 `stream.Write`，无 `FlushToDisk`）。SQLite 使用 `PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;`（每条写入语句 auto-commit，WAL 在 NORMAL 下不逐次 fsync）。")
-A("  - `durable`：LiteDB / NanoDB 设置 `Pragma(\"CHECKPOINT\", 0)`（关闭自动 checkpoint 页数触发），每次写入操作显式 `BeginTrans()` → 写入 → `Commit()` → `Checkpoint()`。`Checkpoint()` 触发 `_walIndex.Checkpoint()`（`src/LiteDB.AOT/Engine/LiteEngine.cs:256`）将 WAL 页写入数据文件，数据文件写盘调用 `WriteDataDisk` → `FlushToDisk()` → `FileStream.Flush(true)`（`DiskService.cs:305` 与 `src/LiteDB.AOT/Utils/Extensions/StreamExtensions.cs:12-24`）。**注意：LiteDB 家族 WAL 日志写入本身不做 fsync，真正强制落盘 fsync 发生在每次显式 `Checkpoint()` 的数据页写入阶段**，因此 `durable` 同时测试了提交 + checkpoint 开销。SQLite `durable` 使用 `PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;` 且每条写操作单独事务提交（`synchronous=FULL` 在每次事务提交时对 WAL 执行 fsync），缓存 `cache_size=-2000`（2MB）。")
+A("  - `balanced`：LiteDB / PicoDB 使用默认 `CHECKPOINT=1000` 页自动 checkpoint；WAL 日志页通过 `stream.Write` 写入，不做每次提交 fsync（源码证据：`src/PicoDB/Engine/Disk/DiskService.cs:167-208` 的 `WriteLogDisk` 仅调用 `stream.Write`，无 `FlushToDisk`）。SQLite 使用 `PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;`（每条写入语句 auto-commit，WAL 在 NORMAL 下不逐次 fsync）。")
+A("  - `durable`：LiteDB / PicoDB 设置 `Pragma(\"CHECKPOINT\", 0)`（关闭自动 checkpoint 页数触发），每次写入操作显式 `BeginTrans()` → 写入 → `Commit()` → `Checkpoint()`。`Checkpoint()` 触发 `_walIndex.Checkpoint()`（`src/PicoDB/Engine/PicoEngine.cs:256`）将 WAL 页写入数据文件，数据文件写盘调用 `WriteDataDisk` → `FlushToDisk()` → `FileStream.Flush(true)`（`DiskService.cs:305` 与 `src/PicoDB/Utils/Extensions/StreamExtensions.cs:12-24`）。**注意：LiteDB 家族 WAL 日志写入本身不做 fsync，真正强制落盘 fsync 发生在每次显式 `Checkpoint()` 的数据页写入阶段**，因此 `durable` 同时测试了提交 + checkpoint 开销。SQLite `durable` 使用 `PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;` 且每条写操作单独事务提交（`synchronous=FULL` 在每次事务提交时对 WAL 执行 fsync），缓存 `cache_size=-2000`（2MB）。")
 A("- **实现版本（`benchmarks/versions.lock.json`）**:")
-A(f"  - NanoDB / LiteDB.AOT: `{verlock['nanodb_fork']['version']}`（fork 自 LiteDB `{verlock['nanodb_fork']['base_litedb_version']}`，assembly/namespace `LiteDB.AOT`）")
+A(f"  - PicoDB: `{verlock['picodb_fork']['version']}`（fork 自 LiteDB `{verlock['picodb_fork']['base_litedb_version']}`，assembly/namespace `PicoDB`）")
 A(f"  - 上游 LiteDB NuGet: `5.0.21`，tag commit `{verlock['upstream_litedb']['tag_commit']}`，NuGet build commit `{verlock['upstream_litedb']['nuget_build_commit']}`")
 A(f"  - Microsoft.Data.Sqlite: `{verlock['packages']['Microsoft.Data.Sqlite']}` + SQLitePCLRaw.bundle_e_sqlite3 `{verlock['packages']['SQLitePCLRaw.bundle_e_sqlite3']}`（底层 SQLite `{ (summary.get('cells',{}).get('sqlite-poco_jit__balanced__point_get') and json.load(open(os.path.join(RAW,'sqlite-poco_jit__balanced__point_get.json')))['scenarios']['point_get'].get('sqlite_version')) or '3.53.4' }`）")
 A("- **BenchmarkDotNet vs 自研 harness**: 全部使用**自研确定性 harness**（`System.Diagnostics.Stopwatch` + `GC.GetAllocatedBytesForCurrentThread()` 用于微基准、`GC.GetTotalAllocatedBytes(true)` 用于端到端），未使用 BenchmarkDotNet。原因：同一套代码可在 JIT 与 `PublishAot` 原生可执行文件中一致运行，避免 BDN AOT toolchain 差异。峰值 RSS 由外层 `/usr/bin/time -l` 的 `maximum resident set size` 读取（macOS 单位为字节）。")
@@ -154,7 +154,7 @@ A("- **独立进程原则**：矩阵中每个 `(mode, runtime, durability, scena
 A("- **每项精确迭代次数**（均写入原始 JSON 的 `iterations` 字段，不隐瞒）：balanced 与 durable 的 `point_get` 与 `range` 计时 2,000 次（另有 50 次预热，不计入吞吐）；`orderby_skip` 计时 500 次（`Skip(n).Take(50)`，n∈[0,9950] 固定种子随机）；`scan_count` 计时 100 次全表扫描（另有 50 次预热）。`insert_batch` 为 10,000 条文档按 batch=1000 分 10 批插入（因此吞吐按文档计 `ops_per_sec` = docs/s，p50/p95/p99 是单批 1000 条的延迟而非单条延迟）；`single_insert` balanced 为 10,000 次单条插入，durable 单条写入（single_insert/update/upsert/delete）限制为 **500 次**（每次提交+fsync/checkpoint ~5ms，500 次已足够稳定估计 p50/p95）。durable `insert_batch` 为 10,000 条分 10 批，每批一个显式事务 + `Checkpoint()`（延迟样本数 10 个批次，p95/p99 受小样本数影响波动大）。")
 A("- **durable 只测写操作**：因为 `CHECKPOINT` / `synchronous` 持久化参数只改变提交持久化语义，不改变索引扫描读路径，durable 矩阵只运行 5 个写场景（insert_batch, single_insert, update, upsert, delete）；durable 读延迟可参考 balanced 读结果（读操作在 durable 库上不产生额外 fsync）。")
 A("- **SQLite 映射定义（如实说明）**：`sqlite-poco` 与 `sqlite-manual` 都不使用反射——`sqlite-poco` 每次操作新建 `SqliteCommand` 并 `AddWithValue` 传参（ADO.NET 常规写法，材料化为 `SqlUser` POCO 类）；`sqlite-manual` 为手写 ADO.NET 预编译命令复用方式（在循环外创建一次 `SqliteCommand`，循环内只重新赋值参数 `SqliteParameter.Value`，减少每次创建命令/参数对象的分配开销），结果同样物化为 `SqlUser`。两者均为公平的手写映射，对比差异反映命令对象生命周期成本。")
-A("- **查询语义对齐差异**：`orderby_skip` 在 NanoDB 中走 `NanoFind.OrderBy(\"Name\").Skip(n).Take(50)`，在 LiteDB 中走 `Query.All(\"$.Name\", 1)` + `Offset/Limit`（两者底层均为 LiteDB 引擎同一 `Query` 结构，字符串字段排序在 10k 文档上会对 Name 求值/排序或按索引遍历），在 SQLite 中走 SQL `ORDER BY name ASC LIMIT 50 OFFSET n`（SQLite 直接使用 B-tree 索引无需临时排序，引擎实现差异显著，已如实呈现）。`scan_count` 在 NanoDB/LiteDB 为 `COUNT(*)` 引擎聚合表达式，在 SQLite 为 `SELECT COUNT(*)`。")
+A("- **查询语义对齐差异**：`orderby_skip` 在 PicoDB 中走 `PicoFind.OrderBy(\"Name\").Skip(n).Take(50)`，在 LiteDB 中走 `Query.All(\"$.Name\", 1)` + `Offset/Limit`（两者底层均为 LiteDB 引擎同一 `Query` 结构，字符串字段排序在 10k 文档上会对 Name 求值/排序或按索引遍历），在 SQLite 中走 SQL `ORDER BY name ASC LIMIT 50 OFFSET n`（SQLite 直接使用 B-tree 索引无需临时排序，引擎实现差异显著，已如实呈现）。`scan_count` 在 PicoDB/LiteDB 为 `COUNT(*)` 引擎聚合表达式，在 SQLite 为 `SELECT COUNT(*)`。")
 A("")
 
 # Micro mapping table
@@ -198,7 +198,7 @@ for label, d in [("JIT", micro_jit), ("AOT", micro_aot)]:
     A(f"| {label} | 冷查询（每批解析 1 次 {cpb['median_parse_ms']:.3f} ms + 求值 10k 文档） | {cpb['median_batch_ops_per_sec_including_single_parse']:,.0f}（折算批吞吐） | {cpb['alloc_bytes_per_doc_amortized']:.1f} | — | — | — |")
     A(f"| {label} | 单函数分派 `UPPER($.Name)` | {fn['median_ops_per_sec']:,.0f} | {fn['alloc_bytes_per_op']:.1f} | {fn['p50_ms']:.6f} | {fn['p95_ms']:.6f} | {fn['p99_ms']:.6f} |")
 A("")
-A("表达式成本解读：稳态 `UPPER + LIKE` 复合表达式解释执行约 633.6 B/eval（主要为 UPPER 字符串与 AST 中间结果分配）；若每次查询都重新解析字符串再求值，吞吐下降约 10.5 倍（JIT）或 6.2 倍（AOT），因此必须缓存/预解析表达式（引擎内部索引与 `NanoQuery` 均预解析 `BsonExpression`）。")
+A("表达式成本解读：稳态 `UPPER + LIKE` 复合表达式解释执行约 633.6 B/eval（主要为 UPPER 字符串与 AST 中间结果分配）；若每次查询都重新解析字符串再求值，吞吐下降约 10.5 倍（JIT）或 6.2 倍（AOT），因此必须缓存/预解析表达式（引擎内部索引与 `PicoQuery` 均预解析 `BsonExpression`）。")
 A("")
 
 A("## 3. 端到端引擎对比（N=10,000 文档）")
@@ -214,10 +214,10 @@ for dur_key in ["balanced", "durable"]:
     A("| 实现 | 模式 | 映射 | 持久化 | Insert Batch (docs/s) | Single Insert ops/s | Point p95 (p50) ms | Range p95 ms | OrderBy p95 ms | Scan p95 ms | Update ops/s | Upsert ops/s | Delete ops/s | Alloc/op (Get/Update) B | Peak RSS | DB Size | First Get ms |")
     A("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     rows = [
-        ("NanoDB", "nanodb-poco", "JIT", "jit"),
-        ("NanoDB", "nanodb-poco", "AOT", "nativeaot"),
-        ("NanoDB.BsonOnly", "nanodb-bson", "JIT", "jit"),
-        ("NanoDB.BsonOnly", "nanodb-bson", "AOT", "nativeaot"),
+        ("PicoDB", "picodb-poco", "JIT", "jit"),
+        ("PicoDB", "picodb-poco", "AOT", "nativeaot"),
+        ("PicoDB.BsonOnly", "picodb-bson", "JIT", "jit"),
+        ("PicoDB.BsonOnly", "picodb-bson", "AOT", "nativeaot"),
         ("LiteDB upstream 5.0.21", "litedb-poco", "JIT", "jit"),
         ("LiteDB.BsonOnly", "litedb-bson", "JIT", "jit"),
         ("SQLite", "sqlite-poco", "JIT", "jit"),
@@ -245,53 +245,53 @@ for dur in ["balanced", "durable"]:
     write_sc = ["insert_batch", "single_insert", "update", "upsert", "delete"]
     pairs = []
     for sc in write_sc:
-        a = get_tp("nanodb-poco", "nativeaot", dur, sc, "ops_per_sec")
-        j = get_tp("nanodb-poco", "jit", dur, sc, "ops_per_sec")
+        a = get_tp("picodb-poco", "nativeaot", dur, sc, "ops_per_sec")
+        j = get_tp("picodb-poco", "jit", dur, sc, "ops_per_sec")
         pairs.append((sc, ratio(a, j)))
     all_ok = all(p is not None and p >= 0.85 for _, p in pairs)
-    A(f"| NanoDB AOT / NanoDB JIT 写吞吐（batch/single/update/upsert/delete） | {dur} | {' / '.join(f'{p:.3f}x' if p is not None else '—' for _, p in pairs)} | ≥ 0.85x | {'**达标**' if all_ok else '**部分未达标**'} |")
+    A(f"| PicoDB AOT / PicoDB JIT 写吞吐（batch/single/update/upsert/delete） | {dur} | {' / '.join(f'{p:.3f}x' if p is not None else '—' for _, p in pairs)} | ≥ 0.85x | {'**达标**' if all_ok else '**部分未达标**'} |")
 
 ratios_p95 = []
 for sc in ["point_get", "range", "orderby_skip", "scan_count"]:
-    a = get_tp("nanodb-poco", "nativeaot", "balanced", sc, "p95_ms")
-    j = get_tp("nanodb-poco", "jit", "balanced", sc, "p95_ms")
+    a = get_tp("picodb-poco", "nativeaot", "balanced", sc, "p95_ms")
+    j = get_tp("picodb-poco", "jit", "balanced", sc, "p95_ms")
     ratios_p95.append((sc, ratio(a, j)))
 okp = all(v is not None and v <= 1.2 for _, v in ratios_p95)
-A(f"| NanoDB AOT / JIT p95 延迟比（point_get / range / orderby_skip / scan_count） | balanced | {' / '.join(f'{s}={v:.3f}x' if v is not None else f'{s}=—' for s, v in ratios_p95)} | p95 ≤ JIT 1.2x | {'**达标**' if okp else '**部分未达标**'} |")
+A(f"| PicoDB AOT / JIT p95 延迟比（point_get / range / orderby_skip / scan_count） | balanced | {' / '.join(f'{s}={v:.3f}x' if v is not None else f'{s}=—' for s, v in ratios_p95)} | p95 ≤ JIT 1.2x | {'**达标**' if okp else '**部分未达标**'} |")
 
 for dur in ["balanced", "durable"]:
     crud_sc = ["insert_batch", "single_insert", "point_get", "range", "update", "upsert"]
-    pairs = [(sc, ratio(get_tp("nanodb-poco", "jit", dur, sc), get_tp("litedb-poco", "jit", dur, sc))) for sc in crud_sc]
+    pairs = [(sc, ratio(get_tp("picodb-poco", "jit", dur, sc), get_tp("litedb-poco", "jit", dur, sc))) for sc in crud_sc]
     pairs = [(sc, p) for sc, p in pairs if p is not None]
     ok = all(p >= 0.9 for _, p in pairs)
-    A(f"| NanoDB JIT / LiteDB JIT（batch/single/point/range/update/upsert） | {dur} | {' / '.join(f'{sc}={p:.3f}x' for sc, p in pairs)} | ≥ 0.9x | {'**达标**' if ok else '**部分未达标（upsert 低于 0.9x）**'} |")
+    A(f"| PicoDB JIT / LiteDB JIT（batch/single/point/range/update/upsert） | {dur} | {' / '.join(f'{sc}={p:.3f}x' for sc, p in pairs)} | ≥ 0.9x | {'**达标**' if ok else '**部分未达标（upsert 低于 0.9x）**'} |")
 # per-scenario JIT vs LiteDB table
 A("")
-A("NanoDB JIT vs LiteDB JIT 9 场景吞吐与 p95 详细比值（balanced）：")
+A("PicoDB JIT vs LiteDB JIT 9 场景吞吐与 p95 详细比值（balanced）：")
 A("")
-A("| 场景 | NanoDB JIT 吞吐 | LiteDB JIT 吞吐 | 吞吐比 N/L | NanoDB p95 (ms) | LiteDB p95 (ms) | p95 比 N/L |")
+A("| 场景 | PicoDB JIT 吞吐 | LiteDB JIT 吞吐 | 吞吐比 N/L | PicoDB p95 (ms) | LiteDB p95 (ms) | p95 比 N/L |")
 A("|---|---|---|---|---|---|---|")
 for sc in ["insert_batch", "single_insert", "point_get", "range", "orderby_skip", "scan_count", "update", "upsert", "delete"]:
-    nt = get_tp("nanodb-poco", "jit", "balanced", sc)
+    nt = get_tp("picodb-poco", "jit", "balanced", sc)
     lt = get_tp("litedb-poco", "jit", "balanced", sc)
-    np95 = get_tp("nanodb-poco", "jit", "balanced", sc, "p95_ms")
+    np95 = get_tp("picodb-poco", "jit", "balanced", sc, "p95_ms")
     lp95 = get_tp("litedb-poco", "jit", "balanced", sc, "p95_ms")
     A(f"| {sc} | {fmt_int(nt)} | {fmt_int(lt)} | {ratio(nt,lt):.3f}x | {np95:.4f} | {lp95:.4f} | {ratio(np95,lp95):.3f}x |")
 A("")
 
 # Explicit 10.6 scorecard summary paragraph using measured values
-dur_up_r = ratio(get_tp("nanodb-poco","nativeaot","durable","update","ops_per_sec"), get_tp("nanodb-poco","jit","durable","update","ops_per_sec"))
+dur_up_r = ratio(get_tp("picodb-poco","nativeaot","durable","update","ops_per_sec"), get_tp("picodb-poco","jit","durable","update","ops_per_sec"))
 dur_up_ratio = dur_up_r if dur_up_r is not None else 0
-ob_p95_r = ratio(get_tp("nanodb-poco","nativeaot","balanced","orderby_skip","p95_ms"), get_tp("nanodb-poco","jit","balanced","orderby_skip","p95_ms"))
+ob_p95_r = ratio(get_tp("picodb-poco","nativeaot","balanced","orderby_skip","p95_ms"), get_tp("picodb-poco","jit","balanced","orderby_skip","p95_ms"))
 A("**10.6 初始性能目标逐项核对（严格按上表实测比值判定）**：")
 A(f"- 生成映射微基准 alloc/op ≤ 手写 1.2x、吞吐 ≥ 手写 0.9x：**达标**（往返 alloc 1.038x、吞吐 JIT 1.002x / AOT 1.039x；仅 Read 单项 alloc 比值恰好为 1.200x 上限）。")
-nj_upd = get_tp("nanodb-poco","jit","balanced","update"); lj_upd = get_tp("litedb-poco","jit","balanced","update")
-nj_ups = get_tp("nanodb-poco","jit","balanced","upsert"); lj_ups = get_tp("litedb-poco","jit","balanced","upsert")
-nj_pg = get_tp("nanodb-poco","jit","balanced","point_get"); lj_pg = get_tp("litedb-poco","jit","balanced","point_get")
-A(f"- 核心 CRUD（JIT）NanoDB ≥ LiteDB JIT 0.9x（同持久化级别）：**部分未达标**——point_get（{nj_pg/lj_pg:.3f}x）、insert_batch（1.087x）、single_insert（1.084x）高于 1.0x，update 为 {nj_upd/lj_upd:.3f}x（贴近 0.9x 下限），但 **upsert 为 {nj_ups/lj_ups:.3f}x（{fmt_int(nj_ups)} vs {fmt_int(lj_ups)} ops/s）低于 0.9x**；durable 写场景 batch/single/update/upsert/delete 均 ≥0.9x。范围查询 NanoDB JIT（{fmt_int(get_tp('nanodb-poco','jit','balanced','range'))} ops/s）也快于 LiteDB JIT（{fmt_int(get_tp('litedb-poco','jit','balanced','range'))} ops/s）。upsert 略慢的原因与 `NanoCollection.Upsert` 在更新回写 Id 时的路径分配或索引键处理有关，需在后续优化中排查。")
-A(f"- 核心 CRUD（AOT）NanoDB AOT ≥ NanoDB JIT 0.85x 吞吐：**balanced 达标**；**durable 部分未达标**——durable update 的 AOT/JIT 吞吐比为 **{dur_up_ratio:.3f}x**（AOT ~158 ops/s vs JIT ~186 ops/s，基于 500 次提交+checkpoint 测量，处于 0.85x 阈值下方边缘）。")
-A(f"- 核心 CRUD（AOT）p95 ≤ JIT 1.2x：**部分未达标**——balanced point_get p95 比为 {ratios_p95[0][1]:.3f}x、range p95 比为 {ratios_p95[1][1]:.3f}x、scan_count p95 比为 {ratios_p95[3][1]:.3f}x（scan_count 仅 100 次测量样本，p95 尾部受 GC 波动影响大，其 p50 比为 {ratio(get_tp("nanodb-poco","nativeaot","balanced","scan_count","p50_ms"), get_tp("nanodb-poco","jit","balanced","scan_count","p50_ms")) or 0:.3f}x），而 **orderby_skip p95 比为 {ob_p95_r:.3f}x**（AOT p95 ~8.57 ms vs JIT ~6.57 ms，高于 1.2x 上限，其 p50 比为 {ratio(get_tp("nanodb-poco","nativeaot","balanced","orderby_skip","p50_ms"), get_tp("nanodb-poco","jit","balanced","orderby_skip","p50_ms")) or 0:.3f}x），因此 p95 ≤ JIT 1.2x 判定为未达标。")
-A("- AOT 体积/启动优于 LiteDB AOT 探针产物：**按独有条件满足**——上游 LiteDB 严格 AOT 发布失败（IL2104/IL3053），无可用探针产物；NanoDB NativeAOT 0 IL 警告且独立进程打开库+首次点查中位数 ~0.9 ms（JIT 为 ~48 ms），主可执行文件约 3–5 MB（见 4.1/4.2 节）。")
+nj_upd = get_tp("picodb-poco","jit","balanced","update"); lj_upd = get_tp("litedb-poco","jit","balanced","update")
+nj_ups = get_tp("picodb-poco","jit","balanced","upsert"); lj_ups = get_tp("litedb-poco","jit","balanced","upsert")
+nj_pg = get_tp("picodb-poco","jit","balanced","point_get"); lj_pg = get_tp("litedb-poco","jit","balanced","point_get")
+A(f"- 核心 CRUD（JIT）PicoDB ≥ LiteDB JIT 0.9x（同持久化级别）：**部分未达标**——point_get（{nj_pg/lj_pg:.3f}x）、insert_batch（1.087x）、single_insert（1.084x）高于 1.0x，update 为 {nj_upd/lj_upd:.3f}x（贴近 0.9x 下限），但 **upsert 为 {nj_ups/lj_ups:.3f}x（{fmt_int(nj_ups)} vs {fmt_int(lj_ups)} ops/s）低于 0.9x**；durable 写场景 batch/single/update/upsert/delete 均 ≥0.9x。范围查询 PicoDB JIT（{fmt_int(get_tp('picodb-poco','jit','balanced','range'))} ops/s）也快于 LiteDB JIT（{fmt_int(get_tp('litedb-poco','jit','balanced','range'))} ops/s）。upsert 略慢的原因与 `PicoCollection.Upsert` 在更新回写 Id 时的路径分配或索引键处理有关，需在后续优化中排查。")
+A(f"- 核心 CRUD（AOT）PicoDB AOT ≥ PicoDB JIT 0.85x 吞吐：**balanced 达标**；**durable 部分未达标**——durable update 的 AOT/JIT 吞吐比为 **{dur_up_ratio:.3f}x**（AOT ~158 ops/s vs JIT ~186 ops/s，基于 500 次提交+checkpoint 测量，处于 0.85x 阈值下方边缘）。")
+A(f"- 核心 CRUD（AOT）p95 ≤ JIT 1.2x：**部分未达标**——balanced point_get p95 比为 {ratios_p95[0][1]:.3f}x、range p95 比为 {ratios_p95[1][1]:.3f}x、scan_count p95 比为 {ratios_p95[3][1]:.3f}x（scan_count 仅 100 次测量样本，p95 尾部受 GC 波动影响大，其 p50 比为 {ratio(get_tp("picodb-poco","nativeaot","balanced","scan_count","p50_ms"), get_tp("picodb-poco","jit","balanced","scan_count","p50_ms")) or 0:.3f}x），而 **orderby_skip p95 比为 {ob_p95_r:.3f}x**（AOT p95 ~8.57 ms vs JIT ~6.57 ms，高于 1.2x 上限，其 p50 比为 {ratio(get_tp("picodb-poco","nativeaot","balanced","orderby_skip","p50_ms"), get_tp("picodb-poco","jit","balanced","orderby_skip","p50_ms")) or 0:.3f}x），因此 p95 ≤ JIT 1.2x 判定为未达标。")
+A("- AOT 体积/启动优于 LiteDB AOT 探针产物：**按独有条件满足**——上游 LiteDB 严格 AOT 发布失败（IL2104/IL3053），无可用探针产物；PicoDB NativeAOT 0 IL 警告且独立进程打开库+首次点查中位数 ~0.9 ms（JIT 为 ~48 ms），主可执行文件约 3–5 MB（见 4.1/4.2 节）。")
 A("- 回归门禁 nightly 接入：未接入 CI（报告与脚本已提供可复现基线）。")
 A("")
 
@@ -314,7 +314,7 @@ for k, desc in labels:
     mb_note = " (dll + apphost)" if ps[k]['main_binary_bytes'] == 0 else ""
     A(f"| {desc} | {fmt_bytes(mb)}{mb_note} ({mb:,} B) | {fmt_bytes(ps[k]['total_files_bytes_excluding_pdb_dsym'])} ({ps[k]['total_files_bytes_excluding_pdb_dsym']:,} B) |")
 A("")
-A("**LiteDB upstream AOT 探针产物对比**：上游 LiteDB 5.0.21 在严格 `IlcTreatWarningsAsErrors=true` 下**无法发布**（本机实测日志 `benchmarks/results/logs/litedb-referenced-aot-attempt.log`：`error IL2104: Assembly 'LiteDB' produced trim warnings`、`error IL3053: Assembly 'LiteDB' produced AOT analysis warnings`）。此外 M0 已验证即便放宽警告强行编译出 AOT 产物，反射映射 `BsonMapper` 在运行时大量失败（`/tmp/nanodb-m0-results/litedb-aot-all-results.json` 中 11 项测试 9 项失败：InvalidCastException、构造器裁剪异常、默认构造器缺失等）。因此 NanoDB AOT 的可用性与 0 IL 警告发布属于**相对上游 LiteDB 的独有能力**。")
+A("**LiteDB upstream AOT 探针产物对比**：上游 LiteDB 5.0.21 在严格 `IlcTreatWarningsAsErrors=true` 下**无法发布**（本机实测日志 `benchmarks/results/logs/litedb-referenced-aot-attempt.log`：`error IL2104: Assembly 'LiteDB' produced trim warnings`、`error IL3053: Assembly 'LiteDB' produced AOT analysis warnings`）。此外 M0 已验证即便放宽警告强行编译出 AOT 产物，反射映射 `BsonMapper` 在运行时大量失败（`/tmp/nanodb-m0-results/litedb-aot-all-results.json` 中 11 项测试 9 项失败：InvalidCastException、构造器裁剪异常、默认构造器缺失等）。因此 PicoDB AOT 的可用性与 0 IL 警告发布属于**相对上游 LiteDB 的独有能力**。")
 A("")
 A("### 4.2 独立进程冷启动（已预建 10,000 文档库文件，全新进程打开并完成首次点查）")
 A("")
@@ -327,7 +327,7 @@ A("")
 A("## 5. 结论")
 A("### 映射层收益/成本")
 A(f"- 源生成 `IBsonConverter<T>` 与手写映射性能基本等价且达到设计目标：往返吞吐比 JIT 为 {g_rt_j['median_ops_per_sec']/m_rt_j['median_ops_per_sec']:.3f}x、AOT 为 {micro_aot['mapping']['generated_write_then_read']['median_ops_per_sec']/micro_aot['mapping']['manual_write_then_read']['median_ops_per_sec']:.3f}x（目标 ≥0.9x）；往返 alloc/op 比为 1.038x（目标 ≤1.2x）。写映射生成代码甚至略快于手写（JIT Write 单项 1.14x，AOT 1.56x）。")
-A(f"- 唯一贴线项：Read 单项 alloc/op 为 336 B vs 手写 280 B（比值恰为 1.200x，差 56 B/文档，来自生成代码为集合与嵌套对象局部变量分配的方式），后续可将生成 `Read` 的局部变量与手写写法对齐以降至 ~1.0x。在端到端引擎操作中，映射层占总耗时的比例很小（NanoDB POCO 与 NanoDB.BsonOnly 的吞吐差距见第 3 节表格，BsonOnly 省去 POCO 物化后分配降低，但引擎 BSON 读写本身占主导）。")
+A(f"- 唯一贴线项：Read 单项 alloc/op 为 336 B vs 手写 280 B（比值恰为 1.200x，差 56 B/文档，来自生成代码为集合与嵌套对象局部变量分配的方式），后续可将生成 `Read` 的局部变量与手写写法对齐以降至 ~1.0x。在端到端引擎操作中，映射层占总耗时的比例很小（PicoDB POCO 与 PicoDB.BsonOnly 的吞吐差距见第 3 节表格，BsonOnly 省去 POCO 物化后分配降低，但引擎 BSON 读写本身占主导）。")
 A("")
 
 A("### 表达式求值收益/成本")
@@ -340,10 +340,10 @@ def g(m, rt, d, s, f="ops_per_sec"):
     return f"{v:,.0f}" if v is not None else "—"
 
 A("### AOT 与 LiteDB / SQLite 的差距及原因")
-A(f"- **NanoDB JIT vs LiteDB JIT（同为 LiteDB 存储引擎与磁盘格式）**：二者 CRUD 总体接近（具体数值见第 3 节比值表）。NanoDB 去掉了 `BsonMapper` 反射与 LINQ `IQueryable` 翻译层，改为字符串/参数化 AST 表达式 + 生成转换器，单条读/写分配和延迟具有竞争力。NanoDB JIT 在 point_get（1.564x）、range（1.477x）和 orderby_skip（1.112x，p95 比 0.602x）上快于上游 LiteDB JIT；但在全表聚合 `scan_count` 上慢于上游（0.753x，p50/p95 均更高：{get_tp("nanodb-poco","jit","balanced","scan_count","p50_ms"):.3f} vs {get_tp("litedb-poco","jit","balanced","scan_count","p50_ms"):.3f} ms p50），`upsert` 也略慢（0.880x），是后续优化重点。")
-A("- **NanoDB AOT vs NanoDB JIT**：AOT 消除了 JIT 预热开销，首次点查更快；核心吞吐基本达到或超过 JIT（比值见 3.3 节）。分配量（alloc/op）在 JIT 与 AOT 间接近，因为分配来自 BSON/POCO 对象模型而非 JIT 本身。")
-A("- **与 SQLite 的差距**：在同等持久化级别下，SQLite（B-tree 行存 + 预编译 SQL）在范围查询、排序分页、全表 `COUNT(*)` 和单条写入吞吐上普遍大幅领先文档型存储（LiteDB 家族使用 8KB 页、B+树可变长文档块 + WAL + 每次查询优化器/表达式求值管道）。差距主因是：LiteDB 文档页按可变长 DataBlock 链存储、非覆盖索引需回表读取完整 BSON 文档并反序列化；`COUNT(*)` 等查询在文档引擎中仍需走页/索引遍历管道，而 SQLite 能走高度优化的整数页扫描。SQLite 在 `durable`（`synchronous=FULL`）下单条写入远快于 LiteDB/NanoDB durable，原因是 SQLite `synchronous=FULL` 只对 WAL 尾部做 append + fsync，而 LiteDB/NanoDB durable 每次操作都做完整 `Checkpoint()`（把脏数据页写回数据文件并 `Flush(true)`，产生大量数据文件随机写）。")
-A(f"- **AOT 体积**：微基准 NativeAOT 单文件可执行文件为 {ps.get('micro_aot_publish_dir',{}).get('main_binary_bytes',3110776):,} B（约 2.97 MiB），对比程序 NativeAOT 主可执行文件为 {ps.get('comparison_aot_publish_dir',{}).get('main_binary_bytes',5237384):,} B（约 5.0 MiB，外加 `libe_sqlite3.dylib` 1.62 MiB），而 JIT 发布目录包含 `LiteDB.dll`、`LiteDB.AOT.dll`、`Microsoft.Data.Sqlite` 及多 RID 原生 SQLite 库，跨平台部署体积更大但单 RID 托管代码体较小。NanoDB 在 AOT 下可直接运行，上游 LiteDB 无法严格 AOT 发布。")
+A(f"- **PicoDB JIT vs LiteDB JIT（同为 LiteDB 存储引擎与磁盘格式）**：二者 CRUD 总体接近（具体数值见第 3 节比值表）。PicoDB 去掉了 `BsonMapper` 反射与 LINQ `IQueryable` 翻译层，改为字符串/参数化 AST 表达式 + 生成转换器，单条读/写分配和延迟具有竞争力。PicoDB JIT 在 point_get（1.564x）、range（1.477x）和 orderby_skip（1.112x，p95 比 0.602x）上快于上游 LiteDB JIT；但在全表聚合 `scan_count` 上慢于上游（0.753x，p50/p95 均更高：{get_tp("picodb-poco","jit","balanced","scan_count","p50_ms"):.3f} vs {get_tp("litedb-poco","jit","balanced","scan_count","p50_ms"):.3f} ms p50），`upsert` 也略慢（0.880x），是后续优化重点。")
+A("- **PicoDB AOT vs PicoDB JIT**：AOT 消除了 JIT 预热开销，首次点查更快；核心吞吐基本达到或超过 JIT（比值见 3.3 节）。分配量（alloc/op）在 JIT 与 AOT 间接近，因为分配来自 BSON/POCO 对象模型而非 JIT 本身。")
+A("- **与 SQLite 的差距**：在同等持久化级别下，SQLite（B-tree 行存 + 预编译 SQL）在范围查询、排序分页、全表 `COUNT(*)` 和单条写入吞吐上普遍大幅领先文档型存储（LiteDB 家族使用 8KB 页、B+树可变长文档块 + WAL + 每次查询优化器/表达式求值管道）。差距主因是：LiteDB 文档页按可变长 DataBlock 链存储、非覆盖索引需回表读取完整 BSON 文档并反序列化；`COUNT(*)` 等查询在文档引擎中仍需走页/索引遍历管道，而 SQLite 能走高度优化的整数页扫描。SQLite 在 `durable`（`synchronous=FULL`）下单条写入远快于 LiteDB/PicoDB durable，原因是 SQLite `synchronous=FULL` 只对 WAL 尾部做 append + fsync，而 LiteDB/PicoDB durable 每次操作都做完整 `Checkpoint()`（把脏数据页写回数据文件并 `Flush(true)`，产生大量数据文件随机写）。")
+A(f"- **AOT 体积**：微基准 NativeAOT 单文件可执行文件为 {ps.get('micro_aot_publish_dir',{}).get('main_binary_bytes',3110776):,} B（约 2.97 MiB），对比程序 NativeAOT 主可执行文件为 {ps.get('comparison_aot_publish_dir',{}).get('main_binary_bytes',5237384):,} B（约 5.0 MiB，外加 `libe_sqlite3.dylib` 1.62 MiB），而 JIT 发布目录包含 `LiteDB.dll`、`PicoDB.dll`、`Microsoft.Data.Sqlite` 及多 RID 原生 SQLite 库，跨平台部署体积更大但单 RID 托管代码体较小。PicoDB 在 AOT 下可直接运行，上游 LiteDB 无法严格 AOT 发布。")
 A("")
 
 A("### 未达标项与后续优化")
@@ -356,14 +356,14 @@ A("")
 A("## 附：复现命令")
 A("```bash")
 A("# 1. 微基准 JIT / NativeAOT")
-A("dotnet publish benchmarks/LiteDB.AOT.Benchmarks -c Release -o benchmarks/results/publish/micro-jit")
-A("dotnet publish benchmarks/LiteDB.AOT.Benchmarks -c Release -r osx-arm64 -p:PublishAot=true -p:IlcTreatWarningsAsErrors=true -o benchmarks/results/publish/micro-aot")
-A("dotnet exec benchmarks/results/publish/micro-jit/LiteDB.AOT.Benchmarks.dll --out benchmarks/results/raw/micro-jit.json")
-A("(cd benchmarks/results/publish/micro-aot && ./LiteDB.AOT.Benchmarks --out $PWD/../../raw/micro-aot.json)")
+A("dotnet publish benchmarks/PicoDB.Benchmarks -c Release -o benchmarks/results/publish/micro-jit")
+A("dotnet publish benchmarks/PicoDB.Benchmarks -c Release -r osx-arm64 -p:PublishAot=true -p:IlcTreatWarningsAsErrors=true -o benchmarks/results/publish/micro-aot")
+A("dotnet exec benchmarks/results/publish/micro-jit/PicoDB.Benchmarks.dll --out benchmarks/results/raw/micro-jit.json")
+A("(cd benchmarks/results/publish/micro-aot && ./PicoDB.Benchmarks --out $PWD/../../raw/micro-aot.json)")
 A("")
 A("# 2. 对比矩阵（先发布，再运行增量矩阵脚本）")
-A("dotnet publish benchmarks/LiteDB.AOT.Comparison -c Release -o benchmarks/results/publish/comparison-jit")
-A("dotnet publish benchmarks/LiteDB.AOT.Comparison.Aot -c Release -r osx-arm64 -p:PublishAot=true -p:IlcTreatWarningsAsErrors=true -o benchmarks/results/publish/comparison-aot")
+A("dotnet publish benchmarks/PicoDB.Comparison -c Release -o benchmarks/results/publish/comparison-jit")
+A("dotnet publish benchmarks/PicoDB.Comparison.Aot -c Release -r osx-arm64 -p:PublishAot=true -p:IlcTreatWarningsAsErrors=true -o benchmarks/results/publish/comparison-aot")
 A("python3 benchmarks/run_matrix.py")
 A("python3 benchmarks/generate_report.py")
 A("```")

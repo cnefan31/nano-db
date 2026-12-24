@@ -8,7 +8,7 @@
   "is_dynamic_code_compiled": false,
   "framework": ".NET 10.0.15",
   "gc_server": false,
-  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot/LiteDB.AOT.Comparison.Aot --mode sqlite-manual --durability balanced --count 10000 --scenario cold_open --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-manual_aot__cold_open_2.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true --dbpath /Users/cnefan31/development/nano-db/benchmarks/results/cold_dbs/sqlite-manual_aot.db",
+  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot/PicoDB.Comparison.Aot --mode sqlite-manual --durability balanced --count 10000 --scenario cold_open --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-manual_aot__cold_open_2.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true --dbpath /Users/cnefan31/development/nano-db/benchmarks/results/cold_dbs/sqlite-manual_aot.db",
   "processor_count": 10,
   "process_working_set_before_bytes": 6258688,
   "mapping": "manual prepared ADO.NET (cached SqliteCommand reused with parameter rebinding; SqlUser materialized)",

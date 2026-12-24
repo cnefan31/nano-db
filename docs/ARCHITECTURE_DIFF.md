@@ -10,8 +10,8 @@
 
 ## 2. 引擎 diff 审计结果（红线 #1 / #2）
 
-- `src/LiteDB.AOT/Engine/` 共 109 个 C# 源文件，与上游 tag `v5.0.21` **文件数、目录结构 1:1 对齐，0 缺失**。
-- 109 个文件中 **107 个仅有命名空间/using/`Query.Ascending` 静态类型引用前缀改动**（`LiteDB` → `LiteDB.AOT`），无任何控制流、页布局、序列化或索引算法改动。
+- `src/PicoDB/Engine/` 共 109 个 C# 源文件，与上游 tag `v5.0.21` **文件数、目录结构 1:1 对齐，0 缺失**。
+- 109 个文件中 **107 个仅有命名空间/using/`Query.Ascending` 静态类型引用前缀改动**（`LiteDB` → `PicoDB`），无任何控制流、页布局、序列化或索引算法改动。
 - 仅以下 **2 个文件存在非命名空间改动**，原因是为在 .NET 10 下编译通过（`Rfc2898DeriveBytes(string, byte[])` 构造器在 .NET 10 触发 `SYSLIB0060` 错误级过时警告）：
 
 | 文件 | 改动 | 等价性证明 |
@@ -20,8 +20,8 @@
 | `Engine/FileReader/Legacy/AesEncryption.cs:21-23` | 同上（仅用于 v4→v5 升级读取） | 同上 |
 
 **互通实测证据**：
-- `Encrypted_Upstream_File_Can_Be_Opened_By_NanoDb`：用上游 NuGet `LiteDB` 5.0.21（反射 mapper + 旧加密实现）创建带密码数据文件并写入文档，`NanoDatabase` 用密码打开、读出原值、写入新文档；再用上游 `LiteDatabase` 重新打开并读到 NanoDB 写入的文档，全部通过。
-- `NanoDb_Reads_Upstream_LiteDb_Poco_File_And_Writes_Back`：上游 `BsonMapper` 写入 50 个含枚举/可空/列表/字典/嵌套地址的 POCO 和索引，`NanoCollection<T>` 读取、查询、更新、新增，随后上游 `LiteDatabase` 重新打开并读到 NanoDB 的更新与新增数据。
+- `Encrypted_Upstream_File_Can_Be_Opened_By_PicoDb`：用上游 NuGet `LiteDB` 5.0.21（反射 mapper + 旧加密实现）创建带密码数据文件并写入文档，`PicoDatabase` 用密码打开、读出原值、写入新文档；再用上游 `LiteDatabase` 重新打开并读到 PicoDB 写入的文档，全部通过。
+- `PicoDb_Reads_Upstream_LiteDb_Poco_File_And_Writes_Back`：上游 `BsonMapper` 写入 50 个含枚举/可空/列表/字典/嵌套地址的 POCO 和索引，`PicoCollection<T>` 读取、查询、更新、新增，随后上游 `LiteDatabase` 重新打开并读到 PicoDB 的更新与新增数据。
 
 ## 3. 表达式层重写（允许重写的范围）
 
@@ -45,6 +45,6 @@
 
 ## 4. 实体路径与表达式路径动态代码审计
 
-- `src/LiteDB.AOT` 中已无任何 `BsonMapper` / `EntityMapper` / `Reflection` / `TypeNameBinder` / `LinqExpressionVisitor` 类型。
+- `src/PicoDB` 中已无任何 `BsonMapper` / `EntityMapper` / `Reflection` / `TypeNameBinder` / `LinqExpressionVisitor` 类型。
 - 核心库内 `Expression.Compile`、`Reflection.Emit`、`MethodInfo`、`.Invoke(`（仅余 4 处强类型 C# `Action`/事件委托调用，非 `MethodInfo.Invoke`）、`Activator.CreateInstance`、`Type.GetType`、`System.Linq.Expressions` 静态 grep 均为 0。
 - Native AOT 运行时 `RuntimeFeature.IsDynamicCodeSupported == False` 下完整 Smoke 通过（见 `docs/PROBE_REPORT.md` 与 CI 配置）。

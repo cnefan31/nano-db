@@ -1,0 +1,26 @@
+CMD: /usr/bin/time -l /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot/PicoDB.Comparison.Aot --mode picodb-bson --durability durable --count 10000 --scenario update --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/picodb-bson_aot__durable__update.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true
+CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot
+EXIT: 0
+--- STDOUT ---
+[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-picodb-bson-durable-update-6290db8c1a5b4056a3013bd1d8c8acf4.db
+RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/picodb-bson_aot__durable__update.json
+
+--- STDERR ---
+        3.10 real         0.43 user         0.36 sys
+            28409856  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2393  page reclaims
+                  17  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                1919  voluntary context switches
+                1255  involuntary context switches
+          3958294904  instructions retired
+          1362106442  cycles elapsed
+            23725120  peak memory footprint

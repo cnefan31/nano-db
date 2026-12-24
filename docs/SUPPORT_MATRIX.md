@@ -1,6 +1,6 @@
-# LiteDB.AOT 支持矩阵（SUPPORT_MATRIX）
+# PicoDB 支持矩阵（SUPPORT_MATRIX）
 
-> 生成器：`LiteDB.AOT.Generators`（随主包 `LiteDB.AOT` 自动附带于 `analyzers/dotnet/cs`，无需单独安装）。
+> 生成器：`PicoDB.Generators`（随主包 `PicoDB` 自动附带于 `analyzers/dotnet/cs`，无需单独安装）。
 > 所有映射代码在编译期生成，`Insert/Find/Update/Upsert` 进出引擎的数据类型均为 `BsonDocument`，运行时零反射。
 
 ## 1. 支持的属性与实体形态
@@ -9,7 +9,7 @@
 |---|---|---|
 | 实体声明 | 必须 `partial class` 并标注 `[Entity]` 或 `[Entity("collection_name")]` | 位置参数 `record class` 同样支持（生成器匹配同名属性构造参数） |
 | `[Id]` 类型 | `int`（默认自增 Int32）、`long`（自增 Int64）、`Guid`（自增 Guid）、`ObjectId`（自增 ObjectId）、`string`（不自动生成，需显式赋值） | 存储字段固定为 `"_id"`（与 LiteDB v5 磁盘格式兼容） |
-| `Id` 为 `init` 或只读属性 | **编译期报错 `NANODB007`** | 生成代码需要在 `Insert` 后把自动生成的 `_id` 回写到实例，`init` / `get`-only 无法赋值。以前是静默空实现（`SetId = (x,v) => { }`），v0.1.2 起改为拒绝编译：把 `[Id]` 改为 `{ get; set; }`（`internal set` 也可以）。迁移见 `docs/MIGRATION.md` |
+| `Id` 为 `init` 或只读属性 | **编译期报错 `PICODB007`** | 生成代码需要在 `Insert` 后把自动生成的 `_id` 回写到实例，`init` / `get`-only 无法赋值。以前是静默空实现（`SetId = (x,v) => { }`），v0.1.2 起改为拒绝编译：把 `[Id]` 改为 `{ get; set; }`（`internal set` 也可以）。迁移见 `docs/MIGRATION.md` |
 | 属性访问器 | 被映射的属性需有 `set`/`init`（`public` 或 `internal`） | `get`-only 计算属性（`public string Display => A + B;`）**自动跳过**（与上游 `BsonMapper` 一致），既不出现在 BSON 里、也不出现在 `<TypeName>Fields` 常量里，不报错（P1-1） |
 | 公共字段（field） | 默认只映射公共属性；如需持久化字段请包装为属性 | 与设计稿 5.2 属性示例一致 |
 
@@ -66,39 +66,39 @@
 
 | 类型 / 用法 | 编译期诊断 |
 |---|---|
-| `object` 字段或根实体 | `NANODB002`（Error） |
-| 接口类型字段（如 `IList<T>`、`IDisposable`）或抽象类字段 | `NANODB002`（Error） |
+| `object` 字段或根实体 | `PICODB002`（Error） |
+| 接口类型字段（如 `IList<T>`、`IDisposable`）或抽象类字段 | `PICODB002`（Error） |
 | 运行时多态集合（如 `List<BaseClass>` 中放入派生类）、动态类型名 `_type` | 不支持（设计上移除非目标 `DefaultTypeNameBinder` 与 `Type.GetType`） |
-| 非 `string` 键字典（`Dictionary<int, T>` 等） | `NANODB002`（Error） |
-| 其它泛型集合（`HashSet<T>`、`Queue<T>`、`IEnumerable<T>`、`ISet<T>` 等） | `NANODB002`（Error），请改用 `T[]` 或 `List<T>` |
-| `Lazy<T>` 属性 / 动态代理懒加载 / DbRef `ILazy` | 不支持，使用 `NanoCollection<T>.LoadRelated` 显式批量关联 |
-| 泛型参数 `T` 未特化的成员类型 | `NANODB002`（Error） |
-| 自引用 / 循环实体图（`Node { Node Next }`、`Tree { List<Tree> Children }`、`A→B→A`） | `NANODB008`（Error）。嵌套文档无法表示环，请只存对方 Id 并用 `LoadRelated` 显式解析（v0.1.2 前会递归到栈溢出） |
-| `[Id]` 为 `init` / 只读 | `NANODB007`（Error），见 §1 |
-| 同一实体两个 `[Index]` 生成同名索引（如 `A_B` 与 `AB` 都自动得到 `idx_ab`） | `NANODB009`（Error），给其中一个加 `Name = "..."` |
+| 非 `string` 键字典（`Dictionary<int, T>` 等） | `PICODB002`（Error） |
+| 其它泛型集合（`HashSet<T>`、`Queue<T>`、`IEnumerable<T>`、`ISet<T>` 等） | `PICODB002`（Error），请改用 `T[]` 或 `List<T>` |
+| `Lazy<T>` 属性 / 动态代理懒加载 / DbRef `ILazy` | 不支持，使用 `PicoCollection<T>.LoadRelated` 显式批量关联 |
+| 泛型参数 `T` 未特化的成员类型 | `PICODB002`（Error） |
+| 自引用 / 循环实体图（`Node { Node Next }`、`Tree { List<Tree> Children }`、`A→B→A`） | `PICODB008`（Error）。嵌套文档无法表示环，请只存对方 Id 并用 `LoadRelated` 显式解析（v0.1.2 前会递归到栈溢出） |
+| `[Id]` 为 `init` / 只读 | `PICODB007`（Error），见 §1 |
+| 同一实体两个 `[Index]` 生成同名索引（如 `A_B` 与 `AB` 都自动得到 `idx_ab`） | `PICODB009`（Error），给其中一个加 `Name = "..."` |
 
 ## 4. 编译期诊断一览（全部 Severity = Error）
 
 | ID | 触发条件 | 示例 |
 |---|---|---|
-| `NANODB001` | 实体缺少可访问的构造路径（如抽象类、仅有 `private` 构造器且参数无法映射） | `abstract partial class Foo` |
-| `NANODB002` | 字段类型不受支持（`object`、接口、非 string 键字典、`HashSet<T>` 等）；只读计算属性不在此列（自动跳过） | `public object Data { get; set; }` |
-| `NANODB003` | 缺少 `[Id]`、`[Id]` 多于一个，或 `[Id]` 类型不受支持（支持 `int`/`long`/`Guid`/`ObjectId`/`string` 及其可空值形式） | 忘记标注 `[Id]` 或 `[Id] bool Id` |
-| `NANODB004` | 字段名冲突（含 BSON 名大小写不敏感冲突，或与生成字段常量名冲突） | 两个 `[Field("Name")]` 属性 |
-| `NANODB005` | 实体（或其外层包含类型）未声明 `partial` | `public class User` 未加 `partial` |
-| `NANODB006` | `[Index("...")]` 引用了不存在或已被 `[Ignore]` 忽略的字段名 | `[Index("RuntimeCache")]` 指向 `[Ignore]` 属性 |
-| `NANODB007` | `[Id]` 属性没有可写（`public`/`internal set`）的 setter：`init` 或只读 | `[Id] public int Id { get; init; }` |
-| `NANODB008` | 自引用 / 互相引用的循环实体图（无法用嵌套文档表达） | `[Entity] class Node { [Id] public int Id { get; set; } public Node Next { get; set; } }` |
-| `NANODB009` | 同一实体内两个 `[Index]` 解析出相同索引名 | `[Index("A_B")] [Index("AB")]`（都生成 `idx_ab`） |
+| `PICODB001` | 实体缺少可访问的构造路径（如抽象类、仅有 `private` 构造器且参数无法映射） | `abstract partial class Foo` |
+| `PICODB002` | 字段类型不受支持（`object`、接口、非 string 键字典、`HashSet<T>` 等）；只读计算属性不在此列（自动跳过） | `public object Data { get; set; }` |
+| `PICODB003` | 缺少 `[Id]`、`[Id]` 多于一个，或 `[Id]` 类型不受支持（支持 `int`/`long`/`Guid`/`ObjectId`/`string` 及其可空值形式） | 忘记标注 `[Id]` 或 `[Id] bool Id` |
+| `PICODB004` | 字段名冲突（含 BSON 名大小写不敏感冲突，或与生成字段常量名冲突） | 两个 `[Field("Name")]` 属性 |
+| `PICODB005` | 实体（或其外层包含类型）未声明 `partial` | `public class User` 未加 `partial` |
+| `PICODB006` | `[Index("...")]` 引用了不存在或已被 `[Ignore]` 忽略的字段名 | `[Index("RuntimeCache")]` 指向 `[Ignore]` 属性 |
+| `PICODB007` | `[Id]` 属性没有可写（`public`/`internal set`）的 setter：`init` 或只读 | `[Id] public int Id { get; init; }` |
+| `PICODB008` | 自引用 / 互相引用的循环实体图（无法用嵌套文档表达） | `[Entity] class Node { [Id] public int Id { get; set; } public Node Next { get; set; } }` |
+| `PICODB009` | 同一实体内两个 `[Index]` 解析出相同索引名 | `[Index("A_B")] [Index("AB")]`（都生成 `idx_ab`） |
 
 ## 5. 查询语法支持
 
 - **字符串表达式（Tier-1）**：完整支持 LiteDB 字符串语法，由同一个 AST 解释器求值，内置全部 **110** 个上游方法重载（字符串/日期/数学/类型转换/聚合/JSON/EXTEND/COALESCE/IIF/MAP/FILTER/SORT/ANY/ALL/BETWEEN/IN/LIKE 等）。
 - **谓词构造器（Tier-2）**：`Query.Gt/Gte/Lt/Lte/Eq/NotEq/Like/BetweenValues/InValues/IsNull/StartsWithLike/ContainsLike` 配合生成的 `<TypeName>Fields` 字段常量类与链式 `.OrderBy(...).Skip(...).Take(...).ToList()`。
-  - 注意 `Between` / `In` 两个名字已被引擎原有静态助手 `Query.Between(string, BsonValue, BsonValue)` / `Query.In(string, params BsonValue[])` 占用（返回 `BsonExpression`，走 8 位小数 JSON 格式化，遇到 decimal 会失败），因此 NanoQuery 谓词版本命名为 `BetweenValues` / `InValues`；两者支持 `int/long/double/decimal/string/bool/DateTime/Guid/ObjectId` 全精度字面量。
+  - 注意 `Between` / `In` 两个名字已被引擎原有静态助手 `Query.Between(string, BsonValue, BsonValue)` / `Query.In(string, params BsonValue[])` 占用（返回 `BsonExpression`，走 8 位小数 JSON 格式化，遇到 decimal 会失败），因此 PicoQuery 谓词版本命名为 `BetweenValues` / `InValues`；两者支持 `int/long/double/decimal/string/bool/DateTime/Guid/ObjectId` 全精度字面量。
   - 谓词构造器生成的过滤表达式为不可变常量（如 `$.Price = { "$numberDecimal": "3.0" }`），可正常命中索引；`double` 以 `Format("R")` 全精度输出，`NaN/±Infinity` 用 `DOUBLE(...)` 函数字面量。高精度 `double` / `decimal` 谓词走索引已被测试断言（`ReviewRegressionTests.High_Precision_Double_And_Decimal_Predicates_Use_The_Index`，查 `EXPLAIN` 计划的 `index` 节点）。
   - field 实参（`Query.*`、`OrderBy`、`EnsureIndex`）会做语法校验：只接受 `Name`、`$.A.B`、`$.["name with space"]` 这类路径；含空格 / 运算符 / 引号 / 不配对括号的输入抛 `ArgumentException`。
-  - 链式分页：显式 `.Skip(n)` / `.Take(n)` 优先于 `NanoQuery.Skip/Take` 携带的值（`Skip(0)` / `Take(0)` 都有效）；`Count()` 返回分页后的子集大小；`Any()` 用 `LIMIT 1` 短路（不计数）。
-  - `NanoQuery.And()/Or()` 在 AST 层合并并把两侧各自参数文档隔离求值，`@0` 等占位符重名不会互相覆盖。
-- **编译期 lambda 翻译（Tier-3，原 M5）**：当前版本未实现 lambda 表达式树翻译（刻意避免 `System.Linq.Expressions` 运行时解析），如需 lambda 风格请在 JIT 环境使用 `LiteDB.AOT.Compat` 或在应用层使用谓词构造器。
-- **索引键提取与查询共用同一求值器**：`LiteEngine.EnsureIndex` 接收的 `BsonExpression` 与查询过滤条件使用完全相同的 AST 解释器实例路径。
+  - 链式分页：显式 `.Skip(n)` / `.Take(n)` 优先于 `PicoQuery.Skip/Take` 携带的值（`Skip(0)` / `Take(0)` 都有效）；`Count()` 返回分页后的子集大小；`Any()` 用 `LIMIT 1` 短路（不计数）。
+  - `PicoQuery.And()/Or()` 在 AST 层合并并把两侧各自参数文档隔离求值，`@0` 等占位符重名不会互相覆盖。
+- **编译期 lambda 翻译（Tier-3，原 M5）**：当前版本未实现 lambda 表达式树翻译（刻意避免 `System.Linq.Expressions` 运行时解析），如需 lambda 风格请在 JIT 环境使用 `PicoDB.Compat` 或在应用层使用谓词构造器。
+- **索引键提取与查询共用同一求值器**：`PicoEngine.EnsureIndex` 接收的 `BsonExpression` 与查询过滤条件使用完全相同的 AST 解释器实例路径。

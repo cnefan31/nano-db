@@ -1,7 +1,7 @@
 {
   "config": {
     "tool": "custom Stopwatch + GC.GetAllocatedBytesForCurrentThread harness (no BenchmarkDotNet)",
-    "harness_file": "benchmarks/LiteDB.AOT.Benchmarks/Program.cs",
+    "harness_file": "benchmarks/PicoDB.Benchmarks/Program.cs",
     "framework": ".NET 10.0.15",
     "is_dynamic_code_supported": false,
     "is_dynamic_code_compiled": false,
@@ -12,7 +12,7 @@
     "rounds": 3,
     "seed": 42,
     "entity": "BenchUser { Id(int), Name(string), Age(int), CreatedAt(DateTime), Tags(List<string>, 2 items), Address(City, Zip) }",
-    "command_line": "./LiteDB.AOT.Benchmarks --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/micro-aot.json"
+    "command_line": "./PicoDB.Benchmarks --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/micro-aot.json"
   },
   "mapping": {
     "generated_write": {

@@ -1,11 +1,11 @@
   正在确定要还原的项目…
-  已还原 /Users/cnefan31/development/nano-db/benchmarks/LiteDB.AOT.Comparison/LiteDB.AOT.Comparison.csproj (用时 141 毫秒)。
-  已还原 /Users/cnefan31/development/nano-db/src/LiteDB.AOT/LiteDB.AOT.csproj (用时 141 毫秒)。
-  已还原 /Users/cnefan31/development/nano-db/src/LiteDB.AOT.Generators/LiteDB.AOT.Generators.csproj (用时 147 毫秒)。
-  LiteDB.AOT.Generators -> /Users/cnefan31/development/nano-db/src/LiteDB.AOT.Generators/bin/Release/netstandard2.0/LiteDB.AOT.Generators.dll
-  LiteDB.AOT -> /Users/cnefan31/development/nano-db/src/LiteDB.AOT/bin/Release/net10.0/LiteDB.AOT.dll
-  LiteDB.AOT.Comparison -> /Users/cnefan31/development/nano-db/benchmarks/LiteDB.AOT.Comparison/bin/Release/net10.0/osx-arm64/LiteDB.AOT.Comparison.dll
+  已还原 /Users/cnefan31/development/nano-db/benchmarks/PicoDB.Comparison/PicoDB.Comparison.csproj (用时 141 毫秒)。
+  已还原 /Users/cnefan31/development/nano-db/src/PicoDB/PicoDB.csproj (用时 141 毫秒)。
+  已还原 /Users/cnefan31/development/nano-db/src/PicoDB.Generators/PicoDB.Generators.csproj (用时 147 毫秒)。
+  PicoDB.Generators -> /Users/cnefan31/development/nano-db/src/PicoDB.Generators/bin/Release/netstandard2.0/PicoDB.Generators.dll
+  PicoDB -> /Users/cnefan31/development/nano-db/src/PicoDB/bin/Release/net10.0/PicoDB.dll
+  PicoDB.Comparison -> /Users/cnefan31/development/nano-db/benchmarks/PicoDB.Comparison/bin/Release/net10.0/osx-arm64/PicoDB.Comparison.dll
   Generating native code
-/Users/cnefan31/.nuget/packages/litedb/5.0.21/lib/netstandard2.0/LiteDB.dll : error IL2104: Assembly 'LiteDB' produced trim warnings. For more information see https://aka.ms/il2104 [/Users/cnefan31/development/nano-db/benchmarks/LiteDB.AOT.Comparison/LiteDB.AOT.Comparison.csproj]
-/Users/cnefan31/.nuget/packages/litedb/5.0.21/lib/netstandard2.0/LiteDB.dll : error IL3053: Assembly 'LiteDB' produced AOT analysis warnings. [/Users/cnefan31/development/nano-db/benchmarks/LiteDB.AOT.Comparison/LiteDB.AOT.Comparison.csproj]
-/Users/cnefan31/.nuget/packages/microsoft.dotnet.ilcompiler/10.0.15/build/Microsoft.NETCore.Native.targets(330,5): error MSB3077: 命令“"/Users/cnefan31/.nuget/packages/runtime.osx-arm64.microsoft.dotnet.ilcompiler/10.0.15/tools/ilc" @"obj/Release/net10.0/osx-arm64/native/LiteDB.AOT.Comparison.ilc.rsp"”已退出，返回值为 0，但执行过程中检测到错误。ExitCode 被设置为 -1。 [/Users/cnefan31/development/nano-db/benchmarks/LiteDB.AOT.Comparison/LiteDB.AOT.Comparison.csproj]
+/Users/cnefan31/.nuget/packages/litedb/5.0.21/lib/netstandard2.0/LiteDB.dll : error IL2104: Assembly 'LiteDB' produced trim warnings. For more information see https://aka.ms/il2104 [/Users/cnefan31/development/nano-db/benchmarks/PicoDB.Comparison/PicoDB.Comparison.csproj]
+/Users/cnefan31/.nuget/packages/litedb/5.0.21/lib/netstandard2.0/LiteDB.dll : error IL3053: Assembly 'LiteDB' produced AOT analysis warnings. [/Users/cnefan31/development/nano-db/benchmarks/PicoDB.Comparison/PicoDB.Comparison.csproj]
+/Users/cnefan31/.nuget/packages/microsoft.dotnet.ilcompiler/10.0.15/build/Microsoft.NETCore.Native.targets(330,5): error MSB3077: 命令“"/Users/cnefan31/.nuget/packages/runtime.osx-arm64.microsoft.dotnet.ilcompiler/10.0.15/tools/ilc" @"obj/Release/net10.0/osx-arm64/native/PicoDB.Comparison.ilc.rsp"”已退出，返回值为 0，但执行过程中检测到错误。ExitCode 被设置为 -1。 [/Users/cnefan31/development/nano-db/benchmarks/PicoDB.Comparison/PicoDB.Comparison.csproj]

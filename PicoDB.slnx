@@ -1,0 +1,23 @@
+<Solution>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/PicoDB.Benchmarks/PicoDB.Benchmarks.csproj" />
+    <Project Path="benchmarks/PicoDB.Comparison.Aot/PicoDB.Comparison.Aot.csproj" />
+    <Project Path="benchmarks/PicoDB.Comparison/PicoDB.Comparison.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/PicoDB.SmokeAot/PicoDB.SmokeAot.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/PicoDB.Compat/PicoDB.Compat.csproj" />
+    <Project Path="src/PicoDB.Generators/PicoDB.Generators.csproj" />
+    <Project Path="src/PicoDB/PicoDB.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PicoDB.CrashRecovery.Child/PicoDB.CrashRecovery.Child.csproj" />
+    <Project Path="tests/PicoDB.CrashRecovery/PicoDB.CrashRecovery.csproj" />
+    <Project Path="tests/PicoDB.Differential/PicoDB.Differential.csproj" />
+    <Project Path="tests/PicoDB.Generators.Tests/PicoDB.Generators.Tests.csproj" />
+    <Project Path="tests/PicoDB.GlobalizationProbe/PicoDB.GlobalizationProbe.csproj" />
+    <Project Path="tests/PicoDB.Tests/PicoDB.Tests.csproj" />
+  </Folder>
+</Solution>
