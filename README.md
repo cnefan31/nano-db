@@ -39,7 +39,12 @@
 
 ## 快速开始（Native AOT）
 
-`dotnet add package PicoDB`
+```bash
+dotnet add package PicoDB --version 0.1.4
+```
+
+> 已发布到 nuget.org：**`PicoDB` 0.1.4**、**`PicoDB.Compat` 0.1.4**（可选 JIT LINQ 桥接）。
+> 发布走 nuget.org 受信任发布（OIDC 临时 API Key），流程见 [docs/PUBLISHING.md](docs/PUBLISHING.md)。
 
 ```csharp
 using PicoDB;
@@ -139,6 +144,7 @@ dotnet publish samples/PicoDB.SmokeAot -c Release -r $RID \
 
 - 原始设计稿（v0.4）：[docs/PicoDB-Design-AOT.md](docs/PicoDB-Design-AOT.md) / 附命名调整说明的镜像 [docs/DESIGN.md](docs/DESIGN.md)
 - 更名记录（`LiteDB.AOT` → `PicoDB`，v0.1.3）：[docs/MIGRATION.md](docs/MIGRATION.md) §4
+- 发布流程（NuGet 受信任发布 / OIDC / dry-run / 验证步骤）：[docs/PUBLISHING.md](docs/PUBLISHING.md)
 - 存储引擎 diff 与合规审计：[docs/ARCHITECTURE_DIFF.md](docs/ARCHITECTURE_DIFF.md)
 - 崩溃恢复测试说明：[docs/CRASH_RECOVERY_NOTES.md](docs/CRASH_RECOVERY_NOTES.md)
 - 最终验收清单核对：[docs/ACCEPTANCE_CHECKLIST.md](docs/ACCEPTANCE_CHECKLIST.md)
