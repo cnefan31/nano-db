@@ -113,8 +113,9 @@ namespace PicoDB.Generators
                 if (p.SetMethod == null || p.SetMethod.IsStatic ||
                     (p.SetMethod.DeclaredAccessibility != Accessibility.Public && p.SetMethod.DeclaredAccessibility != Accessibility.Internal))
                 {
-                    spc.ReportDiagnostic(Diagnostic.Create(Diagnostics.UnsupportedType, p.Locations.FirstOrDefault(), typeName, p.Name,
-                        p.Type.ToDisplayString() + " (property must have a public or internal set/init accessor)"));
+                    // R3-R8: this is an accessibility problem, not an unsupported type. Report a dedicated
+                    // diagnostic (PICODB010) so the message names the real cause.
+                    spc.ReportDiagnostic(Diagnostic.Create(Diagnostics.InaccessibleSetter, p.Locations.FirstOrDefault() ?? loc, typeName, p.Name));
                     return;
                 }
 
@@ -235,32 +236,39 @@ namespace PicoDB.Generators
             CollectPublicProperties(typeSymbol, requireSetter: true);
 
         /// <summary>
-        /// P0-4: the emitter recurses into composite types, so a self-referencing (or mutually referencing)
-        /// entity graph would overflow the stack. Walk the reachable types first and return the offending
-        /// member path ("A.Next -> A") when a cycle back to the root entity type exists.
+        /// P0-4 / R3-R1: the emitter recurses into composite types, so any cycle in the reachable type
+        /// graph would overflow the stack. Walk the whole graph reachable from the root entity and
+        /// report the first back-edge (a member type that is already on the current DFS path). This
+        /// also catches nested cycles that never pass through the root type, e.g.
+        /// Root -> Child -> Child or Root -> A -> B -> A. A non-cyclic diamond (same leaf reached
+        /// through two different members) is NOT a cycle because the leaf is no longer on the path
+        /// when the second branch is visited.
         /// </summary>
         private static string FindCyclePath(INamedTypeSymbol root)
         {
             var onPath = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
             var path = new List<string>();
-            return Visit(root, root, onPath, path) ? string.Join(" -> ", path) : null;
+            return Visit(root) ? string.Join(" -> ", path) : null;
 
-            bool Visit(INamedTypeSymbol current, INamedTypeSymbol target, HashSet<INamedTypeSymbol> onPath, List<string> path)
+            bool Visit(INamedTypeSymbol current)
             {
                 onPath.Add(current);
                 foreach (var p in CollectMappableProperties(current))
                 {
                     foreach (var nt in ExpandType(p.Type))
                     {
-                        if (SymbolEqualityComparer.Default.Equals(nt, target))
+                        var step = current.Name + "." + p.Name;
+                        if (onPath.Contains(nt))
                         {
-                            path.Add(current.Name + "." + p.Name);
+                            // back-edge: the member type is an ancestor of the current type on this path.
+                            path.Add(step);
+                            path.Add(nt.Name + " (cycle)");
                             return true;
                         }
-                        if (nt.TypeKind == TypeKind.Class && nt.SpecialType == SpecialType.None && !nt.IsAbstract && !onPath.Contains(nt))
+                        if (nt.TypeKind == TypeKind.Class && nt.SpecialType == SpecialType.None && !nt.IsAbstract)
                         {
-                            path.Add(current.Name + "." + p.Name);
-                            if (Visit(nt, target, onPath, path)) return true;
+                            path.Add(step);
+                            if (Visit(nt)) return true;
                             path.RemoveAt(path.Count - 1);
                         }
                     }
@@ -752,16 +760,61 @@ namespace PicoDB.Generators
             w.Line(indent + "}");
         }
 
+        /// <summary>
+        /// R3-R4: a reference member that is annotated non-nullable (Nullable=enable + "string Name") must never
+        /// silently read back as null. Members annotated T? (or declared in an oblivious/nullable-disabled
+        /// compilation) keep the P0-1 "missing field => null" behaviour.
+        /// </summary>
+        private static bool IsNonNullableReference(ITypeSymbol type) =>
+            type != null && type.IsReferenceType && type.NullableAnnotation == NullableAnnotation.NotAnnotated;
+
+        /// <summary>
+        /// R3-R4: the value a non-nullable reference member gets when the field is missing, null or of an
+        /// unexpected BSON type. Empty string / empty collection / default-constructed composite instance.
+        /// </summary>
+        private static string FallbackExpression(ITypeSymbol stripped)
+        {
+            if (stripped.SpecialType == SpecialType.System_String) return "\"\"";
+            if (stripped is IArrayTypeSymbol arr) return $"global::System.Array.Empty<{FullName(arr.ElementType)}>()";
+            if (stripped is INamedTypeSymbol gnt && gnt.IsGenericType)
+            {
+                var gdef = gnt.OriginalDefinition.ToDisplayString();
+                if (gdef == "System.Collections.Generic.List<T>")
+                    return $"new global::System.Collections.Generic.List<{FullName(gnt.TypeArguments[0])}>()";
+                if (gdef == "System.Collections.Generic.Dictionary<TKey, TValue>")
+                    return $"new global::System.Collections.Generic.Dictionary<string, {FullName(gnt.TypeArguments[1])}>(global::System.StringComparer.Ordinal)";
+            }
+            return DefaultInstanceExpression(stripped);
+        }
+
+        private static string DefaultInstanceExpression(ITypeSymbol stripped)
+        {
+            var fq = FullName(stripped);
+            if (stripped is INamedTypeSymbol nt && HasAccessibleConstruction(nt, out var ctor) && ctor.Parameters != null && ctor.Parameters.Count > 0)
+            {
+                return $"new {fq}({string.Join(", ", ctor.Parameters.Select(p => $"default({FullName(p.Type)})"))})";
+            }
+            return $"new {fq}()";
+        }
+
         private static string ReadExpression(ITypeSymbol type, string bsonExpr)
         {
+            // R3-R4: nullability is a fact of the *annotated* symbol, so decide before annotations are stripped.
+            var nonNullableRef = IsNonNullableReference(type);
             type = StripAnnotations(type);
             bool isNullable = type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T;
             var t = isNullable ? ((INamedTypeSymbol)type).TypeArguments[0] : type;
+            // R3-R6: when the stored value does not have the expected BSON type we now always produce the same
+            // outcome as ReadComposite (which already returned default(T)) - never an empty collection for one
+            // shape and null for another. Non-nullable reference members get their documented fallback instead.
+            var mismatchDefault = nonNullableRef ? FallbackExpression(t) : $"default({FullName(t)})";
             string core;
 
             if (t.SpecialType == SpecialType.System_String)
             {
-                core = $"global::PicoDB.BsonValueHelper.ReadString({bsonExpr})";
+                core = nonNullableRef
+                    ? $"(global::PicoDB.BsonValueHelper.ReadString({bsonExpr}) ?? \"\")"
+                    : $"global::PicoDB.BsonValueHelper.ReadString({bsonExpr})";
             }
             else if (t.SpecialType == SpecialType.System_Int32) core = $"({bsonExpr}.IsNumber ? {bsonExpr}.AsInt32 : 0)";
             else if (t.SpecialType == SpecialType.System_Int64) core = $"({bsonExpr}.IsNumber ? {bsonExpr}.AsInt64 : 0L)";
@@ -774,13 +827,13 @@ namespace PicoDB.Generators
             else if (t.SpecialType == SpecialType.System_SByte) core = $"({bsonExpr}.IsNumber ? (sbyte){bsonExpr}.AsInt32 : (sbyte)0)";
             else if (t.SpecialType == SpecialType.System_UInt32) core = $"({bsonExpr}.IsNumber ? (uint){bsonExpr}.AsInt64 : 0u)";
             else if (t.SpecialType == SpecialType.System_Single) core = $"({bsonExpr}.IsNumber ? (float){bsonExpr}.AsDouble : 0f)";
-            else if (t.SpecialType == SpecialType.System_DateTime) core = $"({bsonExpr}.IsDateTime ? {bsonExpr}.AsDateTime : default(global::System.DateTime))";
+            else if (t.SpecialType == SpecialType.System_DateTime) core = $"global::PicoDB.BsonValueHelper.FromDateTime({bsonExpr})";
             else if (t.ToDisplayString() == "System.DateTimeOffset") core = $"global::PicoDB.BsonValueHelper.FromDateTimeOffset({bsonExpr})";
             else if (t.ToDisplayString() == "System.Guid") core = $"({bsonExpr}.IsGuid ? {bsonExpr}.AsGuid : global::System.Guid.Empty)";
             else if (t.ToDisplayString() == "System.TimeSpan") core = $"global::PicoDB.BsonValueHelper.FromTimeSpan({bsonExpr})";
             else if (t.ToDisplayString() == "PicoDB.ObjectId") core = $"({bsonExpr}.IsObjectId ? {bsonExpr}.AsObjectId : global::PicoDB.ObjectId.Empty)";
             else if (t is IArrayTypeSymbol arrBin && arrBin.ElementType.SpecialType == SpecialType.System_Byte)
-                core = $"({bsonExpr}.IsBinary ? {bsonExpr}.AsBinary : global::System.Array.Empty<byte>())";
+                core = $"({bsonExpr}.IsBinary ? {bsonExpr}.AsBinary : {mismatchDefault})";
             else if (t.TypeKind == TypeKind.Enum)
             {
                 // P1-7: read the enum from its underlying numeric representation (long for 64-bit/uint enums).
@@ -795,7 +848,7 @@ namespace PicoDB.Generators
             {
                 var itemRead = ReadExpression(arr2.ElementType, "__el");
                 var elemFq = FullName(arr2.ElementType);
-                core = $"({bsonExpr}.IsArray ? System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select({bsonExpr}.AsArray, __el => {itemRead})) : global::System.Array.Empty<{elemFq}>())";
+                core = $"({bsonExpr}.IsArray ? System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select({bsonExpr}.AsArray, __el => {itemRead})) : {mismatchDefault})";
             }
             else if (t is INamedTypeSymbol nt && nt.IsGenericType)
             {
@@ -804,23 +857,23 @@ namespace PicoDB.Generators
                 {
                     var itemRead = ReadExpression(nt.TypeArguments[0], "__el");
                     var listType = $"global::System.Collections.Generic.List<{FullName(nt.TypeArguments[0])}>";
-                    core = $"({bsonExpr}.IsArray ? new {listType}(System.Linq.Enumerable.Select({bsonExpr}.AsArray, __el => {itemRead})) : new {listType}())";
+                    core = $"({bsonExpr}.IsArray ? new {listType}(System.Linq.Enumerable.Select({bsonExpr}.AsArray, __el => {itemRead})) : {mismatchDefault})";
                 }
                 else if (def == "System.Collections.Generic.Dictionary<TKey, TValue>")
                 {
                     var vt = nt.TypeArguments[1];
                     var itemRead = ReadExpression(vt, "__kv.Value");
                     var dictType = $"global::System.Collections.Generic.Dictionary<string, {FullName(vt)}>";
-                    core = $"({bsonExpr}.IsDocument ? new {dictType}(System.Linq.Enumerable.ToDictionary({bsonExpr}.AsDocument.GetElements(), __kv => __kv.Key, __kv => {itemRead}, global::System.StringComparer.Ordinal)) : new {dictType}())";
+                    core = $"({bsonExpr}.IsDocument ? new {dictType}(System.Linq.Enumerable.ToDictionary({bsonExpr}.AsDocument.GetElements(), __kv => __kv.Key, __kv => {itemRead}, global::System.StringComparer.Ordinal)) : {mismatchDefault})";
                 }
                 else
                 {
-                    core = ReadComposite(t, bsonExpr);
+                    core = ReadComposite(t, bsonExpr, mismatchDefault);
                 }
             }
             else
             {
-                core = ReadComposite(t, bsonExpr);
+                core = ReadComposite(t, bsonExpr, mismatchDefault);
             }
 
             if (isNullable)
@@ -836,6 +889,9 @@ namespace PicoDB.Generators
 
             if (t.IsReferenceType && type.SpecialType != SpecialType.System_String)
             {
+                // R3-R4: for a non-nullable reference member the shape check inside `core` already yields the
+                // documented fallback (empty collection / default instance), so the value is never null.
+                if (nonNullableRef) return core;
                 // P0-1: a missing/null BSON value maps to CLR null for reference members (nested object, collection, dictionary, byte[]).
                 return $"({bsonExpr}.IsNull ? default({FullName(t)}) : {core})";
             }
@@ -843,7 +899,7 @@ namespace PicoDB.Generators
             return core;
         }
 
-        private static string ReadComposite(ITypeSymbol t, string bsonExpr)
+        private static string ReadComposite(ITypeSymbol t, string bsonExpr, string mismatchDefault)
         {
             t = StripAnnotations(t);
             var fq = FullName(t);
@@ -882,7 +938,8 @@ namespace PicoDB.Generators
             var initTail = remainingInits.Count > 0 ? $" {{ {string.Join(", ", remainingInits)} }}" : "";
             var construct = $"new {fq}({ctorArgs}){initTail}";
             // P0-1: the IsDocument guard is real now: a value that is neither null nor a document has no mapping.
-            return $"(({bsonExpr}.IsDocument) ? {construct} : default({fq}))";
+            // R3-R6: the mismatch outcome is passed in so it matches the policy used by every other member kind.
+            return $"(({bsonExpr}.IsDocument) ? {construct} : {mismatchDefault})";
         }
 
         private static string GetBsonName(IPropertySymbol p) =>

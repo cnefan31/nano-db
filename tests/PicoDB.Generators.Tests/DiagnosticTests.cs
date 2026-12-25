@@ -203,6 +203,61 @@ public partial class Diamond { [Id] public int Id { get; set; } public Leaf Firs
             Assert.Empty(diags);
         }
 
+        // ---- R3-R1: any back-edge is a cycle, not only a cycle that passes through the root ----
+
+        [Fact]
+        public void PICODB008_For_Nested_Self_Reference_That_Does_Not_Pass_Through_Root()
+        {
+            // Root -> Child -> Child: the cycle never returns to the root, but the emitter would recurse forever.
+            var diags = RunGenerator(@"
+using PicoDB;
+[Entity(""roots"")]
+public partial class Root { [Id] public int Id { get; set; } public Child Child { get; set; } }
+public class Child { public Child Next { get; set; } }");
+            Assert.Contains(diags, d => d.Id == "PICODB008");
+            Assert.DoesNotContain(diags, d => d.Id == "PICODB002");
+        }
+
+        [Fact]
+        public void PICODB008_For_Nested_Mutual_Reference_That_Does_Not_Pass_Through_Root()
+        {
+            // Root -> A -> B -> A
+            var diags = RunGenerator(@"
+using PicoDB;
+[Entity(""roots"")]
+public partial class Root { [Id] public int Id { get; set; } public A A { get; set; } }
+public class A { public B B { get; set; } }
+public class B { public A A { get; set; } }");
+            Assert.Contains(diags, d => d.Id == "PICODB008");
+        }
+
+        [Fact]
+        public void PICODB008_For_Nested_Cycle_Through_A_Collection()
+        {
+            var diags = RunGenerator(@"
+using PicoDB;
+[Entity(""roots"")]
+public partial class Root { [Id] public int Id { get; set; } public System.Collections.Generic.List<A> Items { get; set; } }
+public class A { public System.Collections.Generic.Dictionary<string, B> Map { get; set; } }
+public class B { public A Back { get; set; } }");
+            Assert.Contains(diags, d => d.Id == "PICODB008");
+        }
+
+        [Fact]
+        public void PICODB008_Message_Contains_The_Cycle_Path()
+        {
+            var diags = RunGenerator(@"
+using PicoDB;
+[Entity(""roots"")]
+public partial class Root { [Id] public int Id { get; set; } public Child Child { get; set; } }
+public class Child { public Child Next { get; set; } }");
+            var d = diags.Single(x => x.Id == "PICODB008");
+            var msg = d.GetMessage(System.Globalization.CultureInfo.InvariantCulture);
+            Assert.Contains("Root", msg);
+            Assert.Contains("Child.Next", msg);
+            Assert.Contains("cycle", msg);
+        }
+
         // ---- P1-1: get-only computed properties are skipped like upstream BsonMapper, not PICODB002 ----
 
         [Fact]
@@ -313,13 +368,49 @@ public partial class IntRow { [Id] public int Id { get; set; } public int Value 
         [Fact]
         public void Generator_Has_No_Static_Mutable_Fields_And_Uses_PerEntity_Output()
         {
+            // R3-R8: only the reflection check stays. The old source-text assertion
+            // (File.ReadAllText(LocateGeneratorSource()) + DoesNotContain("entities.Collect()")) depended on the
+            // repository layout and failed when the package/tests were run from a published folder.
+            // "per-entity output" is proven behaviourally by Second_Run_With_Unchanged_Input_Uses_Cached_Outputs.
             var fields = typeof(EntityGenerator)
                 .GetFields(System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
             Assert.All(fields, f => Assert.True(f.IsInitOnly || f.IsLiteral, "static field " + f.Name + " is mutable generator state"));
+        }
 
-            var src = System.IO.File.ReadAllText(LocateGeneratorSource());
-            Assert.DoesNotContain("entities.Collect()", src);
-            Assert.Contains("RegisterSourceOutput(entities", src);
+        // ---- R3-R8: a setter that the converter cannot use is a dedicated diagnostic, not "unsupported type" ----
+
+        [Fact]
+        public void PICODB010_For_Private_Setter_Instead_Of_PICODB002()
+        {
+            var diags = RunGenerator(@"
+using PicoDB;
+[Entity(""sealed_props"")]
+public partial class SealedProp { [Id] public int Id { get; set; } public string Name { get; private set; } }");
+            Assert.Contains(diags, d => d.Id == "PICODB010");
+            Assert.DoesNotContain(diags, d => d.Id == "PICODB002");
+        }
+
+        [Fact]
+        public void PICODB010_Message_Names_The_Property_And_Explains_The_Fix()
+        {
+            var diags = RunGenerator(@"
+using PicoDB;
+[Entity(""sealed_props"")]
+public partial class SealedProp { [Id] public int Id { get; set; } public string Name { get; private set; } }");
+            var d = diags.Single(x => x.Id == "PICODB010");
+            var msg = d.GetMessage(System.Globalization.CultureInfo.InvariantCulture);
+            Assert.Contains("SealedProp.Name", msg);
+            Assert.Contains("public or internal", msg);
+        }
+
+        [Fact]
+        public void Private_Setter_Can_Be_Ignored_Explicitly()
+        {
+            var diags = RunGenerator(@"
+using PicoDB;
+[Entity(""sealed_props"")]
+public partial class SealedProp { [Id] public int Id { get; set; } [Ignore] public string Name { get; private set; } }");
+            Assert.Empty(diags);
         }
 
         [Fact]
@@ -353,14 +444,6 @@ public partial class IntRow { [Id] public int Id { get; set; } public int Value 
             var reasons2 = run2.TrackedOutputSteps.SelectMany(kv => kv.Value).SelectMany(s => s.Outputs).Select(o => o.Reason).ToList();
             Assert.NotEmpty(reasons2);
             Assert.All(reasons2, r => Assert.True(r == IncrementalStepRunReason.Cached || r == IncrementalStepRunReason.Unchanged));
-        }
-
-        private static string LocateGeneratorSource()
-        {
-            var dir = new System.IO.DirectoryInfo(AppContext.BaseDirectory);
-            while (dir != null && !System.IO.Directory.Exists(System.IO.Path.Combine(dir.FullName, "src")))
-                dir = dir.Parent;
-            return System.IO.Path.Combine(dir!.FullName, "src", "PicoDB.Generators", "EntityGenerator.cs");
         }
 
         private static (string Generated, ImmutableArray<Diagnostic> Diagnostics) RunAndGetGenerated(string source)

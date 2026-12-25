@@ -11,13 +11,16 @@
 ## 2. 引擎 diff 审计结果（红线 #1 / #2）
 
 - `src/PicoDB/Engine/` 共 109 个 C# 源文件，与上游 tag `v5.0.21` **文件数、目录结构 1:1 对齐，0 缺失**。
-- 109 个文件中 **107 个仅有命名空间/using/`Query.Ascending` 静态类型引用前缀改动**（`LiteDB` → `PicoDB`），无任何控制流、页布局、序列化或索引算法改动。
-- 仅以下 **2 个文件存在非命名空间改动**，原因是为在 .NET 10 下编译通过（`Rfc2898DeriveBytes(string, byte[])` 构造器在 .NET 10 触发 `SYSLIB0060` 错误级过时警告）：
+- 109 个文件中 **106 个仅有命名空间/using/`Query.Ascending` 静态类型引用前缀改动**（`LiteDB` → `PicoDB`），无任何控制流、页布局、序列化或索引算法改动。
+- 以下 **3 个文件存在非命名空间改动**（2 个是 .NET 10 编译兼容，1 个是 v0.1.3 引入、R3 审查指出的**行为改动**，此处如实补录）：
 
-| 文件 | 改动 | 等价性证明 |
-|---|---|---|
-| `Engine/Disk/Streams/AesStream.cs:93-96` | `new Rfc2898DeriveBytes(password, Salt)` + 连续 `GetBytes(32)`、`GetBytes(16)` 改为 `Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(password), Salt, 1000, HashAlgorithmName.SHA1, 48)`，再取 `0..32` 与 `32..48` | 旧构造器默认迭代次数为 **1000**、哈希算法 **HMAC-SHA1**、密码编码 **UTF-8**；单次 `Pbkdf2` 派生 48 字节与连续两次 `GetBytes` 输出前 48 字节逐字节相同 |
-| `Engine/FileReader/Legacy/AesEncryption.cs:21-23` | 同上（仅用于 v4→v5 升级读取） | 同上 |
+| # | 文件 | 改动 | 等价性 / 理由 | 风险 |
+|---|---|---|---|---|
+| 1 | `Engine/Disk/Streams/AesStream.cs:93-96` | `new Rfc2898DeriveBytes(password, Salt)` + 连续 `GetBytes(32)`、`GetBytes(16)` 改为 `Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(password), Salt, 1000, HashAlgorithmName.SHA1, 48)`，再取 `0..32` 与 `32..48` | **等价**：旧构造器默认迭代次数 **1000**、哈希 **HMAC-SHA1**、密码编码 **UTF-8**；单次 `Pbkdf2` 派生 48 字节与连续两次 `GetBytes` 的前 48 字节逐字节相同。理由：`Rfc2898DeriveBytes(string, byte[])` 在 .NET 10 触发 `SYSLIB0060` 错误级过时警告 | 无（字节级等价，已有上游互通测试） |
+| 2 | `Engine/FileReader/Legacy/AesEncryption.cs:21-23` | 同上（仅用于 v4→v5 升级读取） | 同上 | 无 |
+| 3 | `Engine/Services/TransactionService.cs`（另加同属缺陷修复的 `Engine/Engine/Transaction.cs`、`Engine/Services/TransactionMonitor.cs`） | v0.1.3 为「Commit 失败后终结器抛异常终止进程」加的**吞异常块**；v0.1.4（R3-R2）改为**受控回滚**：`Commit()` 捕获 `PersistDirtyPages` / `ConfirmTransaction` 的失败 → `RollbackFailedCommit()`（恢复 header savepoint、按 `ShareCounter` 归还页 buffer、dispose 快照、`_state = Aborted`）后重抛；`Dispose(bool)` 改为**逐资源 best-effort**，显式 `Dispose()` 聚合上报 `AggregateException`，仅终结器路径（`dispose == false`）吞并记日志；`Transaction.Commit()` 失败时释放 monitor 槽并走 `_state.Handle(ex)`；`TransactionMonitor.Dispose()` 逐个事务 catch 后聚合抛出 | **非等价、有意偏离上游**：上游 LiteDB 5.0.21 同场景（已实测，见 `CRASH_RECOVERY_NOTES.md`）会留下 `Active` 事务，**未提交数据对同一连接上的后续读取可见**（25 → 86 条），再 `Commit()` 报 `to enqueue page, page must be writable`、`Checkpoint()` 报 `LockRecursionException`，只有落盘字节一致。理由：这是上游潜伏缺陷，我们选择「Commit 失败 → 受控回滚 + 失败事务不可继续 + IOException 关闭引擎（沿用 `EngineState.Handle` 既有策略）」以保证原子性。**只改内存中的事务/缓存状态机，不动页布局、WAL 格式、索引算法或提交协议**；成功路径与上游逐语句一致 | 中低：改动集中在 `TransactionService` 的错误路径。三条失败路径均有测试覆盖（`FailedCommit_RollsBack_LeavesUncommittedDataInvisible_And_ReleasesAllBuffers`、`FailedCommit_IOException_ClosesTheEngine_AndNoLeakIsLeftBehind`、`FailedCommit_ThenDisposeAndFinalize_DoesNotThrowOnCleanupPath` + `TransactionCleanupTests` 三条 + 差分 `FailedCommitDifferentialTests` 两条）；正常路径由 122 个测试（含差分、崩溃恢复、并发）回归 |
+
+> **合规声明**：第 3 项是行为改动，不是编译兼容修复。上游既有的一切正常路径（成功 commit / rollback / checkpoint / rebuild / 索引）字节级等价，仅「`Commit()` 抛异常之后」的处置不同，且该差异已用上游真实运行结果对照并写入 `docs/CRASH_RECOVERY_NOTES.md`。
 
 **互通实测证据**：
 - `Encrypted_Upstream_File_Can_Be_Opened_By_PicoDb`：用上游 NuGet `LiteDB` 5.0.21（反射 mapper + 旧加密实现）创建带密码数据文件并写入文档，`PicoDatabase` 用密码打开、读出原值、写入新文档；再用上游 `LiteDatabase` 重新打开并读到 PicoDB 写入的文档，全部通过。

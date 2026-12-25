@@ -28,10 +28,24 @@ namespace PicoDB
         /// <summary>DateTime member write path used by generated converters (see NormalizeDateTime).</summary>
         public static BsonValue ToBson(DateTime value) => new BsonValue(NormalizeDateTime(value));
 
+        /// <summary>
+        /// Read path for a DateTime member: the engine stores UTC ticks; normalize so that a value read back
+        /// has the same instant regardless of the local time zone kind reported by the buffer reader.
+        /// </summary>
+        public static DateTime FromDateTime(BsonValue? value)
+        {
+            if (value == null || value.IsNull || !value.IsDateTime) return default;
+            // Same NormalizeDateTime as the write path: Local -> UTC, Unspecified -> treated as UTC, Utc kept.
+            // (Using ToUniversalTime() here would silently read an Unspecified value as machine-local time.)
+            return NormalizeDateTime(value.AsDateTime);
+        }
+
         public static DateTimeOffset FromDateTimeOffset(BsonValue? value)
         {
-            if (value == null || value.IsNull) return default;
-            return value.AsDateTime.ToUniversalTime();
+            if (value == null || value.IsNull || !value.IsDateTime) return default;
+            // R3-R5: reuse the same NormalizeDateTime as the write path and ToLiteral instead of a second
+            // ToUniversalTime() implementation (Unspecified must be read as UTC here too).
+            return new DateTimeOffset(NormalizeDateTime(value.AsDateTime), TimeSpan.Zero);
         }
 
         public static BsonValue ToBson(TimeSpan value) => new BsonValue(value.Ticks);

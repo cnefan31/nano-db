@@ -51,13 +51,19 @@ namespace PicoDB.Generators
         public static readonly DiagnosticDescriptor CyclicEntityGraph = new DiagnosticDescriptor(
             "PICODB008",
             "Cyclic entity graph is not supported",
-            "Member '{0}.{1}' leads back to entity type '{0}' (self-referencing or mutually referencing types cannot be serialized as nested documents); store the id and resolve it explicitly with LoadRelated instead",
+            "Entity '{0}' contains a cyclic member graph: {1} (self-referencing or mutually referencing types cannot be serialized as nested documents); store the id and resolve it explicitly with LoadRelated instead",
             Category, DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor IndexNameCollision = new DiagnosticDescriptor(
             "PICODB009",
             "Index name collision",
             "Entity '{0}' declares more than one index named '{1}'; give one of them an explicit Name argument on the Index attribute",
+            Category, DiagnosticSeverity.Error, true);
+
+        public static readonly DiagnosticDescriptor InaccessibleSetter = new DiagnosticDescriptor(
+            "PICODB010",
+            "Mapped property setter is not accessible",
+            "Member '{0}.{1}' has a set accessor that is not public or internal, so the generated converter cannot assign it; make the setter public/internal or mark the property [Ignore] (get-only computed properties are skipped automatically)",
             Category, DiagnosticSeverity.Error, true);
     }
 }

@@ -88,7 +88,7 @@ namespace PicoDB
         }
 
         private static ArgumentException InvalidPath(string field) =>
-            new ArgumentException("Field path '" + field + "' is not a valid LiteDB field path. Use a plain name (for example CustomerName or $.Customer.Name) or a bracket path for names with spaces or punctuation (for example $.[\"full name\"]).", "field");
+            new ArgumentException("Field path '" + field + "' is not a valid PicoDB field path. Use a plain name (for example CustomerName or $.Customer.Name) or a bracket path for names with spaces or punctuation (for example $.[\"full name\"]).", "field");
 
         internal static PicoQuery CreatePredicate(string field, string op, object value)
         {
@@ -119,7 +119,7 @@ namespace PicoDB
                     return "{ \"$numberDecimal\": \"" + value.AsDecimal.ToString(CultureInfo.InvariantCulture) + "\" }";
                 case BsonType.Boolean: return value.AsBoolean ? "true" : "false";
                 case BsonType.String: return JsonSerializer.Serialize(value);
-                case BsonType.DateTime: return $"DATE('{value.AsDateTime.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture)}')";
+                case BsonType.DateTime: return $"DATE('{BsonValueHelper.NormalizeDateTime(value.AsDateTime).ToString("O", CultureInfo.InvariantCulture)}')";
                 case BsonType.Guid: return $"GUID('{value.AsGuid:D}')";
                 case BsonType.ObjectId: return $"OBJECTID('{value.AsObjectId}')";
                 case BsonType.Array:

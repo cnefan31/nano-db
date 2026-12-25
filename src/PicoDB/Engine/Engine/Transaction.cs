@@ -43,7 +43,21 @@ namespace PicoDB.Engine
 
                 if (transaction.State == TransactionState.Active)
                 {
-                    this.CommitAndReleaseTransaction(transaction);
+                    try
+                    {
+                        this.CommitAndReleaseTransaction(transaction);
+                    }
+                    catch (Exception ex)
+                    {
+                        // R3-R2: TransactionService.Commit() already rolled the failed commit back into Aborted
+                        // (see RollbackFailedCommit). Release the monitor slot so this thread can open a new
+                        // transaction again and let EngineState decide whether the engine can continue
+                        // (IOException => the engine is closed and reopened through normal recovery).
+                        _monitor.ReleaseTransaction(transaction);
+                        _state.Handle(ex);
+
+                        throw;
+                    }
 
                     return true;
                 }
@@ -96,7 +110,9 @@ namespace PicoDB.Engine
             {
                 if (_state.Handle(ex))
                 {
-                    transaction.Rollback();
+                    // R3-R2: a commit that failed half-way is already rolled back (state Aborted), so do not
+                    // call Rollback() again - only release the transaction.
+                    if (transaction.State == TransactionState.Active) transaction.Rollback();
 
                     _monitor.ReleaseTransaction(transaction);
                 }

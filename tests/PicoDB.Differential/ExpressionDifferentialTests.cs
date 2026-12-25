@@ -332,20 +332,43 @@ namespace PicoDB.Differential
                 var upRes = upCol.Find(LiteDB.BsonExpression.Create(p)).Select(d => Normalize(d)).ToList();
                 var aotRes = aotCol.Find(new PicoDB.PicoQuery(PicoDB.BsonExpression.Create(p))).Select(NormalizeAot).ToList();
 
-                // No ORDER BY in these predicates: the engine makes no ordering promise (index walk order depends on
-                // the shared skip-list level randomizer), so compare as multisets and only require identical contents.
+                // R3-R7: no ORDER BY in these predicates, so the engine makes no ordering promise (index walk order
+                // depends on the shared skip-list level randomizer). Weakening the assertion is compensated by
+                // asserting COUNT and the SORTED sequence separately, so duplicates or dropped rows still fail.
+                Assert.True(upRes.Count == aotRes.Count,
+                    $"Row count mismatch for `{p}`: upstream={upRes.Count} aot={aotRes.Count}");
                 var upSorted = upRes.OrderBy(x => x, StringComparer.Ordinal).ToList();
                 var aotSorted = aotRes.OrderBy(x => x, StringComparer.Ordinal).ToList();
-                Assert.True(upSorted.Count == aotSorted.Count && upSorted.SequenceEqual(aotSorted),
-                    $"Mismatch for `{p}`: upstream={upRes.Count} aot={aotRes.Count}");
+                Assert.True(upSorted.SequenceEqual(aotSorted),
+                    $"Sorted content mismatch for `{p}`: upstream=[{string.Join("|", upSorted)}] aot=[{string.Join("|", aotSorted)}]");
             }
 
+            // R3-R7: ORDER BY scenarios stay STRICT - the engine must return the exact upstream sequence.
             // OrderBy + skip/take via predicate builder
             var orderedAot = aotCol.Find(PicoDB.Query.Gt("$.Age", 25).OrderBy("$._id"), skip: 3, take: 10).ToList();
             var orderedUp = upDb.Execute("SELECT $ FROM users WHERE $.Age > 25 ORDER BY $._id LIMIT 10 OFFSET 3");
             var uIds = LiteDB.BsonDataReaderExtensions.ToList(orderedUp).Select(d => d["_id"].AsInt32).ToList();
             var aIds = orderedAot.Select(d => Convert.ToInt32(d["_id"].RawValue)).ToList();
-            Assert.True(uIds.SequenceEqual(aIds), $"UP=[{string.Join(",", uIds)}] AOT=[{string.Join(",", aIds)}]");
+            Assert.True(uIds.SequenceEqual(aIds), $"ORDER BY $._id strict sequence differs: UP=[{string.Join(",", uIds)}] AOT=[{string.Join(",", aIds)}]");
+
+            // ORDER BY a non-key, non-unique field (stable tie-break must match upstream)
+            var orderedAot2 = aotCol.Find(new PicoDB.PicoQuery(PicoDB.BsonExpression.Create("$.Age > 20")).OrderBy("$.Age"), skip: 0, take: 25).ToList();
+            var orderedUp2 = upDb.Execute("SELECT $ FROM users WHERE $.Age > 20 ORDER BY $.Age LIMIT 25 OFFSET 0");
+            var uAges = LiteDB.BsonDataReaderExtensions.ToList(orderedUp2).Select(d => d["Age"].AsInt32).ToList();
+            var aAges = orderedAot2.Select(d => Convert.ToInt32(d["Age"].RawValue)).ToList();
+            Assert.True(uAges.SequenceEqual(aAges), $"ORDER BY $.Age strict sequence differs: UP=[{string.Join(",", uAges)}] AOT=[{string.Join(",", aAges)}]");
+
+            // ORDER BY with Take(0): both engines must return no rows
+            Assert.Empty(aotCol.Find(new PicoDB.PicoQuery(PicoDB.BsonExpression.Create("$.Age > 20")).OrderBy("$._id")).Take(0).ToList());
+            Assert.Empty(LiteDB.BsonDataReaderExtensions.ToList(upDb.Execute("SELECT $ FROM users WHERE $.Age > 20 ORDER BY $._id LIMIT 0")));
+
+            // unordered BsonOnly paging: same contents regardless of walk order (count + sorted sequence)
+            var bsonUnordered = aotCol.Find(new PicoDB.PicoQuery(PicoDB.BsonExpression.Create("$.Age > 20")), null, false, null, null)
+                .Select(NormalizeAot).ToList();
+            var upUnordered = LiteDB.BsonDataReaderExtensions.ToList(upDb.Execute("SELECT $ FROM users WHERE $.Age > 20")).Select(Normalize).ToList();
+            Assert.Equal(upUnordered.Count, bsonUnordered.Count);
+            Assert.True(upUnordered.OrderBy(x => x, StringComparer.Ordinal).SequenceEqual(bsonUnordered.OrderBy(x => x, StringComparer.Ordinal)),
+                "unordered BsonOnly result content differs from upstream");
         }
     }
 }

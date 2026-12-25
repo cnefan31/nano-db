@@ -218,17 +218,34 @@ namespace PicoDB.Engine
 
         /// <summary>
         /// Dispose all open transactions
+        /// R3-R2: explicit dispose of a transaction now reports cleanup failures (AggregateException) instead of
+        /// swallowing them in the finalizer path only. Keep closing the remaining transactions even when one of
+        /// them fails, then report the failures together.
         /// </summary>
         public void Dispose()
         {
             if (_transactions.Count > 0)
             {
-                foreach (var transaction in _transactions.Values)
+                List<Exception> errors = null;
+
+                foreach (var transaction in _transactions.Values.ToList())
                 {
-                    transaction.Dispose();
+                    try
+                    {
+                        transaction.Dispose();
+                    }
+                    catch (Exception ex)
+                    {
+                        (errors ??= new List<Exception>()).Add(ex);
+                    }
                 }
 
                 _transactions.Clear();
+
+                if (errors != null)
+                {
+                    throw new AggregateException("Dispose failed for " + errors.Count + " open transaction(s).", errors);
+                }
             }
         }
     }

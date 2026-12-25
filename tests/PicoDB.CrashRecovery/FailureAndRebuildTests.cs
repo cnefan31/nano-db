@@ -31,9 +31,16 @@ namespace PicoDB.CrashRecovery
         {
             private readonly Stream _inner;
             private volatile bool _failWrites;
+            private int _failAfterWrites = 0;
+            private int _writeCalls;
+            private Exception _pending = new IOException("Simulated disk write failure");
 
             public FaultInjectingStream(Stream inner) => _inner = inner;
-            public bool FailWrites { get => _failWrites; set => _failWrites = value; }
+            public bool FailWrites { get => _failWrites; set { _failWrites = value; _writeCalls = 0; } }
+            /// <summary>When set together with FailWrites, the first N Write calls succeed and the next one fails (mid-flush failure). Default 0: fail on the first write.</summary>
+            public int FailAfterWrites { get => _failAfterWrites; set => _failAfterWrites = value; }
+            /// <summary>The exception thrown on failure. Default is IOException; a non-IO exception keeps the engine open.</summary>
+            public Exception ExceptionToThrow { get => _pending; set => _pending = value; }
 
             public override bool CanRead => _inner.CanRead;
             public override bool CanSeek => _inner.CanSeek;
@@ -43,7 +50,7 @@ namespace PicoDB.CrashRecovery
 
             public override void Flush()
             {
-                if (_failWrites) throw new IOException("Simulated disk flush failure");
+                if (_failWrites) throw _pending;
                 _inner.Flush();
             }
 
@@ -74,7 +81,7 @@ namespace PicoDB.CrashRecovery
             {
                 lock (_inner)
                 {
-                    if (_failWrites) throw new IOException("Simulated disk set-length failure");
+                    if (_failWrites) throw _pending;
                     _inner.SetLength(value);
                 }
             }
@@ -83,7 +90,7 @@ namespace PicoDB.CrashRecovery
             {
                 lock (_inner)
                 {
-                    if (_failWrites) throw new IOException("Simulated disk write failure");
+                    if (_failWrites && _writeCalls++ >= _failAfterWrites) throw _pending;
                     _inner.Position = Position;
                     _inner.Write(buffer, offset, count);
                     Position = _inner.Position;
@@ -459,6 +466,139 @@ namespace PicoDB.CrashRecovery
             GC.Collect();
             GC.WaitForPendingFinalizers();
             GC.Collect();
+        }
+
+        /// <summary>Reads one of the cache counters exposed by the $database system collection.</summary>
+        private static int CacheCounter(PicoDatabase db, string name)
+        {
+            using var r = db.Engine.Query("$database", new global::PicoDB.Query { Select = "$" });
+            Assert.True(r.Read());
+            var cache = r.Current.AsDocument["cache"].AsDocument;
+            return cache[name].AsInt32;
+        }
+
+        /// <summary>
+        /// R3-R2: a Commit() that fails while the WAL is being written (here on the third page of a multi page
+        /// commit, so some pages are already published to the readable cache while the rest are still writable)
+        /// must be rolled back in a controlled way - not left as "Active" for Dispose/GC to paper over:
+        ///  * the in-memory header is restored (the new collection disappears again);
+        ///  * later readers on the same open engine see none of the uncommitted documents/collections;
+        ///  * every page buffer the transaction held is given back (pagesInUse == 0, no reference leak);
+        ///  * the engine stays usable: the next transaction commits, a checkpoint succeeds, and the reopened
+        ///    file contains exactly the committed data.
+        /// A non-IOException is used so that EngineState keeps the engine open; an IOException closes it (that
+        /// path is covered by SimulatedDiskWriteFailure_DuringCommit_PreservesPreviouslyCommittedData).
+        /// </summary>
+        [Fact]
+        public void FailedCommit_RollsBack_LeavesUncommittedDataInvisible_AndReleasesAllBuffers()
+        {
+            var dataMem = new MemoryStream();
+            var logMem = new MemoryStream();
+            var fault = new FaultInjectingStream(logMem);
+
+            using (var db = new PicoDatabase(new EngineSettings
+            {
+                DataStream = dataMem,
+                LogStream = fault
+            }))
+            {
+                db.Engine.Pragma(Pragmas.CHECKPOINT, 0);
+                var col = db.GetCollection("durable");
+
+                Assert.True(db.BeginTrans());
+                for (int i = 1; i <= 40; i++) col.Insert(MakeDoc(i, "good-tx", 300));
+                Assert.True(db.Commit());
+                Assert.Equal(40, (int)col.Count());
+                Assert.Equal(0, CacheCounter(db, "pagesInUse"));
+
+                // fail in the middle of the WAL flush of the next (multi page, header changing) commit
+                fault.ExceptionToThrow = new InvalidOperationException("Simulated mid-commit failure");
+                fault.FailAfterWrites = 2;
+                fault.FailWrites = true;
+
+                Assert.True(db.BeginTrans());
+                for (int i = 100; i <= 160; i++) col.Insert(MakeDoc(i, "bad-tx", 300));
+                var extra = db.GetCollection("extra");       // new collection => header page is part of the commit
+                extra.Insert(MakeDoc(1, "new-collection", 300));
+
+                var ex = Record.Exception(() => db.Commit());
+                Assert.IsType<InvalidOperationException>(ex);
+
+                // atomicity: nothing from the failed transaction is visible to later readers
+                Assert.Equal(40, (int)col.Count());
+                for (int i = 100; i <= 160; i++) Assert.Null(col.FindById(i));
+                Assert.Equal(0, (int)db.GetCollection("extra").Count());
+                Assert.Null(db.GetCollection("extra").FindById(1));
+
+                // no buffer leak: every buffer reference the transaction held was released
+                Assert.Equal(0, CacheCounter(db, "pagesInUse"));
+                Assert.Equal(0, CacheCounter(db, "writablePages"));
+
+                // the engine is still usable and the failed transaction left no half committed state behind
+                fault.FailWrites = false;
+                Assert.True(db.BeginTrans());
+                col.Insert(MakeDoc(500, "after-failure", 300));
+                Assert.True(db.Commit());
+                Assert.True(db.Checkpoint() > 0);
+                Assert.Equal(41, (int)col.Count());
+                Assert.NotNull(col.FindById(500));
+                Assert.Null(col.FindById(100));
+            }
+
+            using (var recovered = new PicoDatabase(new EngineSettings
+            {
+                DataStream = new MemoryStream(dataMem.ToArray()),
+                LogStream = new MemoryStream(logMem.ToArray())
+            }))
+            {
+                var col = recovered.GetCollection("durable");
+                Assert.Equal(41, (int)col.Count());
+                Assert.NotNull(col.FindById(500));
+                for (int i = 100; i <= 160; i++) Assert.Null(col.FindById(i));
+                Assert.Equal(0, (int)recovered.GetCollection("extra").Count());
+            }
+        }
+
+        /// <summary>
+        /// R3-R2: an IOException during Commit closes the engine (EngineState.Handle policy, unchanged from
+        /// upstream). This pins that documented behaviour: the failed transaction cannot be resumed and the
+        /// connection must be reopened, where only committed data is visible.
+        /// </summary>
+        [Fact]
+        public void FailedCommit_IOException_ClosesTheEngine_AndNoLeakIsLeftBehind()
+        {
+            var dataMem = new MemoryStream();
+            var logMem = new MemoryStream();
+            var fault = new FaultInjectingStream(logMem);
+            var db = new PicoDatabase(new EngineSettings { DataStream = dataMem, LogStream = fault });
+
+            db.Engine.Pragma(Pragmas.CHECKPOINT, 0);
+            var col = db.GetCollection("durable");
+            Assert.True(db.BeginTrans());
+            for (int i = 1; i <= 25; i++) col.Insert(MakeDoc(i, "good-tx", 300));
+            Assert.True(db.Commit());
+
+            fault.FailWrites = true;
+            Assert.True(db.BeginTrans());
+            for (int i = 100; i <= 160; i++) col.Insert(MakeDoc(i, "bad-tx", 300));
+            Assert.Throws<IOException>(() => db.Commit());
+
+            // engine is closed by the IO failure - the failed transaction is gone with it
+            Assert.Throws<ObjectDisposedException>(() => col.Count());
+
+            Assert.Null(Record.Exception(() => db.Dispose()));
+
+            using (var recovered = new PicoDatabase(new EngineSettings
+            {
+                DataStream = new MemoryStream(dataMem.ToArray()),
+                LogStream = new MemoryStream(logMem.ToArray())
+            }))
+            {
+                var dcol = recovered.GetCollection("durable");
+                Assert.Equal(25, (int)dcol.Count());
+                Assert.Null(dcol.FindById(100));
+                Assert.Null(dcol.FindById(160));
+            }
         }
 
         [Fact]

@@ -507,7 +507,7 @@ namespace PicoDB
                 return r.Read() ? r.Current.AsDocument : null;
         }
 
-        public List<BsonDocument> Find(PicoQuery? query = null, string? orderByField = null, bool descending = false, int skip = 0, int take = -1)
+        public List<BsonDocument> Find(PicoQuery? query = null, string? orderByField = null, bool descending = false, int? skip = null, int? take = null)
         {
             var q = new global::PicoDB.Query { Select = "$" };
             if (query?.Filter != null) q.Where.Add(query.Filter);
@@ -517,10 +517,10 @@ namespace PicoDB
                 q.OrderBy = BsonExpression.Create(PicoQuery.NormalizePath(field));
                 q.Order = (orderByField != null ? descending : query.OrderDirection == global::PicoDB.Query.Descending) ? global::PicoDB.Query.Descending : global::PicoDB.Query.Ascending;
             }
-            // P1-3/P1-4: same precedence as PicoCollection.FindInternal - explicit argument wins over the query.
-            var off = skip > 0 ? skip : (query?.OffsetValue ?? 0);
-            if (off > 0) q.Offset = off;
-            var lim = take >= 0 ? take : query?.LimitValue;
+            // R3-R3 (P1-3/P1-4): same precedence and null semantics as PicoCollection.FindInternal, so the typed and
+            // the BsonOnly path agree on Skip(0) / Take(0) / unset. An explicit argument (even 0) wins over the query.
+            q.Offset = skip ?? (query?.OffsetValue ?? 0);
+            var lim = take ?? query?.LimitValue;
             if (lim.HasValue) q.Limit = lim.Value;
 
             var list = new List<BsonDocument>();

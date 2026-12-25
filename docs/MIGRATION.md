@@ -34,6 +34,8 @@
 3. **null 语义（v0.1.2 修正）**：引用类型成员为 `null` 时字段不写入，读回是 CLR `null`（以前会变成 `new T()` / 空集合 / `""`）；`""` 保留为空字符串不再写成 null。自定义实体里如果依赖"读回非 null 默认实例"，请改为 `??=` 或给属性默认值并在读取后判断。
 4. **外部数据文件移动**：若数据库旁存在 `<filename>-log`（WAL 日志），请将 `-log` 文件一并拷贝，或先正常关闭数据库完成 checkpoint。
 5. **JIT LINQ 需求**：核心包刻意不提供 `IQueryable`；如仅需在 JIT 服务中做内存 LINQ 过滤，可引用可选包 `PicoDB.Compat` 的 `WhereLinq` / `OrderByLinq` 扩展。
+6. **可空性（v0.1.4 起，仅对 `Nullable=enable` 项目）**：非空注解的引用成员（`string Name`）在字段缺失 / 类型不符时**不再**读回 `null`，而是回落为 `""` / 空集合 / 新实例；需要「缺失即 null」请显式声明为 `T?`。`Nullable=disable`（oblivious）项目行为不变（仍读回 `null`）。细节见 `docs/SUPPORT_MATRIX.md` §2.1「可空性契约」。
+7. **setter 不可访问（v0.1.4 起）**：`public string Name { get; private set; }` 这类成员以前误报 `PICODB002`（「类型不支持」），现在报专属 `PICODB010`；把 setter 放开为 `public`/`internal`，或对确实不想持久化的属性加 `[Ignore]`。
 
 ## 4. `LiteDB.AOT` → `PicoDB` 更名（v0.1.3，破坏性）
 

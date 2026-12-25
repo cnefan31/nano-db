@@ -254,13 +254,28 @@ namespace PicoDB.Engine
             {
                 lock (_header)
                 {
-                    // persist all dirty page as commit mode (mark last page as IsConfirm)
-                    var count = this.PersistDirtyPages(true);
+                    // R3-R2: a failure in the middle of the WAL write (IOException, ...) must not leave the
+                    // transaction "Active" with pages already published to the readable cache - that is the
+                    // state the old code handed to Dispose()/the finalizer. Keep a header save point so the
+                    // in-memory header can be restored and roll back in a controlled way (see RollbackFailedCommit).
+                    var headerSavepoint = _transPages.HeaderChanged ? _header.Savepoint() : null;
 
-                    // update wal-index (if any page was added into log disk)
-                    if (count > 0)
+                    try
                     {
-                        _walIndex.ConfirmTransaction(_transactionID, _transPages.DirtyPages.Values);
+                        // persist all dirty page as commit mode (mark last page as IsConfirm)
+                        var count = this.PersistDirtyPages(true);
+
+                        // update wal-index (if any page was added into log disk)
+                        if (count > 0)
+                        {
+                            _walIndex.ConfirmTransaction(_transactionID, _transPages.DirtyPages.Values);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        this.RollbackFailedCommit(headerSavepoint, ex);
+
+                        throw;
                     }
                 }
             }
@@ -272,6 +287,99 @@ namespace PicoDB.Engine
             }
 
             _state = TransactionState.Committed;
+        }
+
+        /// <summary>
+        /// R3-R2: controlled rollback of a transaction whose Commit() failed half-way (e.g. IOException while the
+        /// WAL was being written). Never throws - it runs while the original failure is unwinding.
+        /// Steps: restore the header save point, drop every page the transaction still holds, dispose the
+        /// snapshots and mark the transaction Aborted so no later Commit()/Rollback() can resume it.
+        /// Pages that were written to the WAL before the failure had not been confirmed in the WAL index, so
+        /// readers cannot see them; they are ignored on reopen (RestoreIndex only confirms transactions with a
+        /// confirmed page) and dropped at the next checkpoint. The transaction thus leaves no half-committed state.
+        /// </summary>
+        private void RollbackFailedCommit(PageBuffer headerSavepoint, Exception cause)
+        {
+            LOG(cause.Message, "TRANSACTION");
+
+            if (headerSavepoint != null)
+            {
+                try
+                {
+                    // must revert all header content if any error occurs during commit
+                    _header.Restore(headerSavepoint);
+                }
+                catch (Exception ex)
+                {
+                    LOG(ex.Message, "TRANSACTION");
+                }
+            }
+
+            foreach (var snapshot in _snapshots.Values)
+            {
+                try
+                {
+                    ReleaseSnapshotBuffers(snapshot, ex => LOG(ex.Message, "TRANSACTION"));
+                    snapshot.Dispose();
+                }
+                catch (Exception ex)
+                {
+                    LOG(ex.Message, "TRANSACTION");
+                }
+            }
+
+            _snapshots.Clear();
+
+            _state = TransactionState.Aborted;
+        }
+
+        /// <summary>
+        /// R3-R2: give back every page buffer a write snapshot still holds, in a state-tolerant way.
+        /// Normally a local page is writable (ShareCounter == BUFFER_WRITABLE) and is discarded. A page that
+        /// DiskService.WriteLogDisk already published to the readable cache is no longer writable:
+        ///   * ShareCounter 1  = the write failed before page.Release() inside WriteLogDisk -> release it;
+        ///   * ShareCounter 0  = the write succeeded and already released -> nothing to do.
+        /// Calling DiscardPage() on such a page would throw "discarded page must be writable", which is exactly
+        /// the exception that used to escape from the finalizer thread.
+        /// </summary>
+        private void ReleaseSnapshotBuffers(Snapshot snapshot, Action<Exception> onError)
+        {
+            if (snapshot.Mode != LockMode.Write) return;
+
+            foreach (var page in snapshot.GetWritablePages(true, true).ToList())
+            {
+                try { ReleasePublishedAware(page.Buffer); }
+                catch (Exception ex) { onError(ex); }
+            }
+
+            foreach (var page in snapshot.GetWritablePages(false, true).ToList())
+            {
+                try
+                {
+                    if (page.Buffer.ShareCounter == BUFFER_WRITABLE)
+                    {
+                        _disk.DiscardCleanPages(new[] { page.Buffer });
+                    }
+                    else if (page.Buffer.ShareCounter > 0)
+                    {
+                        page.Buffer.Release();
+                    }
+                }
+                catch (Exception ex) { onError(ex); }
+            }
+        }
+
+        private void ReleasePublishedAware(PageBuffer page)
+        {
+            if (page.ShareCounter == BUFFER_WRITABLE)
+            {
+                _disk.DiscardDirtyPages(new[] { page });
+            }
+            else if (page.ShareCounter > 0)
+            {
+                page.Release();
+            }
+            // ShareCounter == 0: already unreferenced in the readable cache - nothing to release.
         }
 
         /// <summary>
@@ -400,54 +508,64 @@ namespace PicoDB.Engine
 
             ENSURE(_state != TransactionState.Disposed, "transaction must be active before call Done");
 
-            // A transaction whose Commit() failed half-way (e.g. IOException while writing the WAL) is still
-            // "Active", but its pages were already handed to the readable cache by DiskService.WriteLogDisk, so
-            // ShareCounter is no longer BUFFER_WRITABLE and DiscardPage() would throw. That throw used to escape
-            // from the finalizer thread and abort the whole process. Cleanup of a dying transaction must never
-            // throw: log the failure and continue releasing the rest of the resources.
-            try
+            // R3-R2: cleanup of a dying transaction is per-resource best-effort. A transaction whose Commit()
+            // failed half-way used to keep pages that were already handed to the readable cache by
+            // DiskService.WriteLogDisk (ShareCounter is no longer BUFFER_WRITABLE) - DiscardPage() then threw
+            // "discarded page must be writable" from the finalizer thread and aborted the process. Each snapshot
+            // and each buffer is now handled in its own try/catch so one broken resource never stops the rest
+            // from being released (no buffer leak on the way out).
+            var errors = new List<Exception>();
+
+            if (_state == TransactionState.Active && _snapshots.Count > 0)
             {
-                // clean snapshots if there is no commit/rollback
-                if (_state == TransactionState.Active && _snapshots.Count > 0)
+                foreach (var snapshot in _snapshots.Values)
                 {
-                    // release writable snapshots
-                    foreach (var snapshot in _snapshots.Values.Where(x => x.Mode == LockMode.Write))
+                    try
                     {
-                        // discard all dirty pages
-                        _disk.DiscardDirtyPages(snapshot.GetWritablePages(true, true).Select(x => x.Buffer));
+                        ReleaseSnapshotBuffers(snapshot, ex => errors.Add(ex));
 
-                        // discard all clean pages
-                        _disk.DiscardCleanPages(snapshot.GetWritablePages(false, true).Select(x => x.Buffer));
+                        snapshot.Dispose();
                     }
-
-                    // release buffers in read-only snaphosts
-                    foreach (var snapshot in _snapshots.Values.Where(x => x.Mode == LockMode.Read))
+                    catch (Exception ex)
                     {
-                        foreach (var page in snapshot.LocalPages)
-                        {
-                            page.Buffer.Release();
-                        }
-
-                        snapshot.CollectionPage?.Buffer.Release();
+                        errors.Add(ex);
                     }
                 }
             }
+
+            try
+            {
+                _reader.Dispose();
+            }
             catch (Exception ex)
             {
-                // Never let dispose/finalization throw: the transaction is already broken or the engine is shutting
-                // down. Swallowing keeps TransactionMonitor.Dispose() going through the remaining transactions and
-                // prevents an unhandled exception on the finalizer thread from aborting the process.
-                LOG(ex.Message, "TRANSACTION");
+                errors.Add(ex);
             }
-
-            _reader.Dispose();
 
             _state = TransactionState.Disposed;
 
             if (!dispose)
             {
-                // Remove transaction monitor's dictionary
-                _monitor.ReleaseTransaction(this);
+                // Finalizer path: a throw here would become an unhandled exception on the GC thread and abort
+                // the process, so failures are only logged. Explicit Dispose() reports them instead.
+                try
+                {
+                    // Remove transaction monitor's dictionary
+                    _monitor.ReleaseTransaction(this);
+                }
+                catch (Exception ex)
+                {
+                    LOG(ex.Message, "TRANSACTION");
+                }
+
+                return;
+            }
+
+            if (errors.Count > 0)
+            {
+                foreach (var ex in errors) LOG(ex.Message, "TRANSACTION");
+
+                throw new AggregateException("Transaction cleanup failed for " + errors.Count + " resource(s); the transaction is disposed and the engine state should be checked.", errors);
             }
         }
     }

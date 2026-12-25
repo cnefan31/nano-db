@@ -10,11 +10,21 @@
 
 > 声明：本项目为 LiteDB 的独立衍生实现，非 LiteDB 官方版本。许可证见 [LICENSE](LICENSE) 与 [NOTICE.md](NOTICE.md)。
 
+**v0.1.4 第三轮审查（R3）修正**
+
+- 循环实体图检测覆盖**任意 back-edge**（不再只挡经过根实体的环）：`Root{Child Child}` + `Child{Child Next}`、`Root{A A}`+`A{B B}`+`B{A A}`、经 `List<T>`/`Dictionary` 的嵌套环都会报 `PICODB008`（消息带环路径）；非环菱形图仍通过。
+- 事务提交失败改为**受控回滚**：`Commit()` 中途抛异常 → 恢复 header、归还页 buffer、`Aborted`、重抛；显式 `Dispose()` 逐资源 best-effort 并聚合上报（`AggregateException`），只有终结器路径吞异常记日志。与上游 LiteDB 5.0.21 同场景的差异已实测并记录（上游会向后续读者暴露未提交数据）。
+- 可空性契约：`Nullable=enable` 项目里 `string Name`（非空注解）缺失字段读回 `""`、集合读回空集合，`string? Name` 仍读回 `null`；NRT 关闭的项目保持原行为。详见 [docs/SUPPORT_MATRIX.md](docs/SUPPORT_MATRIX.md) §2.1。
+- 「BSON 类型不符」对嵌套对象 / `List<T>` / `T[]` / `Dictionary` / `byte[]` / `string` 统一按「缺失」处理（此前集合返回空集合、对象返回 null，不一致）。
+- `PicoBsonCollection.Find` 的 `skip`/`take` 改 `int?`，与 typed 路径分页语义一致（`Skip(0)`/`Take(0)` 可重置）；`ToLiteral` 与 `FromDateTimeOffset` 统一走 `NormalizeDateTime`。
+- 新诊断 **`PICODB010`**（setter 不可访问，以前误报 `PICODB002`）。
+- 全部修正记录：[docs/REVIEW-2026-12-25-R3.md](docs/REVIEW-2026-12-25-R3.md)；引擎改动审计 [docs/ARCHITECTURE_DIFF.md](docs/ARCHITECTURE_DIFF.md) §2 已如实更新为 **3 处**。
+
 **v0.1.3 更名（破坏性，请先看 [docs/MIGRATION.md](docs/MIGRATION.md) §4）**
 
 - 包 ID / 程序集名 / 根命名空间：`LiteDB.AOT` → **`PicoDB`**；`LiteDB.AOT.Engine` → `PicoDB.Engine`。
 - 公开类型同步更名：`NanoDatabase` → `PicoDatabase`、`NanoCollection<T>` → `PicoCollection<T>`、`NanoFind<T>` → `PicoFind<T>`、`NanoQuery` → `PicoQuery`、`NanoFileStorage` → `PicoFileStorage`、`NanoFileInfo` → `PicoFileInfo`、`NanoBsonCollection` → `PicoBsonCollection`、`LiteEngine` → `PicoEngine`、`ILiteEngine` → `IPicoEngine`、`LiteException` → `PicoException`。
-- 编译期诊断 ID：`NANODB001-009` → **`PICODB001-009`**；生成器 hint 名 `*.PicoDB.g.cs`。
+- 编译期诊断 ID：`NANODB001-009` → **`PICODB001-009`**（v0.1.4 起新增 `PICODB010`）；生成器 hint 名 `*.PicoDB.g.cs`。
 - 项目/目录/解决方案：`src/PicoDB*`、`tests/PicoDB.*`、`benchmarks/PicoDB.*`、`samples/PicoDB.SmokeAot`、`PicoDB.slnx`。
 - 未改：上游 LiteDB 的引用（NuGet 包 `LiteDB` 5.0.21、`LICENSE-LiteDB`、`NOTICE.md` 的衍生声明）、Git 仓库名 `nano-db`、以及 `PicoDB-Review-2026-12-24.md` 这份审阅输入原文（保留 `LiteDB.AOT` 字样作为当时证据）。
 
@@ -22,7 +32,7 @@
 
 - `[Id]` 必须是可写属性：`{ get; init; }` / 只读 `[Id]` 现在编译期报 `PICODB007`（以前是静默空实现，插入后实体 `Id` 不回写）。
 - null 语义修正：引用类型成员为 `null` 时字段不写入、读回是 CLR `null`（不再返回 `new T()` / 空集合 / `""`）；`""` 存成空字符串。
-- `string` 主键不参与自增，未赋值 `Insert` 抛 `ArgumentException`；自引用 / 循环实体图报 `PICODB008`；`get`-only 计算属性自动跳过不再报错。
+- `string` 主键不参与自增，未赋值 `Insert` 抛 `ArgumentException`；自引用 / 循环实体图报 `PICODB008`（v0.1.4 起覆盖任意嵌套环）；`get`-only 计算属性自动跳过不再报错。
 - 详细策略见 [docs/SUPPORT_MATRIX.md](docs/SUPPORT_MATRIX.md) 与 [docs/REVIEW-2026-12-24-R2.md](docs/REVIEW-2026-12-24-R2.md)。
 
 ---
@@ -78,7 +88,7 @@ var list = users.Find(Query.Gt(UserFields.Age, 18))
 ```
 src/
   PicoDB              # 主包：保留引擎 + BSON + AST 表达式 + 门面 + 映射契约
-  PicoDB.Generators   # IIncrementalGenerator（打包至 analyzers/dotnet/cs）+ PICODB001-009 诊断
+  PicoDB.Generators   # IIncrementalGenerator（打包至 analyzers/dotnet/cs）+ PICODB001-010 诊断
   PicoDB.Compat       # 可选 JIT LINQ-to-Objects 桥接（不进入核心 AOT 包）
 tests/
   PicoDB.Tests              # 核心功能与类型矩阵单测

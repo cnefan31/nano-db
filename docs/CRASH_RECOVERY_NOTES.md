@@ -9,9 +9,9 @@ Run:
 dotnet test tests/PicoDB.CrashRecovery/PicoDB.CrashRecovery.csproj -c Release
 ```
 
-Verified stable on macOS (Darwin arm64, .NET SDK 10.0.404): **16 passed / 0 failed** across repeated Release runs (~6.5s per run).
+Verified stable on macOS (Darwin arm64, .NET SDK 10.0.404): **22 passed / 0 failed** in Release after the R3 fixes (16 before).
 
-## Test coverage (16 cases)
+## Test coverage (22 cases)
 
 1. **WAL durability & reopen** (`WalDurabilityTests.cs`)
    - `CommittedAndRolledBackTransactions_SurviveNormalCloseAndReopen_ExactCountAndContent`: 6 committed batches, rolled-back inserts/updates/deletes, duplicate-key abort inside an explicit transaction, subsequent committed updates/inserts; verified field-by-field across two reopens.
@@ -46,6 +46,9 @@ These were reproduced side-by-side in `/tmp` scratch harnesses against both NuGe
 2. **Exception inside an explicit transaction rolls back the whole transaction**: in `AutoTransaction` (`src/PicoDB/Engine/Engine/Transaction.cs:84-97`), any exception thrown by `Insert`/`Update`/`Upsert`/`Delete` (e.g. duplicate `_id`) rolls back the active transaction and releases it **even if `BeginTrans()` opened it explicitly** (`ExplicitTransaction` flag is not checked). Consequently a subsequent `db.Rollback()` returns `false`. Verified identical in upstream 5.0.21 (`Rollback returned False`).
 3. **Concurrent explicit commit/rollback on the same collection does not guarantee exact committed-row accounting**: 4 threads performing `BeginTrans` -> `Upsert` -> alternating `Commit`/`Rollback` on the same collection produced **264** rows instead of **268** (`4 × 67`), identically in upstream NuGet LiteDB 5.0.21 and in `PicoDB`. LiteDB's transaction model targets serialized write transactions per collection; concurrent threads sharing a collection should use auto-transactions or separate explicit-transaction collections. The test suite documents this and tests concurrent commit/rollback on per-thread collections + auto-transactions on a shared collection.
 4. **WAL pages are persisted at Commit or Safepoint, not per insert**: during an uncommitted transaction that stays below `MaxTransactionSize`, dirty pages live in memory; the `-log` file exists on disk but stays empty until commit (or rollback's free-page `ReturnNewPages`). On `Commit()`, dirty pages are written to the WAL and the final page (header when collection/header changes, otherwise last dirty page) is marked `IsConfirmed = true` (`TransactionService.cs:165-220`).
+5. **A Commit() that throws half-way leaves the engine in an unusable in-memory state (upstream latent bug, verified against NuGet LiteDB 5.0.21)**. Same scenario on both engines: 25 committed docs, then a transaction inserting docs 100..160 whose WAL write throws `IOException` (checked with `tests/PicoDB.Differential/FailedCommitDifferentialTests.cs`, which runs both engines side by side):
+   - upstream: the failed transaction stays **`Active`** and the pages already written are published to the readable cache, so **later readers on the SAME OPEN connection see uncommitted data** (`Count()` went 25 → 86, `FindById(100)` returned a doc); a retried `Commit()` throws `LiteException: to enqueue page, page must be writable`; `Checkpoint()` throws `LockRecursionException`. Only the bytes on disk are consistent — a reopen yields the 25 committed docs.
+   - PicoDB (v0.1.4, R3-R2) — the deliberate divergence: `TransactionService.Commit()` catches the failure and runs `RollbackFailedCommit()` (**restores the header savepoint → releases every page buffer the transactional snapshots still hold (state-tolerant: `ShareCounter == BUFFER_WRITABLE` → discard, `> 0` → `Release()`, `== 0` → nothing) → disposes the snapshots → `_state = Aborted`**) and rethrows. `PicoEngine.Commit()` then releases the monitor slot and calls `EngineState.Handle(ex)`: an `IOException` closes the engine (upstream policy), so the failed transaction is neither visible nor resumable and a reopen returns exactly the committed data; a non-IOException keeps the engine open, the uncommitted writes stay invisible, no page buffer leaks (`pagesInUse == 0` via `$database`), and the next transaction / `Checkpoint()` work normally.
 
 ## Fork bug found and fixed during testing
 
@@ -56,6 +59,29 @@ These were reproduced side-by-side in `/tmp` scratch harnesses against both NuGe
   - Resolution: fixed by lead in `src/PicoDB` using static-constructor initialization with CLR memory barriers. Both `PicoBsonCollection.Count` and `PicoCollection<T>.Count` are exercised concurrently in this suite after the fix.
 
 ---
+
+## v0.1.4 追加：Commit 失败路径与事务清理（R3-R2）
+
+**故障语义（`TransactionService.cs`）**
+
+| 阶段 | 处置 |
+|---|---|
+| `Commit()` → `PersistDirtyPages(true)` / `ConfirmTransaction` 抛异常 | `RollbackFailedCommit(headerSavepoint, ex)`：`_header.Restore(savepoint)`；逐快照归还页 buffer（脏页按 `ShareCounter` 分派：`-1`→`DiscardDirtyPages`、`>0`→`Release()`、`0`→忽略；干净页同理）；`snapshot.Dispose()`；`_state = Aborted`；随后**重抛**原异常。未确认的事务不会被 `WalIndexService` 收录，后续读者看不到任何未提交页；失败提交写进 WAL 但未确认的页在 reopen 时被 `RestoreIndex` 忽略，下次 checkpoint 丢弃 |
+| `IOException` 从 `Commit()` 冒出（`PicoEngine.Commit()` 的 catch） | 释放 monitor 槽 → `EngineState.Handle(ex)` → 引擎 `Close(ex)`（上游既有策略），需要重开数据库；已提交数据完整 |
+| 非 `IOException`（如封装 stream 抛 `InvalidOperationException`） | 引擎保持打开；未提交数据不可见（原子性断言）、`pagesInUse == 0`、下一事务与 `Checkpoint()` 正常 |
+| 显式 `Dispose()` | 逐资源 best-effort（每快照 / 每 buffer 独立 `try/catch`，一个坏资源不会阻止其余资源释放），有错误时抛出 `AggregateException`（`TransactionMonitor.Dispose()` 也逐个事务 catch 后聚合抛出） |
+| 终结器（`Dispose(false)`） | **只记日志、绝不抛**（GC 线程上抛异常会终止进程）；`_monitor.ReleaseTransaction(this)` 同样被保护 |
+
+**本轮新增 / 加强的测试**
+
+- `FailureAndRebuildTests.FailedCommit_RollsBack_LeavesUncommittedDataInvisible_And_ReleasesAllBuffers`：多页 + 改 header 的提交在第 3 个 WAL 页失败（非 IOException）→ 断言原子性（`Count()` 仍 40、100..160 查不到、新集合 `extra` 计数 0 且 `FindById` 为 null）、无泄漏（`$database.cache.pagesInUse == 0`、`writablePages == 0`）、引擎仍可用（新事务提交 + `Checkpoint()` + 重开读出 41 条且没有 100..160）。
+- `FailureAndRebuildTests.FailedCommit_IOException_ClosesTheEngine_AndNoLeakIsLeftBehind`：IOException 路径 → 引擎关闭（`ObjectDisposedException`）、`Dispose()` 不抛、重开只有 25 条。
+- `FailureAndRebuildTests.FailedCommit_ThenDisposeAndFinalize_DoesNotThrowOnCleanupPath`：保留（现在走的是已 `Aborted` 的事务，Dispose/终结器不再有可抛点）。
+- `TransactionCleanupTests`（新文件，3 条）：显式 `Dispose()` 聚合上报（`ShareCounter` 被破坏的脏页 → `AggregateException`，二次 Dispose 幂等）；`Dispose(false)` 终结器路径不抛；坏快照只产生 1 个错误、其余快照仍被释放（per-resource best-effort）。
+- `PicoDB.Differential/FailedCommitDifferentialTests.cs`（新文件，2 条）：同场景上游 vs PicoDB 差分，上游侧断言「未提交数据对后续读者可见」（锁定上游行为，若上游将来改变该测试会失败并提示更新本文档），PicoDB 侧断言相反行为。
+- 既有的 `SimulatedDiskWriteFailure_DuringCommit_PreservesPreviouslyCommittedData`（IOException + 重开 25 条）继续通过。
+
+**已知遗留（非本轮引入）**：失败提交里由该事务新分配的物理页（`_transPages.NewPages`）在 `RollbackFailedCommit` 之后到下次 checkpoint / 关闭期间仍被 `_header.LastPageID` 引用（header savepoint 只回到提交前的 `FreeEmptyPageList`/`LastPageID`）。尝试在失败路径调用 `ReturnNewPages()` 会把一页留在 readable 缓存使下一次 `Checkpoint()` 报 `must have no pages in use when call Clear() cache`，因此**没有**这么做；已确认对数据正确性、可见性、泄漏断言（`pagesInUse`、`writablePages`）无影响，后续可在 checkpoint 时统一回收。
 
 ## v0.1.1 追加：Facade 回归测试补强
 
