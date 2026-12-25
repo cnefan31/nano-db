@@ -65,5 +65,18 @@ namespace PicoDB.Generators
             "Mapped property setter is not accessible",
             "Member '{0}.{1}' has a set accessor that is not public or internal, so the generated converter cannot assign it; make the setter public/internal or mark the property [Ignore] (get-only computed properties are skipped automatically)",
             Category, DiagnosticSeverity.Error, true);
+
+        /// <summary>
+        /// issue #1: a string literal passed as the field argument of a tier-2 Query.* builder (or OrderBy) is a
+        /// C# property name of a known entity but not one of its BSON field names. The typed collection
+        /// (PicoCollection&lt;T&gt;) translates it through the generated EntitySchema.FieldMap, but the raw
+        /// PicoBsonCollection and tier-1 string expressions only understand BSON paths, so the literal silently
+        /// matches nothing there. Warning (not Error): the translated call is correct, the constant is clearer.
+        /// </summary>
+        public static readonly DiagnosticDescriptor FieldArgumentIsPropertyName = new DiagnosticDescriptor(
+            "PICODB011",
+            "Field argument is a C# property name, not a BSON field name",
+            "Field argument '{0}' is the C# property name of entity '{1}', not a BSON field name; use '{2}' instead (PicoCollection<{1}> translates it automatically, PicoBsonCollection and tier-1 string expressions do not)",
+            "PicoDB.Usage", DiagnosticSeverity.Warning, true);
     }
 }

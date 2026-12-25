@@ -97,8 +97,9 @@ v0.1.3 之前 `List<T>` / `T[]` / `Dictionary` / `byte[]` 会返回空集合而�
 | `[Id]` 为 `init` / 只读 | `PICODB007`（Error），见 §1 |
 | 同一实体两个 `[Index]` 生成同名索引（如 `A_B` 与 `AB` 都自动得到 `idx_ab`） | `PICODB009`（Error），给其中一个加 `Name = "..."` |
 | 被映射属性的 setter 存在但不可访问（`private set` / `protected set` / `private init`） | `PICODB010`（Error），改为 `public`/`internal` 或加 `[Ignore]` |
+| `Query.Eq("OwnerType", …)` 这类档位 2 `field` 实参写成 C# 属性名（而该属性有 `[Field("owner_type")]` 重命名，即不是 BSON 字段名） | `PICODB011`（**Warning**，不建议报错）：`PicoCollection<T>` 会按 `EntitySchema.FieldMap` 自动翻译成 BSON 名，所以**运行时是对的**；但 `PicoBsonCollection` 与档位 1 字符串表达式只认 BSON 名，换到那边就静默 0 条。建议改用生成的 `XxxFields.OwnerType` 常量（诊断消息直接给出该常量名） |
 
-## 4. 编译期诊断一览（全部 Severity = Error）
+## 4. 编译期诊断一览（`PICODB001`–`PICODB010` 为 Error，`PICODB011` 为 Warning）
 
 | ID | 触发条件 | 示例 |
 |---|---|---|
@@ -112,6 +113,7 @@ v0.1.3 之前 `List<T>` / `T[]` / `Dictionary` / `byte[]` 会返回空集合而�
 | `PICODB008` | 循环实体图（无法用嵌套文档表达）：**任意 back-edge**（回到 DFS 路径上的任意类型），含不经过根实体的嵌套环；消息带完整环路径 | `[Entity] class Node { [Id] public int Id { get; set; } public Node Next { get; set; } }`、`Root { Child Child }` + `Child { Child Next }` |
 | `PICODB009` | 同一实体内两个 `[Index]` 解析出相同索引名 | `[Index("A_B")] [Index("AB")]`（都生成 `idx_ab`） |
 | `PICODB010` | 被映射属性的 setter 存在但不可访问（`private set` / `protected set`），生成代码无法赋值；不是「类型不支持」 | `public string Name { get; private set; }` |
+| `PICODB011` | 档位 2 `Query.*` / `OrderBy` 的 `field` **字符串字面量**是某个实体的 C# 属性名，却不是该实体（也不是任何实体）的 BSON 字段名 —— 即 `[Field]` 重命名后的属性名（**Warning**，不是 Error） | `[Field("owner_type")] public string OwnerType { get; set; }` 之后写 `Query.Eq("OwnerType", "bug")` → 建议改用 `ItemFields.OwnerType` |
 
 ## 5. 查询语法支持
 
@@ -120,6 +122,7 @@ v0.1.3 之前 `List<T>` / `T[]` / `Dictionary` / `byte[]` 会返回空集合而�
   - 注意 `Between` / `In` 两个名字已被引擎原有静态助手 `Query.Between(string, BsonValue, BsonValue)` / `Query.In(string, params BsonValue[])` 占用（返回 `BsonExpression`，走 8 位小数 JSON 格式化，遇到 decimal 会失败），因此 PicoQuery 谓词版本命名为 `BetweenValues` / `InValues`；两者支持 `int/long/double/decimal/string/bool/DateTime/Guid/ObjectId` 全精度字面量。
   - 谓词构造器生成的过滤表达式为不可变常量（如 `$.Price = { "$numberDecimal": "3.0" }`），可正常命中索引；`double` 以 `Format("R")` 全精度输出，`NaN/±Infinity` 用 `DOUBLE(...)` 函数字面量。高精度 `double` / `decimal` 谓词走索引已被测试断言（`ReviewRegressionTests.High_Precision_Double_And_Decimal_Predicates_Use_The_Index`，查 `EXPLAIN` 计划的 `index` 节点）。
   - field 实参（`Query.*`、`OrderBy`、`EnsureIndex`）会做语法校验：只接受 `Name`、`$.A.B`、`$.["name with space"]` 这类路径；含空格 / 运算符 / 引号 / 不配对括号的输入抛 `ArgumentException`。
+  - **field 实参的属性名翻译（issue #1）**：生成器在 `EntitySchema<T>.FieldMap` 里写入「C# 属性路径 → BSON 路径」的静态只读表（只列 BSON 名与属性名不同的成员，如 `$.OwnerType → $.owner_type`、`$.Child.Label → $.Child.label_text`；集合成员本身如 `$.Children → $.child_list` 也在表内，但不含 `Children[*].Label` 这类要下标的形式）。**只有 `PicoCollection<T>` 使用它**：`Find(PicoQuery)`、`FindOne`、`Count(PicoQuery)`、`Exists`、`DeleteMany(PicoQuery)`、`EnsureIndex(field)`，以及 `OrderBy`/`OrderByDescending` 的字段名，都会把档位 2 的 field 实参按该表**精确匹配**（大小写不敏感）翻译成 BSON 名；重写后的表达式源码与索引声明字面相同（`$.owner_type="bug"`），`EXPLAIN` 仍命中 `idx_ownertype`。已写成 BSON 名 / 未重命名的属性名 / 不认识的字段名一律原样返回（不认识的仍然匹 0 条）。`PicoBsonCollection`（没有 schema）与**档位 1 字符串表达式**（`Find("$.OwnerType = 'bug'")`、`PicoQuery.From(...)`）**不做任何翻译**，保持与上游 LiteDB 一致的纯 JSON 路径语义。写成字面量属性名会在编译期得到 `PICODB011` 警告，提示改用 `XxxFields.OwnerType` 常量。
   - 链式分页：显式 `.Skip(n)` / `.Take(n)` 优先于 `PicoQuery.Skip/Take` 携带的值（`Skip(0)` / `Take(0)` 都有效，`Skip(0)` 可重置从 `PicoQuery` 继承的 offset）；**typed 路径（`PicoCollection<T>.Find`）与 BsonOnly 路径（`PicoBsonCollection.Find(…, int? skip = null, int? take = null)`）语义一致**（`skip ?? query?.OffsetValue ?? 0`、`take ?? query?.LimitValue`），有两条路径逐组合对比的测试；`Count()` 返回分页后的子集大小；`Any()` 用 `LIMIT 1` 短路（不计数）。
   - `PicoQuery.And()/Or()` 在 AST 层合并并把两侧各自参数文档隔离求值，`@0` 等占位符重名不会互相覆盖。
 - **编译期 lambda 翻译（Tier-3，原 M5）**：当前版本未实现 lambda 表达式树翻译（刻意避免 `System.Linq.Expressions` 运行时解析），如需 lambda 风格请在 JIT 环境使用 `PicoDB.Compat` 或在应用层使用谓词构造器。

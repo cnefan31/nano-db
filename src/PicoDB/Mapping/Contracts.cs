@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace PicoDB
 {
@@ -54,5 +55,15 @@ namespace PicoDB
 
         /// <summary>Schema version from [Entity(Version = ...)] used for explicit migration tracking.</summary>
         public int Version { get; init; } = 1;
+
+        /// <summary>
+        /// issue #1: CLR property path -> BSON field path for members whose BSON name differs from the property
+        /// name, e.g. "$.OwnerType" -> "$.owner_type" for <c>[Field("owner_type")] public string OwnerType</c>.
+        /// Both sides are normalised tier-2 field paths ("$.A.B" / "$.[\"A B\"]"); the comparer is
+        /// case-insensitive because BSON field names are matched case-insensitively by the engine.
+        /// Only differing members are listed, so an absent/empty map means "nothing to translate".
+        /// Emitted by the source generator; a hand-written schema may leave it null.
+        /// </summary>
+        public IReadOnlyDictionary<string, string>? FieldMap { get; init; }
     }
 }

@@ -23,9 +23,40 @@ namespace PicoDB.Generators
 
             // Per-entity source output: an edit to one entity only re-emits that entity (no Collect(), no static state).
             context.RegisterSourceOutput(entities, static (spc, symbol) => EmitEntity(spc, symbol));
+
+            // issue #1 (PICODB011): diagnostic-only pipeline. It emits no sources, so per-entity output and its
+            // caching stay exactly as before. The rule needs the field vocabulary of every entity in the
+            // compilation, because "this literal is a valid BSON name" is a question about all of them.
+            var candidates = context.SyntaxProvider.CreateSyntaxProvider(
+                predicate: static (node, _) => FieldArgumentDiagnostics.IsCandidate(node),
+                transform: static (ctx, ct) => FieldArgumentDiagnostics.ExtractCall(ctx, ct))
+                .Where(static c => c != null);
+
+            var vocabulary = entities
+                .Select(static (symbol, _) => FieldArgumentDiagnostics.BuildVocabulary(symbol))
+                .Collect()
+                .Select(static (items, _) => SortVocabulary(items));
+
+            context.RegisterSourceOutput(candidates.Collect().Combine(vocabulary),
+                static (spc, pair) =>
+                {
+                    foreach (var call in pair.Left)
+                    {
+                        FieldArgumentDiagnostics.Report(spc, call, pair.Right);
+                    }
+                });
         }
 
         private static string FullName(ISymbol symbol) => symbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+
+        /// <summary>Deterministic order for PICODB011's "which entity did you mean" pick (independent of file order).</summary>
+        private static System.Collections.Immutable.ImmutableArray<FieldArgumentDiagnostics.EntityFieldVocabulary> SortVocabulary(
+            System.Collections.Immutable.ImmutableArray<FieldArgumentDiagnostics.EntityFieldVocabulary> items)
+        {
+            var list = new List<FieldArgumentDiagnostics.EntityFieldVocabulary>(items);
+            list.Sort(static (a, b) => string.CompareOrdinal(a.EntityName, b.EntityName));
+            return System.Collections.Immutable.ImmutableArray.CreateRange(list);
+        }
 
         private sealed class MemberPlan
         {
@@ -945,6 +976,107 @@ namespace PicoDB.Generators
         private static string GetBsonName(IPropertySymbol p) =>
             p.GetAttributes().FirstOrDefault(a => a.AttributeClass?.Name == "FieldAttribute")?.ConstructorArguments.FirstOrDefault().Value as string ?? p.Name;
 
+        /// <summary>One reachable mapped member: its CLR path ("$.Child.Label"), its BSON path ("$.Child.label_text")
+        /// and (for top-level members only) the generated constant name.</summary>
+        internal sealed class FieldPathInfo
+        {
+            public string ClrPath;
+            public string BsonPath;
+            public string ConstName; // null for nested members (the Fields class only has top-level constants)
+        }
+
+        /// <summary>
+        /// issue #1: every reachable mapped member of an entity as (CLR path, BSON path) pairs, used both to emit
+        /// EntitySchema.FieldMap and to report PICODB011. Recurses into composite members the way the converter
+        /// does; [Ignore] members are skipped by CollectMappableProperties and cycles were already rejected with
+        /// PICODB008 (the onPath set is a second line of defence). Collection-shaped members (array / List&lt;T&gt; /
+        /// Dictionary&lt;K,V&gt;) are NOT descended into: reaching a member of an array element needs "[*]"
+        /// (e.g. "$.Children[*].Label"), which tier-2 field arguments do not accept, so there is no CLR path to
+        /// translate. The collection member itself is still listed (Children -> $.child_list).
+        /// </summary>
+        internal static List<FieldPathInfo> CollectFieldPaths(INamedTypeSymbol root)
+        {
+            var result = new List<FieldPathInfo>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var onPath = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
+
+            void Walk(INamedTypeSymbol type, string clrPrefix, string bsonPrefix, int depth)
+            {
+                if (depth > 16 || !onPath.Add(type)) return;
+
+                foreach (var p in CollectMappableProperties(type))
+                {
+                    var isId = depth == 0 && p.GetAttributes().Any(a => a.AttributeClass?.Name == "IdAttribute");
+                    var bsonName = isId ? "_id" : GetBsonName(p);
+                    var clrPath = clrPrefix + p.Name;
+                    var bsonPath = bsonPrefix + (IsSimpleWord(bsonName) ? "." + bsonName : ".[" + JsonQuote(bsonName) + "]");
+
+                    if (seen.Add(clrPath))
+                    {
+                        result.Add(new FieldPathInfo
+                        {
+                            ClrPath = clrPath,
+                            BsonPath = bsonPath,
+                            ConstName = depth == 0 ? SanitizeIdentifier(p.Name) : null
+                        });
+                    }
+
+                    foreach (var nt in ExpandCompositeMemberType(p.Type))
+                    {
+                        Walk(nt, clrPath + ".", bsonPath, depth + 1);
+                    }
+                }
+
+                onPath.Remove(type);
+            }
+
+            // both sides are normalised paths: "$.OwnerType" -> "$.owner_type", "$.Child.Label" -> "$.Child.label_text"
+            Walk(root, "$.", "$", 0);
+            return result;
+        }
+
+        /// <summary>
+        /// issue #1: the EntitySchema.FieldMap entries - only the members whose BSON name differs from the CLR
+        /// property name, because everything else is already a valid BSON path.
+        /// </summary>
+        private static List<KeyValuePair<string, string>> CollectFieldMap(INamedTypeSymbol root)
+        {
+            var map = new List<KeyValuePair<string, string>>();
+            foreach (var fp in CollectFieldPaths(root))
+            {
+                if (string.Equals(fp.ClrPath, fp.BsonPath, StringComparison.Ordinal)) continue;
+                map.Add(new KeyValuePair<string, string>(fp.ClrPath, fp.BsonPath));
+            }
+            return map;
+        }
+
+        /// <summary>
+        /// The nested document type of a composite member, for the purpose of recursing into its members.
+        /// Collection-shaped members (array / List&lt;T&gt; / Dictionary&lt;K,V&gt;) are deliberately not descended into:
+        /// reaching a member of an array element needs "[*]" (e.g. "$.Children[*].Label"), which tier-2 field
+        /// arguments do not accept, so there is no CLR path to translate. The collection member itself is still
+        /// mapped (Children -> $.child_list).
+        /// </summary>
+        private static IEnumerable<INamedTypeSymbol> ExpandCompositeMemberType(ITypeSymbol t)
+        {
+            t = StripAnnotations(t);
+            if (t is INamedTypeSymbol nullable && nullable.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T)
+                t = StripAnnotations(nullable.TypeArguments[0]);
+
+            // Collections are not descended into (see the doc comment above): their element members need "[*]".
+            if (t is IArrayTypeSymbol) yield break;
+            if (t is INamedTypeSymbol g && g.IsGenericType)
+            {
+                var def = g.OriginalDefinition.ToDisplayString();
+                if (def == "System.Collections.Generic.List<T>" || def == "System.Collections.Generic.Dictionary<TKey, TValue>") yield break;
+            }
+
+            if (t is INamedTypeSymbol named && named.TypeKind == TypeKind.Class && named.SpecialType == SpecialType.None && !named.IsAbstract)
+            {
+                yield return named;
+            }
+        }
+
         #endregion
 
         private static void EmitSchemaAndFields(CodeWriter w, INamedTypeSymbol type, List<MemberPlan> members,
@@ -985,7 +1117,24 @@ namespace PicoDB.Generators
             w.Line("            Indexes = new global::PicoDB.IndexDefinition[] { " + string.Join(", ", idxItems) + " },");
             w.Line($"            AutoId = {autoIdExpr},");
             if (!autoIdSupported) w.Line("            AutoIdSupported = false,");
-            w.Line($"            Version = {GetEntityVersion(type)}");
+            var fieldMap = CollectFieldMap(type);
+            if (fieldMap.Count == 0)
+            {
+                w.Line($"            Version = {GetEntityVersion(type)}");
+            }
+            else
+            {
+                w.Line($"            Version = {GetEntityVersion(type)},");
+                // issue #1: CLR property path -> BSON path suffix (".owner_type" / ".Child.label"). The runtime
+                // uses it to translate tier-2 field arguments (Query.Eq("OwnerType", ...)) of PicoCollection<T>.
+                w.Line("            FieldMap = new global::System.Collections.Generic.Dictionary<string, string>(global::System.StringComparer.OrdinalIgnoreCase)");
+                w.Line("            {");
+                foreach (var kv in fieldMap)
+                {
+                    w.Line($"                [{Quote(kv.Key)}] = {Quote(kv.Value)},");
+                }
+                w.Line("            }");
+            }
             w.Line("        };");
             w.Line("    }");
             w.Line();

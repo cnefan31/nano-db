@@ -10,7 +10,7 @@
 | 差分测试全绿 | **已完成（v0.1.4 更新）** | `PicoDB.Differential` **6/6** 通过：110+ 字符串表达式结果/类型/`Source`/`IsScalar` 与上游逐条一致；随机索引查询、分页排序一致；磁盘与加密互通一致；**新增提交失败差分（上游暴露未提交数据 vs PicoDB 受控回滚，见 `FailedCommitDifferentialTests`）** |
 | 崩溃恢复测试全绿 | **已完成（v0.1.4 更新）** | `PicoDB.CrashRecovery` 连续多次运行 **22/22** 通过：SIGKILL 进程崩溃恢复、2000 文档跨 WAL/数据文件恢复、3 进程 SharedEngine 并发插入、1 写 4/8 读并发、模拟磁盘写失败、AutoRebuild、撕裂 WAL 尾截断、显式 Rebuild、**提交中途失败→受控回滚（原子性 + `pagesInUse == 0` 无泄漏）**、**IOException 关闭引擎**、**显式 Dispose 聚合上报 / 终结器不抛 / per-resource best-effort** |
 | 运行时实体路径与表达式路径零反射、零动态代码 | **已完成** | 无 `BsonMapper`/`EntityMapper`/`Reflection`；表达式求值无 `Expression.Compile`、无 `MethodInfo.Invoke`、无 `System.Linq.Expressions`；Smoke 输出 `RuntimeFeature.IsDynamicCodeSupported=False` 下完整通过 |
-| 不支持类型在编译期报错，诊断信息清晰 | **已完成（v0.1.4 更新）** | 增量源生成器 `PICODB001`–`PICODB010` 全部为 Error 级诊断，`PicoDB.Generators.Tests` **33/33** 覆盖测试通过（含 `object`、接口、非 string 键字典、缺 `[Id]`、未 `partial`、无效索引字段、init/只读 `[Id]`、**任意 back-edge 的循环实体图（含绕过根实体的嵌套环 + 环路径消息）**、索引名碰撞、**setter 不可访问 `PICODB010`**） |
+| 不支持类型在编译期报错，诊断信息清晰 | **已完成（v0.1.4 更新，issue #1 追加 PICODB011）** | 增量源生成器 `PICODB001`–`PICODB010` 为 Error 级诊断、**`PICODB011` 为 Warning**（档位 2 的 `field` 字面量写成 C# 属性名而非 BSON 字段名，提示改用 `XxxFields.*` 常量），`PicoDB.Generators.Tests` **42/42** 覆盖测试通过（含 `object`、接口、非 string 键字典、缺 `[Id]`、未 `partial`、无效索引字段、init/只读 `[Id]`、**任意 back-edge 的循环实体图（含绕过根实体的嵌套环 + 环路径消息）**、索引名碰撞、**setter 不可访问 `PICODB010`**、**`PICODB011`**） |
 | LICENSE 与衍生声明完备 | **已完成** | `LICENSE` 同时包含原作者 Mauricio David 与本项目版权；保留 `LICENSE-LiteDB`；`NOTICE.md` 与 `README.md` 显著声明“LiteDB 独立衍生实现，非官方版本” |
 | 文档齐备：DESIGN / PROBE_REPORT / SUPPORT_MATRIX / PERFORMANCE_PLAN / COMPARISON_MATRIX / BENCHMARK_REPORT / 迁移指南 | **已完成** | `docs/` 下全部齐备，另附 `ARCHITECTURE_DIFF.md`、`CRASH_RECOVERY_NOTES.md`、`ACCEPTANCE_CHECKLIST.md` 及 `docs/probe-artifacts/` 原始探针日志 |
 | NuGet 包 ID 为 PicoDB 且可被外部 AOT 项目正常引用 | **已发布（v0.1.4，2026-12-25）** | 命名沿革：设计稿 `NanoDB` → NuGet 上 `NanoDb` 被 ZenProgramming.it 占用 → 用户指示改 `LiteDB.AOT`（v0.1.0–0.1.2）→ 审阅 BLOCK-1 指出与上游 LiteDB 名称过于接近 → 用户 2026-12-24 指示 **改为 `PicoDB` 并全部更名**（v0.1.3）。`https://api.nuget.org/v3-flatcontainer/picodb/index.json` = 404（未被占用）。生成器打包在 `analyzers/dotnet/cs`，v0.1.2 时已实测外部独立项目 `PackageReference` 后 `PublishAot` 零告警发布并输出 `EXTERNAL_PKG_AOT_OK id=1`（当时包名为 `LiteDB.AOT`，包结构未变；v0.1.3 已重新 `dotnet pack` 验证包内文件名/目录）。**已发布 v0.1.4 到 nuget.org（2026-12-25，OIDC 受信任发布）**，详见本文件末尾「v0.1.4 已发布到 nuget.org」 |
@@ -62,3 +62,10 @@
 - 已上架：`PicoDB` **0.1.4** 与 `PicoDB.Compat` **0.1.4**；flatcontainer `.../picodb/index.json` = `{"versions":["0.1.4"]}`，包页面 200，搜索 `packageid:picodb` 命中 1 条（作者 `cnefan31`）。
 - 消费端真实安装验证（干净工程 + 只配 nuget.org 源）：`dotnet add package PicoDB --version 0.1.4` → `PublishAot=true` + `IlcTreatWarningsAsErrors=true` 发布 osx-arm64 原生二进制并运行输出 `NUGET_PKG_AOT_OK id=1 name=alice age=1 dyn=False`；`dotnet add package PicoDB.Compat --version 0.1.4` → `NUGET_COMPAT_OK alice`。
 - `PicoDB.Compat` 在发布前补齐 `PackageReadmeFile` / `PackageTags` / `PackageIcon` / `RepositoryType` 元数据（此前缺 README 与图标）。
+
+## issue #1（档位 2 字段名翻译 + PICODB011，未发版）
+
+- 生成器在 `EntitySchema<T>.FieldMap` 写出「C# 属性路径 → BSON 路径」静态只读字典（仅列出 BSON 名与属性名不同的成员；`[Id]` 也在内，`$.Id → $._id`）。`PicoCollection<T>` 的 `Find(PicoQuery)` / `FindOne` / `Count(PicoQuery)` / `Exists` / `DeleteMany(PicoQuery)` / `EnsureIndex(field)` / `OrderBy(field)` 按该表精确匹配（大小写不敏感）翻译档位 2 的 `field` 实参；重写后的表达式源码与索引表达式字面相同（`$.owner_type="bug"`），`EXPLAIN` 仍命中 `idx_ownertype`。`PicoBsonCollection` 与档位 1 字符串表达式（含 `PicoQuery.From`）不翻译，保持纯 BSON/JSON 路径语义。
+- 新诊断 **`PICODB011`（Warning）**：`Query.*` / `OrderBy` 的 `field` 字符串字面量是某实体 C# 属性名而非 BSON 字段名时提示改用 `XxxFields.*` 常量（仅诊断管线，不改变每实体一个生成源）。
+- 全量测试：**141/141 通过**（`PicoDB.Tests` 71、`Generators.Tests` 42、`Differential` 6、`CrashRecovery` 22；v0.1.4 为 122）。
+- 严格 NativeAOT Smoke（osx-arm64）：新增 issue #1 断言（`Query.Eq("OwnerType", …)` / `OrderBy("OwnerType")` / 档位 1 不翻译）后 `SMOKE_AOT_PASS`。

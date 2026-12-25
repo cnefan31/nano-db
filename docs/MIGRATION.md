@@ -36,6 +36,7 @@
 5. **JIT LINQ 需求**：核心包刻意不提供 `IQueryable`；如仅需在 JIT 服务中做内存 LINQ 过滤，可引用可选包 `PicoDB.Compat` 的 `WhereLinq` / `OrderByLinq` 扩展。
 6. **可空性（v0.1.4 起，仅对 `Nullable=enable` 项目）**：非空注解的引用成员（`string Name`）在字段缺失 / 类型不符时**不再**读回 `null`，而是回落为 `""` / 空集合 / 新实例；需要「缺失即 null」请显式声明为 `T?`。`Nullable=disable`（oblivious）项目行为不变（仍读回 `null`）。细节见 `docs/SUPPORT_MATRIX.md` §2.1「可空性契约」。
 7. **setter 不可访问（v0.1.4 起）**：`public string Name { get; private set; }` 这类成员以前误报 `PICODB002`（「类型不支持」），现在报专属 `PICODB010`；把 setter 放开为 `public`/`internal`，或对确实不想持久化的属性加 `[Ignore]`。
+8. **`field` 实参的属性名会自动翻译（issue #1）**：实体有 `[Field("owner_type")] public string OwnerType` 时，`Query.Eq("OwnerType", "bug")` 在 `PicoCollection<T>` 上现在能正常命中（生成器写 `EntitySchema<T>.FieldMap`，门面据此把 C# 属性路径改写成 BSON 路径；`OrderBy("OwnerType")`、`EnsureIndex("OwnerType")` 同理）。但要注意两点：① **档位 1 字符串表达式与 `PicoBsonCollection` 不翻译**（`Find("$.OwnerType = 'bug'")` 依旧 0 条，`Find("$.owner_type = 'bug'")` 才对），与上游 LiteDB 的 JSON 路径语义一致；② 写成字面量属性名会得到新警告 **`PICODB011`**，长期仍建议改用生成的 `XxxFields.OwnerType` 常量。迁移成本为零：现有代码不改也能跑，只是多了编译期警告。
 
 ## 4. `LiteDB.AOT` → `PicoDB` 更名（v0.1.3，破坏性）
 

@@ -10,6 +10,12 @@
 
 > 声明：本项目为 LiteDB 的独立衍生实现，非 LiteDB 官方版本。许可证见 [LICENSE](LICENSE) 与 [NOTICE.md](NOTICE.md)。
 
+**issue #1 修正（main 分支，尚未发版）**
+
+- 档位 2 的 `field` 实参（`Query.Eq("OwnerType", …)`、`OrderBy`、`EnsureIndex(field)`）现在支持 **C# 属性名**：生成器把「属性路径 → BSON 路径」写进 `EntitySchema<T>.FieldMap`，`PicoCollection<T>` 在交出表达式前做精确匹配翻译（`$.OwnerType` → `$.owner_type`，含 `Child.Label` 这类嵌路径），重写结果与索引表达式字面相同，索引照常命中。
+- 新诊断 **`PICODB011`（Warning）**：`Query.*` / `OrderBy` 的 `field` 写成字符串字面量属性名时提示改用 `XxxFields.OwnerType` 常量。
+- 边界：`PicoBsonCollection` 与档位 1 字符串表达式（`Find("$.OwnerType = 'bug'")`）**不翻译**，保持纯 BSON/JSON 路径语义（与上游 LiteDB 一致）；`PicoQuery.From(...)`（带参数占位符的字符串）也不翻译。
+
 **v0.1.4 第三轮审查（R3）修正**
 
 - 循环实体图检测覆盖**任意 back-edge**（不再只挡经过根实体的环）：`Root{Child Child}` + `Child{Child Next}`、`Root{A A}`+`A{B B}`+`B{A A}`、经 `List<T>`/`Dictionary` 的嵌套环都会报 `PICODB008`（消息带环路径）；非环菱形图仍通过。
@@ -24,7 +30,7 @@
 
 - 包 ID / 程序集名 / 根命名空间：`LiteDB.AOT` → **`PicoDB`**；`LiteDB.AOT.Engine` → `PicoDB.Engine`。
 - 公开类型同步更名：`NanoDatabase` → `PicoDatabase`、`NanoCollection<T>` → `PicoCollection<T>`、`NanoFind<T>` → `PicoFind<T>`、`NanoQuery` → `PicoQuery`、`NanoFileStorage` → `PicoFileStorage`、`NanoFileInfo` → `PicoFileInfo`、`NanoBsonCollection` → `PicoBsonCollection`、`LiteEngine` → `PicoEngine`、`ILiteEngine` → `IPicoEngine`、`LiteException` → `PicoException`。
-- 编译期诊断 ID：`NANODB001-009` → **`PICODB001-009`**（v0.1.4 起新增 `PICODB010`）；生成器 hint 名 `*.PicoDB.g.cs`。
+- 编译期诊断 ID：`NANODB001-009` → **`PICODB001-009`**（v0.1.4 起新增 `PICODB010`，之后新增 `PICODB011`）；生成器 hint 名 `*.PicoDB.g.cs`。
 - 项目/目录/解决方案：`src/PicoDB*`、`tests/PicoDB.*`、`benchmarks/PicoDB.*`、`samples/PicoDB.SmokeAot`、`PicoDB.slnx`。
 - 未改：上游 LiteDB 的引用（NuGet 包 `LiteDB` 5.0.21、`LICENSE-LiteDB`、`NOTICE.md` 的衍生声明）、Git 仓库名 `nano-db`、以及 `PicoDB-Review-2026-12-24.md` 这份审阅输入原文（保留 `LiteDB.AOT` 字样作为当时证据）。
 
@@ -75,6 +81,12 @@ var list = users.Find(Query.Gt(UserFields.Age, 18))
                 .ToList();
 ```
 
+**字段名怎么传（issue #1）**：`Query.*` / `OrderBy` 的 `field` 推荐直接用生成的 `XxxFields.*` 常量（值就是 BSON 字段名）。
+如果实体用了 `[Field("owner_type")]` 而你把 C# 属性名 `"OwnerType"` 传给了 `PicoCollection<T>` 的 `Query.Eq("OwnerType", "bug")`，
+**它会按生成器写进 `EntitySchema.FieldMap` 的映射自动翻译成 `$.owner_type`**（同样适用于嵌套的 `"Child.Label"`、`OrderBy`、`EnsureIndex(field)`），
+索引照常命中。但这类字面量会得到编译期警告 **`PICODB011`**（建议改用常量），因为在没有 schema 的 `PicoBsonCollection` 和档位 1 字符串表达式
+（`Find("$.OwnerType = 'bug'")`）里字段名**不做翻译**，只认 BSON 字段名 —— 与上游 LiteDB 的 JSON 路径语义保持一致。
+
 `.csproj`（或 `dotnet publish` 参数）：
 
 ```xml
@@ -93,7 +105,7 @@ var list = users.Find(Query.Gt(UserFields.Age, 18))
 ```
 src/
   PicoDB              # 主包：保留引擎 + BSON + AST 表达式 + 门面 + 映射契约
-  PicoDB.Generators   # IIncrementalGenerator（打包至 analyzers/dotnet/cs）+ PICODB001-010 诊断
+  PicoDB.Generators   # IIncrementalGenerator（打包至 analyzers/dotnet/cs）+ PICODB001-011 诊断
   PicoDB.Compat       # 可选 JIT LINQ-to-Objects 桥接（不进入核心 AOT 包）
 tests/
   PicoDB.Tests              # 核心功能与类型矩阵单测

@@ -29,7 +29,7 @@ namespace PicoDB
 
         public bool EnsureIndex(string field)
         {
-            var path = PicoQuery.NormalizePath(field);
+            var path = TranslatePath(field);
             return EnsureIndex("idx_" + field, path, false);
         }
         public bool DropIndex(string name) => _engine.DropIndex(_name, name);
@@ -177,7 +177,7 @@ namespace PicoDB
             var q = BuildQuery(query);
             if (orderByField != null)
             {
-                q.OrderBy = BsonExpression.Create(PicoQuery.NormalizePath(orderByField));
+                q.OrderBy = BsonExpression.Create(TranslatePath(orderByField));
                 q.Order = descending ? global::PicoDB.Query.Descending : global::PicoDB.Query.Ascending;
             }
             // P1-3/P1-4: an explicit chain argument (including Skip(0)/Take(0)) wins over the query descriptor;
@@ -209,7 +209,7 @@ namespace PicoDB
             {
                 Select = BsonExpression.Create("COUNT(*)")
             };
-            if (query?.Filter != null) q.Where.Add(query.Filter);
+            if (query?.Filter != null) q.Where.Add(TranslateFilter(query));
 
             using (var reader = _engine.Query(_name, q))
             {
@@ -236,7 +236,7 @@ namespace PicoDB
             {
                 Select = BsonExpression.Create("COUNT(*)")
             };
-            if (query?.Filter != null) q.Where.Add(query.Filter);
+            if (query?.Filter != null) q.Where.Add(TranslateFilter(query));
             q.Offset = skip ?? (query?.OffsetValue ?? 0);
             var limit = take ?? query?.LimitValue;
             if (limit.HasValue) q.Limit = limit.Value;
@@ -340,7 +340,8 @@ namespace PicoDB
         public int DeleteMany(PicoQuery? query)
         {
             // null query means "no filter" and deletes every document in the collection (matches LiteDB DeleteMany(null) semantics)
-            return _engine.DeleteMany(_name, query?.Filter);
+            if (query?.Filter == null) return _engine.DeleteMany(_name, null);
+            return _engine.DeleteMany(_name, TranslateFilter(query));
         }
 
         public int DeleteMany(string predicate, params BsonValue[] args) =>
@@ -407,14 +408,27 @@ namespace PicoDB
             }
         }
 
+        /// <summary>
+        /// issue #1: tier-2 field arguments are CLR property names, so they are translated to the BSON names the
+        /// generator wrote (schema.FieldMap) before the query reaches the engine. Tier-1 raw string expressions
+        /// are not touched (pure BSON semantics). Returns the caller's own filter when nothing needed translation.
+        /// </summary>
+        private BsonExpression TranslateFilter(PicoQuery query) =>
+            query.TranslateFields(_schema.FieldMap).Filter;
+
+        /// <summary>Same translation for a single field path argument (OrderBy field, EnsureIndex(field)).</summary>
+        private string TranslatePath(string field) =>
+            FieldPathTranslator.Translate(PicoQuery.NormalizePath(field), _schema.FieldMap);
+
         private global::PicoDB.Query BuildQuery(PicoQuery query)
         {
             var q = new global::PicoDB.Query { Select = "$" };
-            if (query?.Filter != null) q.Where.Add(query.Filter);
-            if (query?.FieldName != null)
+            var translated = query?.TranslateFields(_schema.FieldMap);
+            if (translated?.Filter != null) q.Where.Add(translated.Filter);
+            if (translated?.FieldName != null)
             {
-                q.OrderBy = BsonExpression.Create(PicoQuery.NormalizePath(query.FieldName));
-                q.Order = query.OrderDirection ?? global::PicoDB.Query.Ascending;
+                q.OrderBy = BsonExpression.Create(translated.FieldName);
+                q.Order = translated.OrderDirection ?? global::PicoDB.Query.Ascending;
             }
             if (query != null)
             {

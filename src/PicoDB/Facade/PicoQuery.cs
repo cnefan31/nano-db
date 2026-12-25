@@ -96,8 +96,69 @@ namespace PicoDB
             // Left side stays a plain path so index matching (Left.Source == index.Expression) works;
             // right side is a full-precision literal so the expression is immutable and index-selectable.
             var valueExpr = ToLiteral(BsonValueHelper.ToBsonValue(value));
-            var expr = BsonExpression.Create($"{path} {op} {valueExpr}");
-            return new PicoQuery(expr);
+            return CreateTier2(path, p => BsonExpression.Create($"{p} {op} {valueExpr}"));
+        }
+
+        /// <summary>
+        /// issue #1: every tier-2 predicate leaf records the field path it was built from and how to rebuild
+        /// itself with another path (same operator, same literal text, never re-serialised). Only these leaves
+        /// are translated from CLR property names to BSON names by <see cref="TranslateFields"/>; tier-1 raw
+        /// string expressions keep pure BSON path semantics (upstream LiteDB compatible) and are never touched.
+        /// </summary>
+        internal static PicoQuery CreateTier2(string normalizedPath, Func<string, BsonExpression> build)
+        {
+            BsonExpression Make(string path)
+            {
+                var e = build(path);
+                e.Tier2FieldPath = path;
+                // keep the leaf re-translatable (a translated query is itself a normal PicoQuery)
+                e.FieldPathRebuilder = Make;
+                return e;
+            }
+            return new PicoQuery(Make(normalizedPath));
+        }
+
+        /// <summary>
+        /// issue #1: rewrites the tier-2 field arguments of this query (predicate paths and the OrderBy field)
+        /// from CLR property names to the BSON names the generator wrote, using the entity schema's FieldMap.
+        /// Returns <c>this</c> (no allocation) when the map is empty or nothing matched. The rewrite happens at
+        /// the AST level: every leaf predicate is rebuilt on its own, which keeps the per-operand parameter
+        /// scopes of And/Or (PicoQuery.And/Or "@0 on both sides" isolation) intact and never re-parses literals.
+        /// </summary>
+        internal PicoQuery TranslateFields(IReadOnlyDictionary<string, string> map)
+        {
+            if (map == null || map.Count == 0) return this;
+            var filter = RewriteFilter(Filter, map);
+            var fieldName = FieldName == null ? null : FieldPathTranslator.Translate(FieldName, map);
+            if (ReferenceEquals(filter, Filter) && ReferenceEquals(fieldName, FieldName)) return this;
+            return new PicoQuery(filter, fieldName, OrderDirection, OffsetValue, LimitValue, HasOffset);
+        }
+
+        private static BsonExpression RewriteFilter(BsonExpression expr, IReadOnlyDictionary<string, string> map)
+        {
+            if (expr == null) return null;
+
+            if (expr.Type == BsonExpressionType.And || expr.Type == BsonExpressionType.Or)
+            {
+                var left = expr.Left;
+                var right = expr.Right;
+                if (left == null || right == null) return expr;
+                var newLeft = RewriteFilter(left, map);
+                var newRight = RewriteFilter(right, map);
+                if (ReferenceEquals(newLeft, left) && ReferenceEquals(newRight, right)) return expr;
+                // CreateLogicExpression re-wraps each side in its own parameter scope, so the
+                // "same @0 on both sides" isolation from PicoQuery.And/Or survives the rebuild.
+                return BsonExpressionParser.CreateLogicExpression(expr.Type, newLeft, newRight);
+            }
+
+            if (expr.Tier2FieldPath == null || expr.FieldPathRebuilder == null) return expr; // tier-1 raw expression: untouched
+
+            var translated = FieldPathTranslator.Translate(expr.Tier2FieldPath, map);
+            if (ReferenceEquals(translated, expr.Tier2FieldPath)) return expr;
+
+            var rebuilt = expr.FieldPathRebuilder(translated);
+            rebuilt.Tier2FieldPath = translated;
+            return rebuilt;
         }
 
         internal static string ToLiteral(BsonValue value)
@@ -177,7 +238,7 @@ namespace PicoDB
             var path = PicoQuery.NormalizePath(field);
             var s = PicoQuery.ToLiteral(BsonValueHelper.ToBsonValue(start));
             var e = PicoQuery.ToLiteral(BsonValueHelper.ToBsonValue(end));
-            return new PicoQuery(BsonExpression.Create($"{path} BETWEEN {s} AND {e}"));
+            return PicoQuery.CreateTier2(path, p => BsonExpression.Create($"{p} BETWEEN {s} AND {e}"));
         }
         public static PicoQuery InValues(string field, params object[] values) => InValues(field, (IEnumerable<object>)values);
         public static PicoQuery InValues(string field, IEnumerable<object> values)
@@ -185,7 +246,8 @@ namespace PicoDB
             var path = PicoQuery.NormalizePath(field);
             var lits = new List<string>();
             foreach (var v in values) lits.Add(PicoQuery.ToLiteral(BsonValueHelper.ToBsonValue(v)));
-            return new PicoQuery(BsonExpression.Create($"{path} IN [{string.Join(", ", lits)}]"));
+            var joined = string.Join(", ", lits);
+            return PicoQuery.CreateTier2(path, p => BsonExpression.Create($"{p} IN [{joined}]"));
         }
         public static PicoQuery IsNull(string field) => Eq(field, null);
 
@@ -199,8 +261,12 @@ namespace PicoDB
             if (prefix == null) throw new ArgumentNullException(nameof(prefix));
             var path = PicoQuery.NormalizePath(field);
             if (prefix.IndexOfAny(new[] { '%', '_' }) < 0)
-                return new PicoQuery(BsonExpression.Create(path + " LIKE " + PicoQuery.ToLiteral(new BsonValue(prefix + "%"))));
-            return new PicoQuery(BsonExpression.Create("INDEXOF(" + path + ", " + PicoQuery.ToLiteral(new BsonValue(prefix)) + ") = 0"));
+            {
+                var lit = PicoQuery.ToLiteral(new BsonValue(prefix + "%"));
+                return PicoQuery.CreateTier2(path, p => BsonExpression.Create(p + " LIKE " + lit));
+            }
+            var literal = PicoQuery.ToLiteral(new BsonValue(prefix));
+            return PicoQuery.CreateTier2(path, p => BsonExpression.Create("INDEXOF(" + p + ", " + literal + ") = 0"));
         }
 
         /// <summary>
@@ -211,7 +277,8 @@ namespace PicoDB
         {
             if (substring == null) throw new ArgumentNullException(nameof(substring));
             var path = PicoQuery.NormalizePath(field);
-            return new PicoQuery(BsonExpression.Create("INDEXOF(" + path + ", " + PicoQuery.ToLiteral(new BsonValue(substring)) + ") >= 0"));
+            var literal = PicoQuery.ToLiteral(new BsonValue(substring));
+            return PicoQuery.CreateTier2(path, p => BsonExpression.Create("INDEXOF(" + p + ", " + literal + ") >= 0"));
         }
     }
 }

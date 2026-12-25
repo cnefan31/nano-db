@@ -34,6 +34,7 @@ namespace PicoDB.SmokeAot
         public List<string> TagsList { get; set; } = new();
         public Dictionary<string, string> Extra { get; set; } = new();
         public Address Address { get; set; } = new();
+        [Field("owner_type")] public string OwnerType { get; set; } = "user";
         [Ignore] public string? RuntimeCache { get; set; }
     }
 
@@ -89,6 +90,20 @@ namespace PicoDB.SmokeAot
             // Tier-2 predicate builder + pagination
             var tier2 = users.Find(Query.Gt(UserFields.Age, 18)).OrderBy(UserFields.Name).Skip(0).Take(10).ToList();
             Assert(tier2.Count == 2 && tier2[0].Name == "Bob" && tier2[1].Name == "Tom", "tier2 orderby names");
+
+            // issue #1: tier-2 field arguments accept the C# property name as well as the BSON name
+            // (EntitySchema.FieldMap translates OwnerType -> owner_type), and OrderBy does the same.
+            // This is exactly what PICODB011 warns about (use UserFields.OwnerType instead), so the
+            // warning is suppressed for these deliberate calls.
+#pragma warning disable PICODB011
+            Assert(UserFields.OwnerType == "owner_type", "renamed field constant");
+            Assert(users.Find(Query.Eq("OwnerType", "user")).Count() == 3, "tier2 property-name field");
+            Assert(users.Find(Query.Eq("owner_type", "user")).Count() == 3, "tier2 bson-name field");
+            Assert(users.Find(Query.Eq("OwnerType", "user").And(Query.Gt("Age", 18))).Count() == 2, "tier2 combined");
+            Assert(users.Find(Query.Eq("OwnerType", "user")).OrderBy("OwnerType").Count() == 3, "tier2 orderby property name");
+            Assert(users.Find("$.owner_type = 'user'").Count() == 3, "tier1 bson name still matches");
+            Assert(users.Find("$.OwnerType = 'user'").Count() == 0, "tier1 keeps pure bson semantics");
+#pragma warning restore PICODB011
 
             // Built-in functions via AST static dispatch
             var upper = users.Find("UPPER($.Name) = 'TOM'").ToList();

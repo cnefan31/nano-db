@@ -33,6 +33,18 @@ namespace PicoDB
 
         public bool IsScalar { get; internal set; }
 
+        /// <summary>
+        /// issue #1: set only on a tier-2 predicate leaf built by the <see cref="Query"/> predicate builders.
+        /// <see cref="Tier2FieldPath"/> is the normalised field path the caller passed ("$.OwnerType") and
+        /// <see cref="FieldPathRebuilder"/> rebuilds the very same predicate with a different (BSON) path while
+        /// keeping every literal byte-for-byte, so the runtime can translate a CLR property name argument.
+        /// Both are null on tier-1 raw string expressions, which keep pure BSON path semantics (upstream LiteDB
+        /// compatible) and are never translated.
+        /// </summary>
+        internal string Tier2FieldPath { get; set; }
+
+        internal Func<string, BsonExpression> FieldPathRebuilder { get; set; }
+
         internal bool IsPredicate =>
             this.Type == BsonExpressionType.Equal ||
             this.Type == BsonExpressionType.Like ||
