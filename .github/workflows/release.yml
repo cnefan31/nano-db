@@ -1,0 +1,179 @@
+name: Release to NuGet
+
+# 触发方式：推送形如 v0.1.4 的 tag 时自动发布；
+# 也可手动触发做 dry-run（走完全部步骤，仅跳过 OIDC 换 key 与 NuGet 推送）。
+# 发布使用 nuget.org「受信任发布」（OIDC 临时 API Key），仓库里不存长期密钥。
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '只演练，不推送 NuGet 也不创建 Release'
+        type: boolean
+        default: true
+      version:
+        description: '演练用版本号（dry-run 时必填，形如 0.1.4）'
+        type: string
+        required: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  release:
+    name: 打包并发布
+    runs-on: ubuntu-latest
+
+    # 必须与 nuget.org 受信任发布策略里的 Environment 完全一致（本仓库为 release）。
+    # 若两处不一致，OIDC 令牌不含对应声明，令牌交换会失败并报 401。
+    environment:
+      name: release
+      url: https://www.nuget.org/packages/PicoDB
+
+    permissions:
+      contents: write     # 创建 GitHub Release 需要
+      id-token: write     # 请求 GitHub OIDC 令牌 —— 受信任发布必需
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 安装 .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: 推导版本号
+        id: ver
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ inputs.version }}"
+            if [ -z "$VERSION" ]; then
+              echo "::error::手动触发必须填 version（形如 0.1.4）"
+              exit 1
+            fi
+          else
+            TAG="${GITHUB_REF_NAME}"
+            VERSION="${TAG#v}"
+          fi
+          if ! echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error::版本 '$VERSION' 不是合法语义化版本（应形如 0.1.4 或 0.1.4-beta.1）"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "解析出版本号：$VERSION"
+
+      - name: 核对 csproj 版本与发布版本一致
+        run: |
+          set -e
+          V="${{ steps.ver.outputs.version }}"
+          CORE=$(grep -o '<Version>[^<]*</Version>' src/PicoDB/PicoDB.csproj | head -1 | sed 's/<[^>]*>//g')
+          COMPAT=$(grep -o '<Version>[^<]*</Version>' src/PicoDB.Compat/PicoDB.Compat.csproj | head -1 | sed 's/<[^>]*>//g')
+          echo "csproj: PicoDB=$CORE PicoDB.Compat=$COMPAT  tag=$V"
+          if [ "$CORE" != "$V" ] || [ "$COMPAT" != "$V" ]; then
+            echo "::error::csproj 版本与 tag 不一致，请先同步版本号再发版"
+            exit 1
+          fi
+
+      - name: 还原
+        run: dotnet restore PicoDB.slnx
+
+      - name: 构建（Release，警告视为错误）
+        run: dotnet build PicoDB.slnx -c Release --no-restore /p:Version=${{ steps.ver.outputs.version }}
+
+      - name: 单元 / 生成器 / 差分 / 崩溃恢复测试
+        run: |
+          set -e
+          dotnet test tests/PicoDB.Tests/PicoDB.Tests.csproj -c Release --no-build
+          dotnet test tests/PicoDB.Generators.Tests/PicoDB.Generators.Tests.csproj -c Release --no-build
+          dotnet test tests/PicoDB.Differential/PicoDB.Differential.csproj -c Release --no-build
+          dotnet test tests/PicoDB.CrashRecovery/PicoDB.CrashRecovery.csproj -c Release --no-build
+
+      - name: 严格 NativeAOT Smoke（IL 警告视为错误）并实际执行
+        run: |
+          set -e
+          dotnet publish samples/PicoDB.SmokeAot/PicoDB.SmokeAot.csproj \
+            -c Release -r linux-x64 \
+            -p:PublishAot=true -p:TrimmerSingleWarn=false -p:IlcTreatWarningsAsErrors=true \
+            -p:Version=${{ steps.ver.outputs.version }} \
+            -o ./artifacts/smoke
+          ./artifacts/smoke/PicoDB.SmokeAot | tee smoke.log
+          grep -q 'SMOKE_AOT_PASS' smoke.log
+
+      - name: 打包
+        run: |
+          set -e
+          dotnet pack src/PicoDB/PicoDB.csproj -c Release --no-build -o artifacts /p:Version=${{ steps.ver.outputs.version }}
+          dotnet pack src/PicoDB.Compat/PicoDB.Compat.csproj -c Release --no-build -o artifacts /p:Version=${{ steps.ver.outputs.version }}
+
+      - name: 校验包内容
+        run: |
+          set -e
+          ls -la artifacts/
+          cd artifacts
+          VERSION="${{ steps.ver.outputs.version }}"
+
+          rm -rf verify && mkdir verify && cd verify
+          unzip -o -q "../PicoDB.${VERSION}.nupkg"
+          test -f lib/net10.0/PicoDB.dll || { echo "::error::PicoDB 缺 lib/net10.0/PicoDB.dll"; exit 1; }
+          test -f analyzers/dotnet/cs/PicoDB.Generators.dll || { echo "::error::PicoDB 缺 analyzers/dotnet/cs/PicoDB.Generators.dll"; exit 1; }
+          test -f README.md || { echo "::error::PicoDB 缺 README.md"; exit 1; }
+          test -f LICENSE-LiteDB || { echo "::error::PicoDB 缺 LICENSE-LiteDB"; exit 1; }
+          test -f icon_64x64.png || { echo "::error::PicoDB 缺 icon"; exit 1; }
+          if grep -q '<dependency ' PicoDB.nuspec; then
+            echo "::error::核心包出现 NuGet 依赖，违反零依赖承诺"; exit 1
+          fi
+          grep -q "<version>${VERSION}</version>" PicoDB.nuspec || { echo "::error::nuspec 版本不符"; exit 1; }
+          echo "PicoDB 包结构校验通过"
+          cd ..
+
+          rm -rf verify-compat && mkdir verify-compat && cd verify-compat
+          unzip -o -q "../PicoDB.Compat.${VERSION}.nupkg"
+          test -f lib/net10.0/PicoDB.Compat.dll || { echo "::error::PicoDB.Compat 缺 lib/net10.0/PicoDB.Compat.dll"; exit 1; }
+          grep -q 'id="PicoDB" version="'"${VERSION}"'"' PicoDB.Compat.nuspec || { echo "::error::PicoDB.Compat 未声明对同版本 PicoDB 的依赖"; exit 1; }
+          echo "PicoDB.Compat 包结构校验通过"
+
+      - name: 演练模式提示
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          echo "::notice::dry-run 模式：已完成构建、测试、AOT smoke、打包与包内容校验；跳过 OIDC 与 NuGet 推送。"
+
+      - name: NuGet 登录（OIDC 受信任发布）
+        id: nuget-login
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: 检查获取到 API Key
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        run: |
+          if [ -z "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" ]; then
+            echo "::error::未能通过 OIDC 换取 NuGet API Key，检查受信任发布策略（Repository=nano-db, Workflow=release.yml, Environment=release）与 NUGET_USER secret"
+            exit 1
+          fi
+
+      - name: 推送到 NuGet.org
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        run: |
+          set -e
+          V="${{ steps.ver.outputs.version }}"
+          dotnet nuget push "artifacts/PicoDB.${V}.nupkg" \
+            --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" \
+            --source https://api.nuget.org/v3/index.json --skip-duplicate
+          dotnet nuget push "artifacts/PicoDB.Compat.${V}.nupkg" \
+            --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" \
+            --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: 创建 GitHub Release
+        if: ${{ github.event_name == 'push' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/*.nupkg
+          generate_release_notes: true

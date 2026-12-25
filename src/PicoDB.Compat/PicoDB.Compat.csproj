@@ -8,11 +8,20 @@
     <Authors>cnefan31</Authors>
     <Description>JIT-only IQueryable/LINQ compatibility layer for PicoDB (not included in the AOT core package).</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>picodb litedb linq iqueryable jit compatibility</PackageTags>
+    <PackageIcon>icon_64x64.png</PackageIcon>
     <RepositoryUrl>https://github.com/cnefan31/nano-db</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
     <!-- JIT-only compatibility layer intentionally relies on runtime reflection/LINQ -->
     <IsAotCompatible>false</IsAotCompatible>
     <NoWarn>$(NoWarn);IL2026;IL3050</NoWarn>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="" Visible="false" />
+    <None Include="..\..\LICENSE-LiteDB" Pack="true" PackagePath="" Visible="false" />
+    <None Include="..\..\icon_64x64.png" Pack="true" PackagePath="" Visible="false" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\PicoDB\PicoDB.csproj" />
   </ItemGroup>
