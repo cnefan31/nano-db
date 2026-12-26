@@ -4,7 +4,7 @@
     <AssemblyName>PicoDB.Compat</AssemblyName>
     <RootNamespace>PicoDB.Compat</RootNamespace>
     <PackageId>PicoDB.Compat</PackageId>
-    <Version>0.1.5</Version>
+    <Version>0.1.6</Version>
     <Authors>cnefan31</Authors>
     <Description>JIT-only IQueryable/LINQ compatibility layer for PicoDB (not included in the AOT core package).</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

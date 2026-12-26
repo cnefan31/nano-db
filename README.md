@@ -10,7 +10,10 @@
 
 > 声明：本项目为 LiteDB 的独立衍生实现，非 LiteDB 官方版本。许可证见 [LICENSE](LICENSE) 与 [NOTICE.md](NOTICE.md)。
 
-**v0.1.5（issue #1 修正）**
+**v0.1.6（NuGet 包图标更换为 PicoDB 专属图标）**
+
+- 替换 `icon_64x64.png`：不再沿用上游 LiteDB 原版 logo，改为深靛蓝圆角底 + 三层数据盘 + 金色闪电（Native AOT）的独立图标（128×128）。无 API 与行为变更。
+- 上一版本 v0.1.5 包含 issue #1 修正：
 
 - 档位 2 的 `field` 实参（`Query.Eq("OwnerType", …)`、`OrderBy`、`EnsureIndex(field)`）现在支持 **C# 属性名**：生成器把「属性路径 → BSON 路径」写进 `EntitySchema<T>.FieldMap`，`PicoCollection<T>` 在交出表达式前做精确匹配翻译（`$.OwnerType` → `$.owner_type`，含 `Child.Label` 这类嵌路径），重写结果与索引表达式字面相同，索引照常命中。
 - 新诊断 **`PICODB011`（Warning）**：`Query.*` / `OrderBy` 的 `field` 写成字符串字面量属性名时提示改用 `XxxFields.OwnerType` 常量。
@@ -46,10 +49,10 @@
 ## 快速开始（Native AOT）
 
 ```bash
-dotnet add package PicoDB --version 0.1.5
+dotnet add package PicoDB --version 0.1.6
 ```
 
-> 已发布到 nuget.org：**`PicoDB` 0.1.5**、**`PicoDB.Compat` 0.1.5**（可选 JIT LINQ 桥接）。
+> 已发布到 nuget.org：**`PicoDB` 0.1.6**、**`PicoDB.Compat` 0.1.6**（可选 JIT LINQ 桥接）。
 > 发布走 nuget.org 受信任发布（OIDC 临时 API Key），流程见 [docs/PUBLISHING.md](docs/PUBLISHING.md)。
 
 ```csharp
