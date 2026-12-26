@@ -89,3 +89,10 @@
 - 顺手修的三个 harness 缺陷：`run_matrix.py` 的 `WRITE_SCENARIOS` 漏了文档里写的 durable `point_get` 参照场景（v0.1.0 基线 150 格含它，脚本只剩 140 格，导致 10 个 raw 被当作删除）；`run_matrix.py` 的发布体积统计用 `root.endswith(".dSYM")` 只挡住了 bundle 根目录、内部 `...dSYM/Contents/...` 仍被算进去（AOT 目录体积被夸大到 16.4MB/27.9MB，实为 3.11MB/6.95MB）；`PicoDB.Comparison.GetMappingLabel` 缺 `litedb-*` 两个 case，导致报告里上游 LiteDB 的映射列显示 `unknown`（应为 `reflection (upstream BsonMapper)` / `bson-only`）。
 - 新增文件：`benchmarks/PicoDB.ScaleBench/`（csproj + Program.cs）、`benchmarks/PicoDB.ScaleBench.Aot/`、`benchmarks/run_scale.py`、`benchmarks/generate_scale_report.py`、`benchmarks/noise_analysis.py`、`docs/SCALE_BENCHMARK_REPORT.md`、`benchmarks/results/scale/`（42 JSON + summary + logs）、`benchmarks/results/repeat_runs/`、`benchmarks/results/noise_analysis.txt`；`PicoDB.slnx` 加入两个 scale 项目；`.gitignore` 加 `benchmarks/results/scale/dbs/`（5.7 GB 的 100k/1M 库文件，可复现构建产物）。
 - 主要数字（v0.1.5，Apple M1 Pro，osx-arm64）：1M 文档/200B 库 439 MiB，导入 48.3k docs/s(JIT)，点查 11.9k ops/s(JIT)/6.4k(AOT)；PicoDB JIT/LiteDB JIT 点查 1.21x、范围 1.39x（1M 档）；100k 文档 8KB 库 803.8 MiB、导入 23.0k docs/s、点查 12.7k ops/s；并发 0 错误 0 丢失写，写吞吐 JIT 6.35k→2.28k ops/s（readers 1→8）。
+
+## v0.1.6 已发布到 nuget.org（2026-12-26）
+
+- 版本：`PicoDB` **0.1.6**、`PicoDB.Compat` **0.1.6**（csproj 版本提交 `2c85444`，tag `v0.1.6`）；内容为更换 NuGet 包图标为 PicoDB 专属图标（`icon_64x64.png`，无 API/行为变更），包内亦包含自 0.1.5 后未发版的压测代码改动（仅 benchmarks 与新增 `samples/PicoDB.RestServer` 示例，不进入核心 nupkg 的 `lib/` 或 `analyzers/`）。
+- 流程：dry-run `51957364826` 全绿（1m25s）→ 推送注解 tag `v0.1.6` 触发正式发布 `51957545356` 绿（`Successfully exchanged OIDC token for NuGet API key` + 两包均 `Created`）→ 自动创建 GitHub Release `v0.1.6` 并附两个 nupkg。
+- 上架核验：两包 flatcontainer `index.json` 均出现 `0.1.6`（主包页面先到 200，flatcontainer 与 Compat 同步耗时约 10 分钟，需轮询）；从 flatcontainer 下载的两个 0.1.6 `.nupkg` 内 `icon_64x64.png` SHA256 与新图标一致；gallery 图标端点 `/v3-flatcontainer/picodb/0.1.6/icon` 返回新图标（sha256 `8cca73f3...`），而 `/0.1.5/icon` 仍返回旧 LiteDB 图（`ee2e3a76...`）。
+- 消费端真实安装验证：干净工程 `/tmp/pico-verify-016/probe`（nuget.config 仅 nuget.org 源）`dotnet add package PicoDB --version 0.1.6` → `PublishAot=true -p:IlcTreatWarningsAsErrors=true` 发布 `osx-arm64` 原生二进制运行输出 `NUGET_PKG_016_OK dyn=False id=1 name=new-icon`。
