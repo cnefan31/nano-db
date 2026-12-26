@@ -1,6 +1,6 @@
 # PicoDB 支持矩阵（SUPPORT_MATRIX）
 
-> 适用版本：v0.1.4（R3 审查修复，2026-12-25）。
+> 适用版本：v0.1.5（issue #1 字段名翻译 + PICODB011，2026-12-26）。
 
 > 生成器：`PicoDB.Generators`（随主包 `PicoDB` 自动附带于 `analyzers/dotnet/cs`，无需单独安装）。
 > 所有映射代码在编译期生成，`Insert/Find/Update/Upsert` 进出引擎的数据类型均为 `BsonDocument`，运行时零反射。

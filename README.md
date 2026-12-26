@@ -10,7 +10,7 @@
 
 > 声明：本项目为 LiteDB 的独立衍生实现，非 LiteDB 官方版本。许可证见 [LICENSE](LICENSE) 与 [NOTICE.md](NOTICE.md)。
 
-**issue #1 修正（main 分支，尚未发版）**
+**v0.1.5（issue #1 修正）**
 
 - 档位 2 的 `field` 实参（`Query.Eq("OwnerType", …)`、`OrderBy`、`EnsureIndex(field)`）现在支持 **C# 属性名**：生成器把「属性路径 → BSON 路径」写进 `EntitySchema<T>.FieldMap`，`PicoCollection<T>` 在交出表达式前做精确匹配翻译（`$.OwnerType` → `$.owner_type`，含 `Child.Label` 这类嵌路径），重写结果与索引表达式字面相同，索引照常命中。
 - 新诊断 **`PICODB011`（Warning）**：`Query.*` / `OrderBy` 的 `field` 写成字符串字面量属性名时提示改用 `XxxFields.OwnerType` 常量。
@@ -30,7 +30,7 @@
 
 - 包 ID / 程序集名 / 根命名空间：`LiteDB.AOT` → **`PicoDB`**；`LiteDB.AOT.Engine` → `PicoDB.Engine`。
 - 公开类型同步更名：`NanoDatabase` → `PicoDatabase`、`NanoCollection<T>` → `PicoCollection<T>`、`NanoFind<T>` → `PicoFind<T>`、`NanoQuery` → `PicoQuery`、`NanoFileStorage` → `PicoFileStorage`、`NanoFileInfo` → `PicoFileInfo`、`NanoBsonCollection` → `PicoBsonCollection`、`LiteEngine` → `PicoEngine`、`ILiteEngine` → `IPicoEngine`、`LiteException` → `PicoException`。
-- 编译期诊断 ID：`NANODB001-009` → **`PICODB001-009`**（v0.1.4 起新增 `PICODB010`，之后新增 `PICODB011`）；生成器 hint 名 `*.PicoDB.g.cs`。
+- 编译期诊断 ID：`NANODB001-009` → **`PICODB001-009`**（v0.1.4 起新增 `PICODB010`，v0.1.5 起新增 `PICODB011`）；生成器 hint 名 `*.PicoDB.g.cs`。
 - 项目/目录/解决方案：`src/PicoDB*`、`tests/PicoDB.*`、`benchmarks/PicoDB.*`、`samples/PicoDB.SmokeAot`、`PicoDB.slnx`。
 - 未改：上游 LiteDB 的引用（NuGet 包 `LiteDB` 5.0.21、`LICENSE-LiteDB`、`NOTICE.md` 的衍生声明）、Git 仓库名 `nano-db`、以及 `PicoDB-Review-2026-12-24.md` 这份审阅输入原文（保留 `LiteDB.AOT` 字样作为当时证据）。
 

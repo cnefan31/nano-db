@@ -63,7 +63,7 @@
 - 消费端真实安装验证（干净工程 + 只配 nuget.org 源）：`dotnet add package PicoDB --version 0.1.4` → `PublishAot=true` + `IlcTreatWarningsAsErrors=true` 发布 osx-arm64 原生二进制并运行输出 `NUGET_PKG_AOT_OK id=1 name=alice age=1 dyn=False`；`dotnet add package PicoDB.Compat --version 0.1.4` → `NUGET_COMPAT_OK alice`。
 - `PicoDB.Compat` 在发布前补齐 `PackageReadmeFile` / `PackageTags` / `PackageIcon` / `RepositoryType` 元数据（此前缺 README 与图标）。
 
-## issue #1（档位 2 字段名翻译 + PICODB011，未发版）
+## v0.1.5（issue #1：档位 2 字段名翻译 + PICODB011）
 
 - 生成器在 `EntitySchema<T>.FieldMap` 写出「C# 属性路径 → BSON 路径」静态只读字典（仅列出 BSON 名与属性名不同的成员；`[Id]` 也在内，`$.Id → $._id`）。`PicoCollection<T>` 的 `Find(PicoQuery)` / `FindOne` / `Count(PicoQuery)` / `Exists` / `DeleteMany(PicoQuery)` / `EnsureIndex(field)` / `OrderBy(field)` 按该表精确匹配（大小写不敏感）翻译档位 2 的 `field` 实参；重写后的表达式源码与索引表达式字面相同（`$.owner_type="bug"`），`EXPLAIN` 仍命中 `idx_ownertype`。`PicoBsonCollection` 与档位 1 字符串表达式（含 `PicoQuery.From`）不翻译，保持纯 BSON/JSON 路径语义。
 - 新诊断 **`PICODB011`（Warning）**：`Query.*` / `OrderBy` 的 `field` 字符串字面量是某实体 C# 属性名而非 BSON 字段名时提示改用 `XxxFields.*` 常量（仅诊断管线，不改变每实体一个生成源）。
