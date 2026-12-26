@@ -69,3 +69,13 @@
 - 新诊断 **`PICODB011`（Warning）**：`Query.*` / `OrderBy` 的 `field` 字符串字面量是某实体 C# 属性名而非 BSON 字段名时提示改用 `XxxFields.*` 常量（仅诊断管线，不改变每实体一个生成源）。
 - 全量测试：**141/141 通过**（`PicoDB.Tests` 71、`Generators.Tests` 42、`Differential` 6、`CrashRecovery` 22；v0.1.4 为 122）。
 - 严格 NativeAOT Smoke（osx-arm64）：新增 issue #1 断言（`Query.Eq("OwnerType", …)` / `OrderBy("OwnerType")` / 档位 1 不翻译）后 `SMOKE_AOT_PASS`。
+
+## v0.1.5 已发布到 nuget.org（2026-12-26）
+
+- 版本：`PicoDB` **0.1.5**、`PicoDB.Compat` **0.1.5**（commit `c94ea0c`，tag `v0.1.5`）；内容为 issue #1（档位 2 字段名翻译 + `PICODB011`）。
+- 流程：dry-run `51920355460` 绿 → 正式 `workflow_dispatch` `51920698891` 绿（`Successfully exchanged OIDC token for NuGet API key` + 两次 `Your package was pushed`）→ tag `v0.1.5` 触发的 `51920961773` 绿（`--skip-duplicate` 报 already exists 属预期）→ GitHub Release `v0.1.5` 带两个 nupkg。
+- 已上架核验：flatcontainer `picodb/index.json` 与 `picodb.compat/index.json` 均含 `0.1.5`（首查 404，约 3-4 分钟后 200，需轮询）；两个 `.nupkg` 直链与包页均 200。
+- 消费端真实安装验证（干净工程 + 只配 nuget.org 源）：
+  - `dotnet add package PicoDB --version 0.1.5` + `PublishAot=true -p:IlcTreatWarningsAsErrors=true` 发 osx-arm64 原生二进制，输出 `dyn=False`、`Eq("OwnerType")=1`、`Eq(ItemFields.OwnerType)=1`、`Eq("owner_type")=1`、`Eq("NoSuchField")=0`、档位 1 `$.OwnerType=0`、`OrderBy("OwnerType")=1`、`NUGET_PKG_015_OK`；构建时如实给出 `PICODB011` 警告（生成器随包生效）。
+  - `dotnet add package PicoDB.Compat --version 0.1.5`：`WhereLinq` / `OrderByLinq` 可用，输出 `NUGET_COMPAT_015_OK`。
+- CI：`c94ea0c` 的 `main` CI run `51920346745` **三平台 AOT smoke（win-x64 / linux-x64 / osx-arm64）与 test-jit 全绿**。（前一个提交 `b121225` 的 run `51851526507` 里 `macos-latest` 一项曾因 GitHub 托管 runner 容量不足未被分配而超时失败，属基础设施瞬时问题：同次其余三项通过。）

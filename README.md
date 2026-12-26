@@ -46,10 +46,10 @@
 ## 快速开始（Native AOT）
 
 ```bash
-dotnet add package PicoDB --version 0.1.4
+dotnet add package PicoDB --version 0.1.5
 ```
 
-> 已发布到 nuget.org：**`PicoDB` 0.1.4**、**`PicoDB.Compat` 0.1.4**（可选 JIT LINQ 桥接）。
+> 已发布到 nuget.org：**`PicoDB` 0.1.5**、**`PicoDB.Compat` 0.1.5**（可选 JIT LINQ 桥接）。
 > 发布走 nuget.org 受信任发布（OIDC 临时 API Key），流程见 [docs/PUBLISHING.md](docs/PUBLISHING.md)。
 
 ```csharp
