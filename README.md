@@ -1,4 +1,4 @@
-# PicoDB
+# <img src="icon_64x64.png" width="36" align="left"> PicoDB
 
 一个原生支持 **.NET Native AOT** 的纯托管嵌入式文档数据库，基于 **LiteDB v5.0.21（MIT）** 独立衍生实现。
 
