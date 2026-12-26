@@ -164,6 +164,8 @@ namespace PicoBenchComparison
             {
                 case "picodb-poco": return "generated (IBsonConverter<T> source-generated)";
                 case "picodb-bson": return "bson-only";
+                case "litedb-poco": return "reflection (upstream BsonMapper)";
+                case "litedb-bson": return "bson-only";
                 case "sqlite-poco": return "manual POCO mapping (SqliteCommand parameters + SqlDataReader to SqlUser)";
                 case "sqlite-manual": return "manual prepared ADO.NET (cached SqliteCommand reused with parameter rebinding; SqlUser materialized)";
                 default: return "unknown";

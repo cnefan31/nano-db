@@ -10,24 +10,24 @@
   "gc_server": false,
   "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/PicoDB.Comparison.dll --mode litedb-poco --durability balanced --count 10000 --scenario cold_open --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/litedb-poco_jit__cold_open_0.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true --dbpath /Users/cnefan31/development/nano-db/benchmarks/results/cold_dbs/litedb-poco_jit.db",
   "processor_count": 10,
-  "process_working_set_before_bytes": 33619968,
+  "process_working_set_before_bytes": 33783808,
   "mapping": "reflection (upstream BsonMapper)",
   "durability_settings": "LiteDB/PicoDB default: CHECKPOINT=1000 pages auto-checkpoint, WAL pages stream.Write buffered in OS page cache without per-commit fsync (DiskService.WriteLogDisk).",
-  "startup_open_and_first_op_ms": 69.792334,
+  "startup_open_and_first_op_ms": 67.82775,
   "scenarios": {
     "cold_open": {
       "scenario": "cold_open",
       "effective_write_ops": 10000,
       "ops_note": "Exact `iterations` reported per scenario: balanced point_get/range=2,000 ops, orderby_skip=500, scan_count=100 (with 200 warmup ops excluded from reported throughput/counts). Durable single-op writes capped at 500 ops (insert_batch=10,000 docs in 10x1000 tx+checkpoint).",
-      "open_plus_first_query_ms_internal": 61.704459,
-      "second_query_ms_after_first": 0.213458,
+      "open_plus_first_query_ms_internal": 59.738959,
+      "second_query_ms_after_first": 0.191458,
       "queried_id": 123,
       "queried_found": 1,
-      "process_peak_rss_bytes_time_l": 59441152,
-      "process_wall_sec": 0.102
+      "process_peak_rss_bytes_time_l": 59604992,
+      "process_wall_sec": 0.0971
     }
   },
   "success": true,
-  "process_peak_working_set_bytes": 59031552,
+  "process_peak_working_set_bytes": 59162624,
   "peak_rss_bytes_note": "Environment.WorkingSet at exit (peak RSS also collected by macOS runner via Mach/task_info or /usr/bin/time -l)"
 }

@@ -1,0 +1,62 @@
+{
+  "mode": "picodb-poco",
+  "scenario": "concurrency",
+  "count_requested": 100000,
+  "docsize_requested": 200,
+  "seed": 42,
+  "runtime_mode": "jit",
+  "framework": ".NET 10.0.15",
+  "gc_server": false,
+  "processor_count": 10,
+  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/scale-jit/PicoDB.ScaleBench.dll --mode picodb-poco --scenario concurrency --count 100000 --docsize 200 --readers 4 --seconds 5 --dbpath /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs/conc_picodb-poco_jit_4.db --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs --out /Users/cnefan31/development/nano-db/benchmarks/results/scale/conc__picodb-poco_jit__readers4.json",
+  "concurrency": {
+    "readers": 4,
+    "seconds": 5,
+    "mode": "picodb-poco",
+    "elapsed_sec": 5.052894,
+    "writer_ops": 22211,
+    "writer_ops_per_sec": 4395.698781727857,
+    "writer_errors": 0,
+    "reader_ops_total": 6400,
+    "reader_ops_per_sec": 1266.6008825833273,
+    "reader_errors": 0,
+    "reader_p50_ms": 0.055021,
+    "reader_p95_ms": 5.826183,
+    "reader_p99_ms": 29.100278,
+    "per_reader_ops_per_sec": [
+      316.65022064583184,
+      316.65022064583184,
+      316.65022064583184,
+      316.65022064583184
+    ],
+    "reader_by_kind": {
+      "point_get": {
+        "ops_total": 3840,
+        "ms_total": 212.42,
+        "ops_per_sec": 759.9605295499964,
+        "avg_ms": 0.0553
+      },
+      "range_take20": {
+        "ops_total": 1920,
+        "ms_total": 1908.07,
+        "ops_per_sec": 379.9802647749982,
+        "avg_ms": 0.9938
+      },
+      "orderby_skip_take20": {
+        "ops_total": 576,
+        "ms_total": 3308.45,
+        "ops_per_sec": 113.99407943249948,
+        "avg_ms": 5.7438
+      },
+      "count": {
+        "ops_total": 64,
+        "ms_total": 14774.15,
+        "ops_per_sec": 12.666008825833275,
+        "avg_ms": 230.8462
+      }
+    },
+    "final_count": 122211
+  },
+  "success": true,
+  "elapsed_sec": 5.980649167
+}

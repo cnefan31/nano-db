@@ -2,8 +2,6 @@
 
 本报告中的所有数字均来自在本机实际运行并保存到 `benchmarks/results/` 下的原始 JSON 结果（`benchmarks/results/raw/*.json` 与 `benchmarks/results/summary.json`），无任何编造或外推数字。生成脚本：`benchmarks/generate_report.py`。
 
-> 归档说明：所有原始指标 JSON（`benchmarks/results/raw/*.json`，共 192 个文件）与 `summary.json`、构建/运行日志均已提交归档；`benchmarks/results/publish/` 下的可执行二进制（约 96 MB）属于可再生构建产物，未入库，使用下文“复现命令”即可重新生成并实测。
-
 ## 环境
 - **OS / RID**: macOS 15.7.9 (macOS-15.7.9-arm64-arm-64bit-Mach-O), RID `osx-arm64`
 - **CPU**: Apple M1 Pro (10 logical cores)
@@ -43,8 +41,8 @@
 | NativeAOT (`PublishAot` 原生可执行) | Write + Read 往返 | 1,598,370 | 1,538,807 | 1.039x | 1544 | 1488 | 1.038x | 0.000500 / 0.000708 / 0.000750 | 0.000542 / 0.000709 / 0.000791 |
 
 微基准目标校验（生成映射 vs 手写映射）：
-- **alloc/op ≤ 手写 1.2x**：Write 为 **1.000x**（1,208 B vs 1,208 B）；往返 Write+Read 为 **1.038x**（1,544 B vs 1,488 B），均达标；**Read 单项为 1.200x**（336 B vs 280 B，恰好等于 1.2x 上限——生成代码为 `Tags`/`Address` 使用临时局部变量构造列表与嵌套对象，比手写 `Read` 多 56 B 分配/文档）。
-- **吞吐 ≥ 手写 0.9x**：Write 单项 JIT 1.142x / AOT 1.563x；Read 单项 JIT 1.208x / AOT 1.042x；往返 JIT **1.002x**、AOT **1.039x**，均远超 0.9x 目标。
+- **alloc/op ≤ 手写 1.2x**：Write 为 **1.000x**（1208 B vs 1208 B）；往返 Write+Read 为 **1.038x**（1544 B vs 1488 B）；**Read 单项为 1.200x**（336 B vs 280 B，恰好等于 1.2x 上限——生成代码为 `Tags`/`Address` 使用临时局部变量构造列表与嵌套对象，比手写 `Read` 多 56 B 分配/文档）。
+- **吞吐 ≥ 手写 0.9x**：Write 单项 JIT 1.142x / AOT 1.563x；Read 单项 JIT 1.208x / AOT 1.042x；往返 JIT **1.002x**、AOT **1.039x**。
 
 ## 2. 微基准结果：表达式求值与函数分派
 表达式：`BsonExpression.Create("$.Age > 18 AND UPPER($.Name) LIKE 'A%'")`（在 10,000 文档中匹配 4,933 篇）。稳态测量预先解析表达式，**字符串解析时间不计入稳态循环**。
@@ -69,16 +67,16 @@
 
 | 实现 | 模式 | 映射 | 持久化 | Insert Batch (docs/s) | Single Insert ops/s | Point p95 (p50) ms | Range p95 ms | OrderBy p95 ms | Scan p95 ms | Update ops/s | Upsert ops/s | Delete ops/s | Alloc/op (Get/Update) B | Peak RSS | DB Size | First Get ms |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| PicoDB | JIT | generated (IBsonConverter<T> source-generated) | balanced | 20,331 | 5,730 | 0.0328 (0.0259) | 0.2892 | 6.5662 | 7.3695 | 4,190 | 4,021 | 6,914 | 35,387 / 71,337 | 81.98 MiB | 2.95 MiB | 4.62 ms |
-| PicoDB | AOT | generated (IBsonConverter<T> source-generated) | balanced | 45,999 | 6,375 | 0.0156 (0.0128) | 0.1065 | 8.5681 | 9.4953 | 4,317 | 4,233 | 7,681 | 35,205 / 72,251 | 41.67 MiB | 2.95 MiB | 0.76 ms |
-| PicoDB.BsonOnly | JIT | bson-only | balanced | 21,869 | 5,960 | 0.0273 (0.0243) | 0.2931 | 7.9335 | 7.2447 | 5,143 | 4,884 | 6,525 | 35,043 / 56,203 | 83.77 MiB | 2.95 MiB | 12.33 ms |
-| PicoDB.BsonOnly | AOT | bson-only | balanced | 63,357 | 6,578 | 0.0158 (0.0126) | 0.1026 | 8.7242 | 9.5231 | 4,795 | 4,912 | 7,548 | 34,861 / 56,856 | 43.64 MiB | 2.95 MiB | 0.73 ms |
-| LiteDB upstream 5.0.21 | JIT | reflection (upstream BsonMapper) | balanced | 18,711 | 5,287 | 0.0467 (0.0424) | 0.4333 | 10.9025 | 5.4961 | 4,641 | 4,569 | 6,526 | 36,304 / 58,457 | 88.72 MiB | 2.95 MiB | 16.24 ms |
-| LiteDB.BsonOnly | JIT | bson-only | balanced | 21,228 | 5,487 | 0.0335 (0.0305) | 0.1906 | 13.8107 | 6.0864 | 4,574 | 4,658 | 6,627 | 35,879 / 56,946 | 92.84 MiB | 2.95 MiB | 14.29 ms |
-| SQLite | JIT | manual POCO mapping (SqliteCommand parameters + SqlDataReader to SqlUser) | balanced | 209,847 | 45,441 | 0.0063 (0.0059) | 0.0540 | 0.2766 | 0.0026 | 37,674 | 37,587 | 49,084 | 1,304 / 858 | 62.25 MiB | 1.65 MiB | 0.27 ms |
-| SQLite | AOT | manual POCO mapping (SqliteCommand parameters + SqlDataReader to SqlUser) | balanced | 463,514 | 51,965 | 0.0047 (0.0043) | 0.0420 | 0.2056 | 0.0021 | 37,134 | 38,045 | 49,753 | 1,240 / 831 | 16.05 MiB | 1.65 MiB | 0.02 ms |
-| SQLite.ManualPoco (复用命令) | JIT | manual prepared ADO.NET (cached SqliteCommand reused with parameter rebinding; SqlUser materialized) | balanced | 211,635 | 45,474 | 0.0063 (0.0058) | 0.0529 | 0.2711 | 0.0026 | 37,675 | 38,161 | 50,030 | 1,304 / 859 | 62.33 MiB | 1.65 MiB | 0.28 ms |
-| SQLite.ManualPoco (复用命令) | AOT | manual prepared ADO.NET (cached SqliteCommand reused with parameter rebinding; SqlUser materialized) | balanced | 454,244 | 49,427 | 0.0047 (0.0043) | 0.0390 | 0.2037 | 0.0020 | 38,487 | 39,794 | 50,282 | 1,240 / 831 | 15.98 MiB | 1.65 MiB | 0.03 ms |
+| PicoDB | JIT | generated (IBsonConverter<T> source-generated) | balanced | 25,155 | 6,297 | 0.0265 (0.0235) | 0.2142 | 6.3808 | 6.4761 | 4,531 | 4,449 | 7,549 | 35,259 / 71,705 | 81.88 MiB | 2.95 MiB | 4.22 ms |
+| PicoDB | AOT | generated (IBsonConverter<T> source-generated) | balanced | 63,882 | 7,204 | 0.0139 (0.0113) | 0.0988 | 7.7610 | 9.6691 | 4,689 | 4,611 | 8,059 | 35,061 / 72,363 | 41.61 MiB | 2.95 MiB | 0.66 ms |
+| PicoDB.BsonOnly | JIT | bson-only | balanced | 22,614 | 6,441 | 0.0254 (0.0226) | 0.1714 | 6.3228 | 6.9098 | 5,012 | 5,531 | 7,462 | 35,051 / 56,427 | 83.67 MiB | 2.95 MiB | 11.22 ms |
+| PicoDB.BsonOnly | AOT | bson-only | balanced | 71,444 | 7,291 | 0.0138 (0.0110) | 0.0810 | 7.7239 | 8.5093 | 5,511 | 5,378 | 7,919 | 34,853 / 56,968 | 43.61 MiB | 2.95 MiB | 0.69 ms |
+| LiteDB upstream 5.0.21 | JIT | reflection (upstream BsonMapper) | balanced | 18,650 | 5,244 | 0.0527 (0.0444) | 0.4260 | 10.7596 | 5.0523 | 4,814 | 4,740 | 6,899 | 36,304 / 58,924 | 89.11 MiB | 2.95 MiB | 14.80 ms |
+| LiteDB.BsonOnly | JIT | bson-only | balanced | 23,380 | 5,225 | 0.0320 (0.0286) | 0.2708 | 10.0320 | 5.6504 | 4,425 | 4,473 | 6,508 | 35,879 / 56,972 | 92.78 MiB | 2.95 MiB | 13.71 ms |
+| SQLite | JIT | manual POCO mapping (SqliteCommand parameters + SqlDataReader to SqlUser) | balanced | 218,080 | 41,801 | 0.0066 (0.0058) | 0.0547 | 0.2736 | 0.0025 | 36,450 | 40,281 | 52,067 | 1,304 / 870 | 62.27 MiB | 1.65 MiB | 0.30 ms |
+| SQLite | AOT | manual POCO mapping (SqliteCommand parameters + SqlDataReader to SqlUser) | balanced | 478,876 | 52,148 | 0.0076 (0.0041) | 0.0385 | 0.1929 | 0.0020 | 38,764 | 42,998 | 53,039 | 1,240 / 831 | 16.08 MiB | 1.65 MiB | 0.02 ms |
+| SQLite.ManualPoco (复用命令) | JIT | manual prepared ADO.NET (cached SqliteCommand reused with parameter rebinding; SqlUser materialized) | balanced | 214,304 | 46,294 | 0.0069 (0.0060) | 0.0922 | 0.2066 | 0.0025 | 38,949 | 40,435 | 51,618 | 1,304 / 859 | 62.27 MiB | 1.65 MiB | 0.34 ms |
+| SQLite.ManualPoco (复用命令) | AOT | manual prepared ADO.NET (cached SqliteCommand reused with parameter rebinding; SqlUser materialized) | balanced | 448,577 | 52,779 | 0.0044 (0.0041) | 0.0393 | 0.2540 | 0.0020 | 41,710 | 41,843 | 52,757 | 1,240 / 831 | 16.09 MiB | 1.65 MiB | 0.02 ms |
 
 ### 3.2 持久化级别：`durable`
 
@@ -86,47 +84,48 @@
 
 | 实现 | 模式 | 映射 | 持久化 | Insert Batch (docs/s) | Single Insert ops/s | Point p95 (p50) ms | Range p95 ms | OrderBy p95 ms | Scan p95 ms | Update ops/s | Upsert ops/s | Delete ops/s | Alloc/op (Get/Update) B | Peak RSS | DB Size | First Get ms |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| PicoDB | JIT | generated (IBsonConverter<T> source-generated) | durable | 16,269 | 196 | 0.0319 (0.0250) | — | — | — | 186 | 194 | 189 | 35,387 / 102,596 | 68.09 MiB | 2.95 MiB | 4.99 ms |
-| PicoDB | AOT | generated (IBsonConverter<T> source-generated) | durable | 43,060 | 181 | 0.0164 (0.0125) | — | — | — | 158 | 163 | 188 | 35,205 / 103,295 | 26.66 MiB | 2.95 MiB | 0.83 ms |
-| PicoDB.BsonOnly | JIT | bson-only | durable | 23,733 | 205 | 0.0328 (0.0245) | — | — | — | 188 | 189 | 195 | 35,043 / 79,112 | 67.86 MiB | 2.95 MiB | 12.37 ms |
-| PicoDB.BsonOnly | AOT | bson-only | durable | 48,396 | 192 | 0.0147 (0.0115) | — | — | — | 172 | 168 | 170 | 34,861 / 79,469 | 27.80 MiB | 2.95 MiB | 0.84 ms |
-| LiteDB upstream 5.0.21 | JIT | reflection (upstream BsonMapper) | durable | 16,192 | 196 | 0.0548 (0.0456) | — | — | — | 188 | 194 | 194 | 36,304 / 81,050 | 71.78 MiB | 2.95 MiB | 15.63 ms |
-| LiteDB.BsonOnly | JIT | bson-only | durable | 23,236 | 200 | 0.0409 (0.0305) | — | — | — | 183 | 182 | 187 | 35,879 / 79,800 | 75.53 MiB | 2.95 MiB | 15.34 ms |
-| SQLite | JIT | manual POCO mapping (SqliteCommand parameters + SqlDataReader to SqlUser) | durable | 200,442 | 7,577 | 0.0067 (0.0058) | — | — | — | 8,523 | 9,524 | 8,767 | 1,304 / 2,304 | 61.14 MiB | 1.65 MiB | 0.39 ms |
-| SQLite | AOT | manual POCO mapping (SqliteCommand parameters + SqlDataReader to SqlUser) | durable | 415,886 | 9,220 | 0.0053 (0.0044) | — | — | — | 10,505 | 14,698 | 11,172 | 1,240 / 2,112 | 15.95 MiB | 1.65 MiB | 0.05 ms |
-| SQLite.ManualPoco (复用命令) | JIT | manual prepared ADO.NET (cached SqliteCommand reused with parameter rebinding; SqlUser materialized) | durable | 205,284 | 9,322 | 0.0075 (0.0061) | — | — | — | 11,572 | 11,950 | 11,060 | 1,304 / 2,304 | 61.11 MiB | 1.65 MiB | 0.35 ms |
-| SQLite.ManualPoco (复用命令) | AOT | manual prepared ADO.NET (cached SqliteCommand reused with parameter rebinding; SqlUser materialized) | durable | 405,132 | 8,936 | 0.0051 (0.0043) | — | — | — | 15,951 | 14,736 | 11,242 | 1,240 / 2,112 | 15.91 MiB | 1.65 MiB | 0.04 ms |
+| PicoDB | JIT | generated (IBsonConverter<T> source-generated) | durable | 18,925 | 194 | 0.0267 (0.0240) | — | — | — | 178 | 178 | 182 | 35,259 / 102,450 | 66.56 MiB | 2.95 MiB | 4.31 ms |
+| PicoDB | AOT | generated (IBsonConverter<T> source-generated) | durable | 45,911 | 181 | 0.0145 (0.0112) | — | — | — | 154 | 167 | 169 | 35,061 / 103,407 | 26.69 MiB | 2.95 MiB | 0.71 ms |
+| PicoDB.BsonOnly | JIT | bson-only | durable | 25,051 | 195 | 0.0253 (0.0226) | — | — | — | 185 | 180 | 191 | 35,051 / 79,234 | 68.42 MiB | 2.95 MiB | 11.31 ms |
+| PicoDB.BsonOnly | AOT | bson-only | durable | 52,296 | 182 | 0.0146 (0.0110) | — | — | — | 167 | 159 | 171 | 34,853 / 79,581 | 27.92 MiB | 2.95 MiB | 0.73 ms |
+| LiteDB upstream 5.0.21 | JIT | reflection (upstream BsonMapper) | durable | 16,020 | 199 | 0.0558 (0.0431) | — | — | — | 176 | 188 | 192 | 36,304 / 81,000 | 71.69 MiB | 2.95 MiB | 15.86 ms |
+| LiteDB.BsonOnly | JIT | bson-only | durable | 24,524 | 188 | 0.0363 (0.0293) | — | — | — | 179 | 186 | 189 | 35,879 / 79,823 | 75.75 MiB | 2.95 MiB | 13.49 ms |
+| SQLite | JIT | manual POCO mapping (SqliteCommand parameters + SqlDataReader to SqlUser) | durable | 217,011 | 12,122 | 0.0066 (0.0058) | — | — | — | 12,174 | 12,792 | 11,598 | 1,304 / 2,304 | 61.19 MiB | 1.65 MiB | 0.31 ms |
+| SQLite | AOT | manual POCO mapping (SqliteCommand parameters + SqlDataReader to SqlUser) | durable | 437,448 | 7,770 | 0.0051 (0.0042) | — | — | — | 11,786 | 11,588 | 8,762 | 1,240 / 2,112 | 15.98 MiB | 1.65 MiB | 0.03 ms |
+| SQLite.ManualPoco (复用命令) | JIT | manual prepared ADO.NET (cached SqliteCommand reused with parameter rebinding; SqlUser materialized) | durable | 192,473 | 9,101 | 0.0061 (0.0056) | — | — | — | 11,579 | 10,775 | 9,360 | 1,304 / 2,304 | 60.72 MiB | 1.65 MiB | 0.26 ms |
+| SQLite.ManualPoco (复用命令) | AOT | manual prepared ADO.NET (cached SqliteCommand reused with parameter rebinding; SqlUser materialized) | durable | 455,442 | 7,758 | 0.0044 (0.0040) | — | — | — | 11,708 | 9,910 | 7,909 | 1,240 / 2,112 | 15.80 MiB | 1.65 MiB | 0.03 ms |
 
 ### 3.3 关键比值（同持久化级别对比）
 
 | 对比项 | 持久化 | 吞吐/延迟比值 | 10.6 目标 | 是否达标 |
 |---|---|---|---|---|
-| PicoDB AOT / PicoDB JIT 写吞吐（batch/single/update/upsert/delete） | balanced | 2.263x / 1.113x / 1.030x / 1.053x / 1.111x | ≥ 0.85x | **达标** |
-| PicoDB AOT / PicoDB JIT 写吞吐（batch/single/update/upsert/delete） | durable | 2.647x / 0.921x / 0.849x / 0.842x / 0.991x | ≥ 0.85x | **部分未达标** |
-| PicoDB AOT / JIT p95 延迟比（point_get / range / orderby_skip / scan_count） | balanced | point_get=0.477x / range=0.368x / orderby_skip=1.305x / scan_count=1.288x | p95 ≤ JIT 1.2x | **部分未达标** |
-| PicoDB JIT / LiteDB JIT（batch/single/point/range/update/upsert） | balanced | insert_batch=1.087x / single_insert=1.084x / point_get=1.564x / range=1.477x / update=0.903x / upsert=0.880x | ≥ 0.9x | **部分未达标（upsert 低于 0.9x）** |
-| PicoDB JIT / LiteDB JIT（batch/single/point/range/update/upsert） | durable | insert_batch=1.005x / single_insert=1.000x / point_get=1.755x / update=0.990x / upsert=0.996x | ≥ 0.9x | **达标** |
+| PicoDB AOT / PicoDB JIT 写吞吐（batch/single/update/upsert/delete） | balanced | 2.540x / 1.144x / 1.035x / 1.036x / 1.068x | ≥ 0.85x | **达标** |
+| PicoDB AOT / PicoDB JIT 写吞吐（batch/single/update/upsert/delete） | durable | 2.426x / 0.937x / 0.866x / 0.943x / 0.929x | ≥ 0.85x | **达标** |
+| PicoDB AOT / JIT p95 延迟比（point_get / range / orderby_skip / scan_count） | balanced | point_get=0.524x / range=0.461x / orderby_skip=1.216x / scan_count=1.493x | p95 ≤ JIT 1.2x | **部分未达标** |
+| PicoDB JIT / LiteDB JIT（batch/single/point/range/update/upsert） | balanced | insert_batch=1.349x / single_insert=1.201x / point_get=1.887x / range=1.502x / update=0.941x / upsert=0.939x | ≥ 0.9x | **达标** |
+| PicoDB JIT / LiteDB JIT（batch/single/point/range/update/upsert） | durable | insert_batch=1.181x / single_insert=0.975x / point_get=1.851x / update=1.015x / upsert=0.943x | ≥ 0.9x | **达标** |
 
 PicoDB JIT vs LiteDB JIT 9 场景吞吐与 p95 详细比值（balanced）：
 
 | 场景 | PicoDB JIT 吞吐 | LiteDB JIT 吞吐 | 吞吐比 N/L | PicoDB p95 (ms) | LiteDB p95 (ms) | p95 比 N/L |
 |---|---|---|---|---|---|---|
-| insert_batch | 20,331 | 18,711 | 1.087x | 61.2711 | 67.7647 | 0.904x |
-| single_insert | 5,730 | 5,287 | 1.084x | 0.2028 | 0.1958 | 1.036x |
-| point_get | 35,837 | 22,913 | 1.564x | 0.0328 | 0.0467 | 0.701x |
-| range | 5,144 | 3,484 | 1.477x | 0.2892 | 0.4333 | 0.667x |
-| orderby_skip | 276 | 248 | 1.112x | 6.5662 | 10.9025 | 0.602x |
-| scan_count | 151 | 200 | 0.753x | 7.3695 | 5.4961 | 1.341x |
-| update | 4,190 | 4,641 | 0.903x | 0.2166 | 0.1893 | 1.144x |
-| upsert | 4,021 | 4,569 | 0.880x | 0.2391 | 0.1866 | 1.281x |
-| delete | 6,914 | 6,526 | 1.059x | 0.1249 | 0.1236 | 1.011x |
+| insert_batch | 25,155 | 18,650 | 1.349x | 58.1199 | 60.0597 | 0.968x |
+| single_insert | 6,297 | 5,244 | 1.201x | 0.1793 | 0.2045 | 0.877x |
+| point_get | 40,774 | 21,602 | 1.887x | 0.0265 | 0.0527 | 0.502x |
+| range | 5,163 | 3,439 | 1.502x | 0.2142 | 0.4260 | 0.503x |
+| orderby_skip | 293 | 238 | 1.232x | 6.3808 | 10.7596 | 0.593x |
+| scan_count | 163 | 216 | 0.752x | 6.4761 | 5.0523 | 1.282x |
+| update | 4,531 | 4,814 | 0.941x | 0.1907 | 0.1794 | 1.063x |
+| upsert | 4,449 | 4,740 | 0.939x | 0.1870 | 0.1795 | 1.042x |
+| delete | 7,549 | 6,899 | 1.094x | 0.1042 | 0.1176 | 0.887x |
 
 **10.6 初始性能目标逐项核对（严格按上表实测比值判定）**：
-- 生成映射微基准 alloc/op ≤ 手写 1.2x、吞吐 ≥ 手写 0.9x：**达标**（往返 alloc 1.038x、吞吐 JIT 1.002x / AOT 1.039x；仅 Read 单项 alloc 比值恰好为 1.200x 上限）。
-- 核心 CRUD（JIT）PicoDB ≥ LiteDB JIT 0.9x（同持久化级别）：**部分未达标**——point_get（1.564x）、insert_batch（1.087x）、single_insert（1.084x）高于 1.0x，update 为 0.903x（贴近 0.9x 下限），但 **upsert 为 0.880x（4,021 vs 4,569 ops/s）低于 0.9x**；durable 写场景 batch/single/update/upsert/delete 均 ≥0.9x。范围查询 PicoDB JIT（5,144 ops/s）也快于 LiteDB JIT（3,484 ops/s）。upsert 略慢的原因与 `PicoCollection.Upsert` 在更新回写 Id 时的路径分配或索引键处理有关，需在后续优化中排查。
-- 核心 CRUD（AOT）PicoDB AOT ≥ PicoDB JIT 0.85x 吞吐：**balanced 达标**；**durable 部分未达标**——durable update 的 AOT/JIT 吞吐比为 **0.849x**（AOT ~158 ops/s vs JIT ~186 ops/s，基于 500 次提交+checkpoint 测量，处于 0.85x 阈值下方边缘）。
-- 核心 CRUD（AOT）p95 ≤ JIT 1.2x：**部分未达标**——balanced point_get p95 比为 0.477x、range p95 比为 0.368x、scan_count p95 比为 1.288x（scan_count 仅 100 次测量样本，p95 尾部受 GC 波动影响大，其 p50 比为 1.386x），而 **orderby_skip p95 比为 1.305x**（AOT p95 ~8.57 ms vs JIT ~6.57 ms，高于 1.2x 上限，其 p50 比为 1.337x），因此 p95 ≤ JIT 1.2x 判定为未达标。
-- AOT 体积/启动优于 LiteDB AOT 探针产物：**按独有条件满足**——上游 LiteDB 严格 AOT 发布失败（IL2104/IL3053），无可用探针产物；PicoDB NativeAOT 0 IL 警告且独立进程打开库+首次点查中位数 ~0.9 ms（JIT 为 ~48 ms），主可执行文件约 3–5 MB（见 4.1/4.2 节）。
+- 生成映射微基准 alloc/op ≤ 手写 1.2x、吞吐 ≥ 手写 0.9x：**达标**（往返 alloc 1.038x，吞吐 JIT 1.002x / AOT 1.039x；Read 单项 alloc 1.200x）。
+- 核心 CRUD（JIT）PicoDB ≥ LiteDB JIT 0.9x（同持久化级别）：**达标**（insert_batch=1.349x / single_insert=1.201x / point_get=1.887x / range=1.502x / update=0.941x / upsert=0.939x）；无低于 0.9x 的项。
+- 核心 CRUD（JIT）PicoDB ≥ LiteDB JIT 0.9x（durable 写场景）：**达标**（insert_batch=1.181x / single_insert=0.975x / point_get=1.851x / update=1.015x / upsert=0.943x）；无低于 0.9x 的项。
+- 核心 CRUD（AOT）PicoDB AOT ≥ PicoDB JIT 0.85x 吞吐：**达标**（balanced.insert_batch=2.540x, balanced.single_insert=1.144x, balanced.update=1.035x, balanced.upsert=1.036x, balanced.delete=1.068x, durable.insert_batch=2.426x, durable.single_insert=0.937x, durable.update=0.866x, durable.upsert=0.943x, durable.delete=0.929x）。
+- 核心 CRUD（AOT）p95 ≤ JIT 1.2x：**部分未达标**（point_get=0.524x / range=0.461x / orderby_skip=1.216x / scan_count=1.493x）；超过 1.2x：orderby_skip=1.216x、scan_count=1.493x（orderby_skip AOT p95 7.76 ms vs JIT 6.38 ms，p50 比 1.322x；scan_count p50 比 1.371x，仅 100 次样本受 GC 尾部影响大）。
+- AOT 体积/启动优于 LiteDB AOT 探针产物：**按独有条件满足**——上游 LiteDB 严格 AOT 发布失败（IL2104/IL3053），无可用探针产物；PicoDB NativeAOT 0 IL 警告且独立进程打开库+首次点查中位数低于 1 ms（JIT 为 ~48 ms），主可执行文件约 3–5 MB（见 4.1/4.2 节）。
 - 回归门禁 nightly 接入：未接入 CI（报告与脚本已提供可复现基线）。
 
 ## 4. AOT 体积与冷启动
@@ -134,10 +133,10 @@ PicoDB JIT vs LiteDB JIT 9 场景吞吐与 p95 详细比值（balanced）：
 
 | 产物 | 主可执行文件大小 | 整个发布目录大小（不含 pdb/dSYM） |
 |---|---|---|
-| 微基准 JIT 发布目录 | 0.12 MiB (124,712 B) | 0.59 MiB (621,049 B) |
-| 微基准 NativeAOT 发布目录 | 2.97 MiB (3,110,776 B) | 2.97 MiB (3,110,776 B) |
-| 对比程序 JIT 发布目录（含上游 LiteDB.dll） | 0.17 MiB (dll + apphost) (175,912 B) | 52.47 MiB (55,016,751 B) |
-| 对比程序 NativeAOT 发布目录（不含上游 LiteDB，含 SQLite 原生库） | 4.99 MiB (5,237,384 B) | 6.61 MiB (6,934,008 B) |
+| 微基准 JIT 发布目录 | 0.12 MiB (124,712 B) | 0.61 MiB (643,037 B) |
+| 微基准 NativeAOT 发布目录 | 2.97 MiB (3,110,800 B) | 2.97 MiB (3,110,800 B) |
+| 对比程序 JIT 发布目录（含上游 LiteDB.dll） | 0.05 MiB (54,272 B) | 52.49 MiB (55,038,739 B) |
+| 对比程序 NativeAOT 发布目录（不含上游 LiteDB，含 SQLite 原生库） | 5.01 MiB (5,253,960 B) | 6.63 MiB (6,950,584 B) |
 
 **LiteDB upstream AOT 探针产物对比**：上游 LiteDB 5.0.21 在严格 `IlcTreatWarningsAsErrors=true` 下**无法发布**（本机实测日志 `benchmarks/results/logs/litedb-referenced-aot-attempt.log`：`error IL2104: Assembly 'LiteDB' produced trim warnings`、`error IL3053: Assembly 'LiteDB' produced AOT analysis warnings`）。此外 M0 已验证即便放宽警告强行编译出 AOT 产物，反射映射 `BsonMapper` 在运行时大量失败（`/tmp/nanodb-m0-results/litedb-aot-all-results.json` 中 11 项测试 9 项失败：InvalidCastException、构造器裁剪异常、默认构造器缺失等）。因此 PicoDB AOT 的可用性与 0 IL 警告发布属于**相对上游 LiteDB 的独有能力**。
 
@@ -145,36 +144,68 @@ PicoDB JIT vs LiteDB JIT 9 场景吞吐与 p95 详细比值（balanced）：
 
 | 模式 | 实现 | 打开库+首次点查 (ms, 中位数, 3次) | [min, max] (ms) | 第二次点查 (ms) | 冷启动进程 RSS | 进程总墙钟 (s, 中位数) |
 |---|---|---|---|---|---|---|
-| `litedb-bson_jit` | litedb-bson (jit) | 56.12 | [55.87, 61.60] | 0.208 ms | 57.02 MiB | 0.096 |
-| `litedb-poco_jit` | litedb-poco (jit) | 61.70 | [61.44, 67.38] | 0.213 ms | 56.69 MiB | 0.102 |
-| `picodb-bson_aot` | picodb-bson (aot) | 0.85 | [0.82, 0.87] | 0.024 ms | 10.30 MiB | 0.009 |
-| `picodb-bson_jit` | picodb-bson (jit) | 54.20 | [47.14, 63.80] | 0.330 ms | 49.47 MiB | 0.105 |
-| `picodb-poco_aot` | picodb-poco (aot) | 0.94 | [0.90, 0.99] | 0.023 ms | 10.33 MiB | 0.009 |
-| `picodb-poco_jit` | picodb-poco (jit) | 47.81 | [47.22, 56.89] | 0.158 ms | 48.62 MiB | 0.088 |
-| `sqlite-manual_aot` | sqlite-manual (aot) | 1.35 | [1.31, 1.49] | 0.009 ms | 10.95 MiB | 0.009 |
-| `sqlite-manual_jit` | sqlite-manual (jit) | 24.11 | [23.67, 24.79] | 0.026 ms | 52.02 MiB | 0.064 |
-| `sqlite-poco_aot` | sqlite-poco (aot) | 1.27 | [1.23, 1.38] | 0.009 ms | 10.89 MiB | 0.009 |
-| `sqlite-poco_jit` | sqlite-poco (jit) | 23.72 | [23.62, 24.14] | 0.024 ms | 51.92 MiB | 0.064 |
+| `litedb-bson_jit` | litedb-bson (jit) | 54.53 | [54.52, 55.81] | 0.192 ms | 56.58 MiB | 0.092 |
+| `litedb-poco_jit` | litedb-poco (jit) | 59.03 | [58.95, 59.74] | 0.191 ms | 56.84 MiB | 0.096 |
+| `picodb-bson_aot` | picodb-bson (aot) | 0.74 | [0.71, 0.75] | 0.023 ms | 10.28 MiB | 0.008 |
+| `picodb-bson_jit` | picodb-bson (jit) | 44.51 | [43.98, 45.50] | 0.190 ms | 48.81 MiB | 0.085 |
+| `picodb-poco_aot` | picodb-poco (aot) | 0.84 | [0.84, 0.88] | 0.022 ms | 10.31 MiB | 0.010 |
+| `picodb-poco_jit` | picodb-poco (jit) | 53.04 | [52.00, 53.23] | 0.204 ms | 49.05 MiB | 0.093 |
+| `sqlite-manual_aot` | sqlite-manual (aot) | 1.26 | [1.20, 1.28] | 0.009 ms | 10.94 MiB | 0.009 |
+| `sqlite-manual_jit` | sqlite-manual (jit) | 22.12 | [22.08, 22.16] | 0.024 ms | 51.58 MiB | 0.059 |
+| `sqlite-poco_aot` | sqlite-poco (aot) | 1.29 | [1.23, 1.32] | 0.009 ms | 10.97 MiB | 0.009 |
+| `sqlite-poco_jit` | sqlite-poco (jit) | 22.01 | [22.01, 22.16] | 0.025 ms | 51.58 MiB | 0.059 |
 
 ## 5. 结论
 ### 映射层收益/成本
 - 源生成 `IBsonConverter<T>` 与手写映射性能基本等价且达到设计目标：往返吞吐比 JIT 为 1.002x、AOT 为 1.039x（目标 ≥0.9x）；往返 alloc/op 比为 1.038x（目标 ≤1.2x）。写映射生成代码甚至略快于手写（JIT Write 单项 1.14x，AOT 1.56x）。
-- 唯一贴线项：Read 单项 alloc/op 为 336 B vs 手写 280 B（比值恰为 1.200x，差 56 B/文档，来自生成代码为集合与嵌套对象局部变量分配的方式），后续可将生成 `Read` 的局部变量与手写写法对齐以降至 ~1.0x。在端到端引擎操作中，映射层占总耗时的比例很小（PicoDB POCO 与 PicoDB.BsonOnly 的吞吐差距见第 3 节表格，BsonOnly 省去 POCO 物化后分配降低，但引擎 BSON 读写本身占主导）。
+- 唯一贴线项：Read 单项 alloc/op 为 336 B vs 手写 280 B（比值 1.200x，差 56 B/文档，来自生成代码为集合与嵌套对象局部变量分配的方式），后续可将生成 `Read` 的局部变量与手写写法对齐以降至 ~1.0x。在端到端引擎操作中，映射层占总耗时的比例很小（PicoDB POCO 与 PicoDB.BsonOnly 的吞吐差距见第 3 节表格，BsonOnly 省去 POCO 物化后分配降低，但引擎 BSON 读写本身占主导）。
 
 ### 表达式求值收益/成本
-- 表达式通过 AST 解释器 + 静态函数分派表执行，彻底去除了 `Expression.Compile` 与 `MethodInfo.Invoke`，因此可在 NativeAOT 下零警告运行且 AOT 吞吐（2.36M eval/s）显著高于 JIT（1.39M eval/s，约 1.70x），无动态代码生成开销。代价是 AST 解释求值每次复合表达式仍分配约 634 B（字符串变换与中间 BsonValue），在引擎索引路径之外频繁执行非索引过滤函数（如 `UPPER`）是 CPU/分配热点。
+- 表达式通过 AST 解释器 + 静态函数分派表执行，彻底去除了 `Expression.Compile` 与 `MethodInfo.Invoke`，因此可在 NativeAOT 下零警告运行且 AOT 稳态吞吐（2.36M eval/s）高于 JIT（1.39M eval/s，1.70x），无动态代码生成开销。代价是 AST 解释求值每次复合表达式仍分配约 634 B（字符串变换与中间 BsonValue），在引擎索引路径之外频繁执行非索引过滤函数（如 `UPPER`）是 CPU/分配热点。
 
 ### AOT 与 LiteDB / SQLite 的差距及原因
-- **PicoDB JIT vs LiteDB JIT（同为 LiteDB 存储引擎与磁盘格式）**：二者 CRUD 总体接近（具体数值见第 3 节比值表）。PicoDB 去掉了 `BsonMapper` 反射与 LINQ `IQueryable` 翻译层，改为字符串/参数化 AST 表达式 + 生成转换器，单条读/写分配和延迟具有竞争力。PicoDB JIT 在 point_get（1.564x）、range（1.477x）和 orderby_skip（1.112x，p95 比 0.602x）上快于上游 LiteDB JIT；但在全表聚合 `scan_count` 上慢于上游（0.753x，p50/p95 均更高：6.489 vs 4.828 ms p50），`upsert` 也略慢（0.880x），是后续优化重点。
+- **PicoDB JIT vs LiteDB JIT（同为 LiteDB 存储引擎与磁盘格式）**：二者共享同一存储引擎与磁盘格式，PicoDB 去掉了 `BsonMapper` 反射与 LINQ `IQueryable` 翻译层，改为 AST 表达式 + 生成转换器。本轮 balanced 实测：PicoDB 更快或持平于上游的场景有 insert_batch（1.35x）、single_insert（1.20x）、point_get（1.89x）、range（1.50x）、orderby_skip（1.23x）、delete（1.09x）；慢于上游的场景有 scan_count（0.75x）、update（0.94x）、upsert（0.94x）（scan_count 的 p50：5.984 vs 4.519 ms）。数据见第 3 节比值表；每轮数值存在 ±10% 量级的机器噪声（见 §6）。
 - **PicoDB AOT vs PicoDB JIT**：AOT 消除了 JIT 预热开销，首次点查更快；核心吞吐基本达到或超过 JIT（比值见 3.3 节）。分配量（alloc/op）在 JIT 与 AOT 间接近，因为分配来自 BSON/POCO 对象模型而非 JIT 本身。
 - **与 SQLite 的差距**：在同等持久化级别下，SQLite（B-tree 行存 + 预编译 SQL）在范围查询、排序分页、全表 `COUNT(*)` 和单条写入吞吐上普遍大幅领先文档型存储（LiteDB 家族使用 8KB 页、B+树可变长文档块 + WAL + 每次查询优化器/表达式求值管道）。差距主因是：LiteDB 文档页按可变长 DataBlock 链存储、非覆盖索引需回表读取完整 BSON 文档并反序列化；`COUNT(*)` 等查询在文档引擎中仍需走页/索引遍历管道，而 SQLite 能走高度优化的整数页扫描。SQLite 在 `durable`（`synchronous=FULL`）下单条写入远快于 LiteDB/PicoDB durable，原因是 SQLite `synchronous=FULL` 只对 WAL 尾部做 append + fsync，而 LiteDB/PicoDB durable 每次操作都做完整 `Checkpoint()`（把脏数据页写回数据文件并 `Flush(true)`，产生大量数据文件随机写）。
-- **AOT 体积**：微基准 NativeAOT 单文件可执行文件为 3,110,776 B（约 2.97 MiB），对比程序 NativeAOT 主可执行文件为 5,237,384 B（约 5.0 MiB，外加 `libe_sqlite3.dylib` 1.62 MiB），而 JIT 发布目录包含 `LiteDB.dll`、`PicoDB.dll`、`Microsoft.Data.Sqlite` 及多 RID 原生 SQLite 库，跨平台部署体积更大但单 RID 托管代码体较小。PicoDB 在 AOT 下可直接运行，上游 LiteDB 无法严格 AOT 发布。
+- **AOT 体积**：微基准 NativeAOT 单文件可执行文件为 3,110,800 B（约 2.97 MiB），对比程序 NativeAOT 主可执行文件为 5,253,960 B（约 5.01 MiB，外加 `libe_sqlite3.dylib`），而 JIT 发布目录包含 `LiteDB.dll`、`PicoDB.dll`、`Microsoft.Data.Sqlite` 及多 RID 原生 SQLite 库，跨平台部署体积更大但单 RID 托管代码体较小。PicoDB 在 AOT 下可直接运行，上游 LiteDB 无法严格 AOT 发布。
 
 ### 未达标项与后续优化
-1. **未测试 100k / 1M 规模与 1KB/8KB 文档、并发 1 writer + N readers 以及异常断电恢复压测**：本次矩阵聚焦 10k 文档规模（种子 42）以在单台开发机上完成完整 JIT/AOT × 多实现 × 多持久化级别 × 独立进程矩阵。后续需补 100k/1M 与并发矩阵（设计 10.3 节）。
-2. **映射 Read 分配比贴线**：Read 单项 alloc/op = 1.200x（上限 1.2x），后续优化生成转换器的局部变量与默认值分配写法。
+1. **100k / 1M 规模、1KB/8KB 文档与 1 writer + N readers 并发已在 `docs/SCALE_BENCHMARK_REPORT.md` 补齐**（本报告只覆盖 10k 档）；异常断电恢复属 `PicoDB.CrashRecovery` 的正确性范围，未做「恢复时间」压测。
+2. **映射 Read 分配比贴线**：Read 单项 alloc/op = 336 B vs 手写 280 B（1.200x，上限 1.2x），后续优化生成转换器的局部变量与默认值分配写法。
 3. **Durable 单条写延迟高（~190–200 ops/s，p50 ~5ms）**：这是 `Commit()+Checkpoint()` 每次落盘数据页的固有代价；若业务需要 durable 且高吞吐，应提供按 N 次操作或时间窗口组提交（group commit）的 durable 事务批量接口（已在 `insert_batch` 中体现组提交的巨大收益）。
 4. **回归门禁（nightly 吞吐 -10% / p95 +15%）尚未接入 CI**：原始数据与 `benchmarks/run_matrix.py`、`benchmarks/versions.lock.json` 已可复现，可直接用于 nightly 基线对比。
+
+## 6. v0.1.5 复跑、同码噪声与回归门禁判定
+
+- 本报告第 1~4 节数字来自 v0.1.5 代码上的**完整复跑**（`benchmarks/results/summary.json`，2026-12-26T10:41:30.087355Z；150 个独立进程；0 failures）。微基准（`benchmarks/results/raw/micro-jit.json` / `micro-aot.json`）同样复跑。
+- `benchmarks/results/baseline.json` 仍是 v0.1.0（2026-12-23）的基线，`benchmarks/check_regression.py` 用它做门禁。用新数据跑门禁时有若干单元格超阈值——**需要判断是回归还是噪声**，下面用同一份 v0.1.5 二进制跑两遍（`benchmarks/results/repeat_runs/run1_summary.json`、`run4_summary.json`）来量化。
+### 6.1 同一份代码两次运行的噪声（v0.1.5，140 单元格 × 2）
+
+- 吞吐比（run2/run1）：p05 **0.85x**、中位数 **1.05x**、p95 **1.20x**（min 0.78x，max 2.18x）。
+- p95 比（run2/run1）：p05 **0.74x**、中位数 **0.92x**、p95 **1.25x**（min 0.30x，max 2.18x）。
+- 同一份代码就有 **44 / 140** 个单元格吞吐浮动超过 ±10%、**56 / 140** 个单元格 p95 浮动超过 ±15%——**正好等于/超过门禁阈值（-10% / +15%）本身**。门禁阈值在这个量级（微秒到毫秒级 latency、150 个短进程）上分辨不出噪声与回归。
+
+### 6.2 门禁判定
+
+- run1 超阈值单元格 53 个（其中 PicoDB 12、上游 LiteDB/SQLite 对照 41）；run2 27 个（PicoDB 1、对照 26）。**对照组（本轮未改一行代码的 LiteDB 5.0.21 与 SQLite）同样大面积超阈值**，说明偏移不是 PicoDB 引入的。
+- 两次都超阈值的单元格 16 个；其中 PicoDB 的：picodb-poco_aot__durable__delete。
+- 对 PicoDB 唯一两轮都越界的 `picodb-poco_aot__durable__delete` 做了 A/B 交替对照（同一时刻、v0.1.0 代码 worktree 的 AOT 产品 vs v0.1.5 产品，各 3 轮）：**v0.1.0 今天也只有 175/162/178 ops/s（基线记的是 188）**，v0.1.5 为 162/165/168 → 基线本身在今天的机器上复现不出来（-7%），v0.1.5/v0.1.0 同机比值 0.94x，落在同码噪声带（p05 0.85x）内。原始记录：`benchmarks/results/noise_analysis_ab_durable_delete.txt`。
+- 关键对照：**同一宿主机、同一时刻的 PicoDB/LiteDB 归一化比值**（下表）。比值对机器频率/后台负载不敏感，是这里可信的信号；绝对吞吐不是。
+
+| 场景 | 基线时 PicoDB JIT / LiteDB JIT | v0.1.5 复跑（两次中位） | 判定 |
+|---|---|---|---|
+| insert_batch | 1.087x | 1.231x | 更好 |
+| single_insert | 1.084x | 1.195x | 更好 |
+| point_get | 1.564x | 1.853x | 更好 |
+| range | 1.477x | 1.511x | 更好 |
+| orderby_skip | 1.112x | 1.233x | 更好 |
+| scan_count | 0.753x | 0.770x | 更好 |
+| update | 0.903x | 0.966x | 更好 |
+| upsert | 0.880x | 0.927x | 更好 |
+| delete | 1.059x | 1.085x | 更好 |
+
+- 结论：PicoDB/LiteDB 归一化比值 **9/9 项** 与基线持平或更好（无一项变差超 2%）；唯一两轮都越界的 PicoDB 单元格经 A/B 对照证实是基线不可复现（同码 v0.1.0 今天也低 7%）而非 v0.1.5 回归 → **未发现 v0.1.1–v0.1.5 引入的性能回归**。门禁本身在这个机器上不可靠（阈值 ≤ 同码噪声），不能拿一次超阈值的输出判 PicoDB 回归。
+- **未改 baseline.json**（保持 v0.1.0 原始基线可追溯）。是否把基线更新为 v0.1.5 + 放宽阈值/改用归一化指标，是门禁设计的决定，留给后续；本轮只补数据与判定。
 
 ## 附：复现命令
 ```bash
@@ -192,9 +223,3 @@ python3 benchmarks/generate_report.py
 ```
 
 原始数据目录：`benchmarks/results/raw/`；增量汇总与每次进程 RSS/命令行：`benchmarks/results/summary.json`；每次进程 stdout/stderr 与 `/usr/bin/time -l` 输出：`benchmarks/results/logs/`。
-
----
-
-## 附：v0.1.1 门面修复对基准的影响
-
-v0.1.1 修复了审阅发现的门面缺陷（`PicoFileStorage.Delete` 分块键、`PicoQuery` 字面量精度、`PicoFind.Count/Any` 分页、`PicoQuery.And/Or` 参数隔离、`Query.BetweenValues/InValues` 命名消歧），全部改动位于 Facade 层，**不涉及引擎、表达式求值热路径**；基准 harness 使用的 `Query.Gt/Gte/Lt/Lte/Eq/NotEq/InValues/BetweenValues` 与 `Find().OrderBy().Skip().Take()` 语义不变，因此本报告上表数值仍然有效，未重新跑基准（仅在 v0.1.1 回归测试与三平台 AOT smoke 中复验正确性）。

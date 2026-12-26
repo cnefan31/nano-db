@@ -60,6 +60,9 @@ ALL_SCENARIOS = [
     "orderby_skip", "scan_count", "update", "upsert", "delete"
 ]
 WRITE_SCENARIOS = ["insert_batch", "single_insert", "update", "upsert", "delete"]
+# durable run plan: the five write scenarios plus point_get, which the report documents as the durable read
+# reference. The v0.1.0 baseline (150 cells) was recorded with this list, so it must stay in sync with it.
+DURABLE_SCENARIOS = WRITE_SCENARIOS + ["point_get"]
 
 
 def build_cmd(mode, kind, durability, scenario, out_path, extra):
@@ -138,10 +141,10 @@ def main():
     summary["environment"] = env_info
 
     # Reuse published binaries (built with 0 IL warnings for AOT)
-    total = sum(len(ALL_SCENARIOS if sc == "all" else (WRITE_SCENARIOS if sc == "writes" else sc)) for _, _, _, sc in RUN_PLAN)
+    total = sum(len(ALL_SCENARIOS if sc == "all" else (DURABLE_SCENARIOS if sc == "writes" else sc)) for _, _, _, sc in RUN_PLAN)
     done = 0
     for mode, kind, durability, sc_spec in RUN_PLAN:
-        scenarios = ALL_SCENARIOS if sc_spec == "all" else (WRITE_SCENARIOS if sc_spec == "writes" else sc_spec)
+        scenarios = ALL_SCENARIOS if sc_spec == "all" else (DURABLE_SCENARIOS if sc_spec == "writes" else sc_spec)
         for sc in scenarios:
             done += 1
             tag = f"{mode}_{kind}__{durability}__{sc}"
@@ -253,7 +256,9 @@ def main():
         total_b = 0
         main_bin = 0
         for root, dirs, files in os.walk(pdir):
-            if root.endswith(".dSYM"):
+            # skip the dSYM bundle at any depth (root.endswith(".dSYM") alone missed ...dSYM/Contents/...)
+            dirs[:] = [d for d in dirs if not d.endswith(".dSYM")]
+            if ".dSYM" in root.split(os.sep):
                 continue
             for fn in files:
                 fp = os.path.join(root, fn)

@@ -10,10 +10,10 @@
   "gc_server": false,
   "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/PicoDB.Comparison.dll --mode sqlite-poco --durability durable --count 10000 --scenario insert_batch --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-poco_jit__durable__insert_batch.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true",
   "processor_count": 10,
-  "process_working_set_before_bytes": 33619968,
+  "process_working_set_before_bytes": 33603584,
   "mapping": "manual POCO mapping (SqliteCommand parameters + SqlDataReader to SqlUser)",
   "durability_settings": "PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; each write op committed in its own transaction (auto-commit per statement/tx). Note: synchronous=FULL fsyncs WAL on each commit.",
-  "startup_open_and_first_op_ms": 94.305417,
+  "startup_open_and_first_op_ms": 79.760959,
   "scenarios": {
     "insert_batch": {
       "scenario": "insert_batch",
@@ -24,18 +24,18 @@
       "units": "documents/sec",
       "inserted_docs": 10000,
       "iterations": 10000,
-      "elapsed_sec": 0.049889833,
-      "ops_per_sec": 200441.64108546925,
-      "p50_ms": 3.479521,
-      "p95_ms": 11.402284,
-      "p99_ms": 14.745124,
-      "min_ms": 3.360959,
-      "max_ms": 15.580834,
-      "mean_ms": 4.972083500000001,
+      "elapsed_sec": 0.046080541,
+      "ops_per_sec": 217011.34107778812,
+      "p50_ms": 3.301125,
+      "p95_ms": 10.337035,
+      "p99_ms": 13.408241,
+      "min_ms": 3.118125,
+      "max_ms": 14.176042,
+      "mean_ms": 4.5913999,
       "alloc_bytes_total": 8808672,
       "alloc_bytes_per_op": 880.8672,
       "latency_sample_unit": "batch (1000 docs in one SQLite tx per latency sample)",
-      "docs_per_second": 200441.64108546925,
+      "docs_per_second": 217011.34107778812,
       "db_size_after_import": {
         "data_file_bytes": 4096,
         "wal_or_log_file_bytes": 1726312,
@@ -44,6 +44,6 @@
     }
   },
   "success": true,
-  "process_peak_working_set_bytes": 62095360,
+  "process_peak_working_set_bytes": 61915136,
   "peak_rss_bytes_note": "Environment.WorkingSet at exit (peak RSS also collected by macOS runner via Mach/task_info or /usr/bin/time -l)"
 }

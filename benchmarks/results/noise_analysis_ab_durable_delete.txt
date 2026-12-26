@@ -1,0 +1,5 @@
+A/B interleaved: picodb-poco durable delete AOT, 10k docs, 3 alternating rounds
+baseline.json (recorded 2026-12-23, v0.1.0): 188 ops/s, p95 6.420 ms
+today v0.1.0 binary (worktree d1d4abb): 175 / 162 / 178 ops/s  (median 175)
+today v0.1.5 binary (HEAD):            162 / 165 / 168 ops/s  (median 165)
+verdict: baseline is not reproducible with the SAME v0.1.0 binary today (175 vs 188, -7%); v0.1.5 vs v0.1.0 today = 0.94x, inside the measured same-code noise band (p05 0.85x). Not treated as a regression.

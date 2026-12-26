@@ -2,25 +2,25 @@ CMD: /usr/bin/time -l dotnet exec /Users/cnefan31/development/nano-db/benchmarks
 CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit
 EXIT: 0
 --- STDOUT ---
-[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-picodb-poco-balanced-single_insert-630f5e5724a747c09673e49dd5462192.db
+[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-picodb-poco-balanced-single_insert-36c4b8b177df4aa0ac683cd3dc78894f.db
 RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/picodb-poco_jit__balanced__single_insert.json
 
 --- STDERR ---
-        1.86 real         1.26 user         0.57 sys
-            76152832  maximum resident set size
+        1.69 real         1.14 user         0.51 sys
+            75431936  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                6345  page reclaims
+                6306  page reclaims
                    1  page faults
                    0  swaps
                    0  block input operations
                    0  block output operations
                    0  messages sent
                    0  messages received
-                   1  signals received
+                   0  signals received
                  338  voluntary context switches
-                1565  involuntary context switches
-         14744913904  instructions retired
-          5638590846  cycles elapsed
-            59754176  peak memory footprint
+                 917  involuntary context switches
+         14787134581  instructions retired
+          5245254929  cycles elapsed
+            58984064  peak memory footprint

@@ -2,25 +2,25 @@ CMD: /usr/bin/time -l /Users/cnefan31/development/nano-db/benchmarks/results/pub
 CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot
 EXIT: 0
 --- STDOUT ---
-[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-picodb-poco-balanced-single_insert-e0a0a7f5190c40a5a3084790e6b3ce59.db
+[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-picodb-poco-balanced-single_insert-5f9d34f2078e470bbd456a1b9cbcb82a.db
 RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/picodb-poco_aot__balanced__single_insert.json
 
 --- STDERR ---
-        1.59 real         0.54 user         0.57 sys
-            32161792  maximum resident set size
+        1.41 real         0.48 user         0.51 sys
+            31997952  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                2566  page reclaims
-                  21  page faults
+                2556  page reclaims
+                  20  page faults
                    0  swaps
                    0  block input operations
                    0  block output operations
                    0  messages sent
                    0  messages received
                    0  signals received
-                 348  voluntary context switches
-                 551  involuntary context switches
-         10081935901  instructions retired
-          3447598189  cycles elapsed
-            27362304  peak memory footprint
+                 336  voluntary context switches
+                 136  involuntary context switches
+         10482432581  instructions retired
+          3192255860  cycles elapsed
+            27083648  peak memory footprint

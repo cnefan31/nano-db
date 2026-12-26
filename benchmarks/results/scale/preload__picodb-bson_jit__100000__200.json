@@ -1,0 +1,25 @@
+{
+  "mode": "picodb-bson",
+  "scenario": "preload",
+  "count_requested": 100000,
+  "docsize_requested": 200,
+  "seed": 42,
+  "runtime_mode": "jit",
+  "framework": ".NET 10.0.15",
+  "gc_server": false,
+  "processor_count": 10,
+  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/scale-jit/PicoDB.ScaleBench.dll --mode picodb-bson --scenario preload --count 100000 --docsize 200 --dbpath /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs/picodb-bson_jit_100000_200.db --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs --out /Users/cnefan31/development/nano-db/benchmarks/results/scale/preload__picodb-bson_jit__100000__200.json",
+  "preload": {
+    "imported_docs": 100000,
+    "import_sec": 2.258712375,
+    "import_docs_per_sec": 44273.01196328727,
+    "bson_doc_bytes_probe": 200,
+    "db_size": {
+      "data_file_bytes": 45948928,
+      "wal_or_log_bytes": 0,
+      "total_bytes": 45948928
+    }
+  },
+  "success": true,
+  "elapsed_sec": 2.29977525
+}

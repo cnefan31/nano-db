@@ -1,0 +1,25 @@
+CMD: /usr/bin/time -l dotnet exec /Users/cnefan31/development/nano-db/benchmarks/results/publish/scale-jit/PicoDB.ScaleBench.dll --mode sqlite-poco --scenario all_reads --count 100000 --docsize 8192 --dbpath /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs/sqlite-poco_jit_100000_8192.db --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs --out /Users/cnefan31/development/nano-db/benchmarks/results/scale/reads__sqlite-poco_jit__100000__8192.json
+CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/scale-jit
+EXIT: 0
+--- STDOUT ---
+RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/scale/reads__sqlite-poco_jit__100000__8192.json
+
+--- STDERR ---
+        0.21 real         0.11 user         0.06 sys
+            52871168  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                4912  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                1776  voluntary context switches
+                 123  involuntary context switches
+          1528152508  instructions retired
+           574260569  cycles elapsed
+            33916480  peak memory footprint

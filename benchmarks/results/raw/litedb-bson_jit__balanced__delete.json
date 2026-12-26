@@ -13,31 +13,31 @@
   "process_working_set_before_bytes": 33816576,
   "mapping": "bson-only",
   "durability_settings": "LiteDB/PicoDB default: CHECKPOINT=1000 pages auto-checkpoint, WAL pages stream.Write buffered in OS page cache without per-commit fsync (DiskService.WriteLogDisk).",
-  "startup_open_and_first_op_ms": 456.002,
+  "startup_open_and_first_op_ms": 465.037417,
   "scenarios": {
     "delete": {
       "scenario": "delete",
       "effective_write_ops": 10000,
       "ops_note": "Exact `iterations` reported per scenario: balanced point_get/range=2,000 ops, orderby_skip=500, scan_count=100 (with 200 warmup ops excluded from reported throughput/counts). Durable single-op writes capped at 500 ops (insert_batch=10,000 docs in 10x1000 tx+checkpoint).",
       "indexes": "Age ($.Age), Name ($.Name)",
-      "import_ms_preload_10000": 371.684959,
-      "cold_first_point_get_ms_after_preload": 13.597167,
+      "import_ms_preload_10000": 373.626292,
+      "cold_first_point_get_ms_after_preload": 14.873959,
       "db_size_after_import": {
         "data_file_bytes": 3088384,
         "wal_or_log_file_bytes": 0,
         "total_bytes": 3088384
       },
       "iterations": 10000,
-      "elapsed_sec": 1.50889975,
-      "ops_per_sec": 6627.345521132202,
-      "p50_ms": 0.06825,
-      "p95_ms": 0.117795,
-      "p99_ms": 0.416138,
-      "min_ms": 0.033125,
-      "max_ms": 14.494875,
-      "mean_ms": 0.15086826690000024,
-      "alloc_bytes_total": 374411024,
-      "alloc_bytes_per_op": 37441.1024,
+      "elapsed_sec": 1.536660792,
+      "ops_per_sec": 6507.617069467079,
+      "p50_ms": 0.07,
+      "p95_ms": 0.132299,
+      "p99_ms": 0.428713,
+      "min_ms": 0.035458,
+      "max_ms": 15.8535,
+      "mean_ms": 0.1536407035,
+      "alloc_bytes_total": 374316112,
+      "alloc_bytes_per_op": 37431.6112,
       "latency_sample_unit": "ops",
       "db_size_after_scenario": {
         "data_file_bytes": 3088384,
@@ -47,6 +47,6 @@
     }
   },
   "success": true,
-  "process_peak_working_set_bytes": 85917696,
+  "process_peak_working_set_bytes": 86065152,
   "peak_rss_bytes_note": "Environment.WorkingSet at exit (peak RSS also collected by macOS runner via Mach/task_info or /usr/bin/time -l)"
 }

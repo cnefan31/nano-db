@@ -1,0 +1,66 @@
+{
+  "mode": "picodb-poco",
+  "scenario": "concurrency",
+  "count_requested": 100000,
+  "docsize_requested": 200,
+  "seed": 42,
+  "runtime_mode": "jit",
+  "framework": ".NET 10.0.15",
+  "gc_server": false,
+  "processor_count": 10,
+  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/scale-jit/PicoDB.ScaleBench.dll --mode picodb-poco --scenario concurrency --count 100000 --docsize 200 --readers 8 --seconds 5 --dbpath /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs/conc_picodb-poco_jit_8.db --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs --out /Users/cnefan31/development/nano-db/benchmarks/results/scale/conc__picodb-poco_jit__readers8.json",
+  "concurrency": {
+    "readers": 8,
+    "seconds": 5,
+    "mode": "picodb-poco",
+    "elapsed_sec": 5.1063601,
+    "writer_ops": 11663,
+    "writer_ops_per_sec": 2284.0144000028513,
+    "writer_errors": 0,
+    "reader_ops_total": 8000,
+    "reader_ops_per_sec": 1566.6736860175608,
+    "reader_errors": 0,
+    "reader_p50_ms": 0.106729,
+    "reader_p95_ms": 10.702631,
+    "reader_p99_ms": 50.314648,
+    "per_reader_ops_per_sec": [
+      195.8342107521951,
+      195.8342107521951,
+      195.8342107521951,
+      195.8342107521951,
+      195.8342107521951,
+      195.8342107521951,
+      195.8342107521951,
+      195.8342107521951
+    ],
+    "reader_by_kind": {
+      "point_get": {
+        "ops_total": 4800,
+        "ms_total": 548.58,
+        "ops_per_sec": 940.0042116105365,
+        "avg_ms": 0.1143
+      },
+      "range_take20": {
+        "ops_total": 2400,
+        "ms_total": 5403.66,
+        "ops_per_sec": 470.00210580526823,
+        "avg_ms": 2.2515
+      },
+      "orderby_skip_take20": {
+        "ops_total": 720,
+        "ms_total": 7546.44,
+        "ops_per_sec": 141.00063174158046,
+        "avg_ms": 10.4812
+      },
+      "count": {
+        "ops_total": 80,
+        "ms_total": 27262.69,
+        "ops_per_sec": 15.666736860175607,
+        "avg_ms": 340.7836
+      }
+    },
+    "final_count": 111663
+  },
+  "success": true,
+  "elapsed_sec": 5.820633125
+}

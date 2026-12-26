@@ -2,25 +2,25 @@ CMD: /usr/bin/time -l /Users/cnefan31/development/nano-db/benchmarks/results/pub
 CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot
 EXIT: 0
 --- STDOUT ---
-[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-picodb-bson-durable-upsert-41b5f1c7f970458491f0bbfbfd039036.db
+[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-picodb-bson-durable-upsert-e086dda891a6418aa4396741483020ed.db
 RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/picodb-bson_aot__durable__upsert.json
 
 --- STDERR ---
-        3.16 real         0.48 user         0.39 sys
-            28622848  maximum resident set size
+        3.34 real         0.51 user         0.47 sys
+            28606464  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                2394  page reclaims
-                  18  page faults
+                2390  page reclaims
+                  15  page faults
                    0  swaps
                    0  block input operations
                    0  block output operations
                    0  messages sent
                    0  messages received
                    0  signals received
-                1806  voluntary context switches
-                1618  involuntary context switches
-          3892447693  instructions retired
-          1409309401  cycles elapsed
-            23855936  peak memory footprint
+                1868  voluntary context switches
+                1196  involuntary context switches
+          3891329056  instructions retired
+          1509822576  cycles elapsed
+            23806848  peak memory footprint

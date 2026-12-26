@@ -10,10 +10,10 @@
   "gc_server": false,
   "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/PicoDB.Comparison.dll --mode litedb-bson --durability durable --count 10000 --scenario single_insert --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/litedb-bson_jit__durable__single_insert.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true",
   "processor_count": 10,
-  "process_working_set_before_bytes": 33669120,
+  "process_working_set_before_bytes": 33554432,
   "mapping": "bson-only",
   "durability_settings": "LiteDB/PicoDB: Pragma(CHECKPOINT, 0) + explicit BeginTrans/op/Commit + Checkpoint() per write op (per batch of 1000 for insert_batch). Engine fact verified from source: WAL pages written via stream.Write without fsync (DiskService.WriteLogDisk lines 167-208); FileStream.Flush(true) (fsync) happens in WriteDataDisk (DiskService.cs:305) triggered by Checkpoint().",
-  "startup_open_and_first_op_ms": -4249152.012583,
+  "startup_open_and_first_op_ms": -79918674.646166,
   "scenarios": {
     "single_insert": {
       "scenario": "single_insert",
@@ -21,16 +21,16 @@
       "ops_note": "Durable single_insert limited to 1,000 ops (~5ms/checkpoint).",
       "indexes": "Age ($.Age), Name ($.Name)",
       "iterations": 500,
-      "elapsed_sec": 2.49983875,
-      "ops_per_sec": 200.01290083210367,
-      "p50_ms": 5.051813,
-      "p95_ms": 6.110121,
-      "p99_ms": 8.764048,
-      "min_ms": 3.493875,
-      "max_ms": 10.008209,
-      "mean_ms": 4.999297117999999,
-      "alloc_bytes_total": 23686872,
-      "alloc_bytes_per_op": 47373.744,
+      "elapsed_sec": 2.659450916,
+      "ops_per_sec": 188.00873405553764,
+      "p50_ms": 5.120708,
+      "p95_ms": 7.212167,
+      "p99_ms": 10.447041,
+      "min_ms": 4.011042,
+      "max_ms": 19.924542,
+      "mean_ms": 5.318382024000003,
+      "alloc_bytes_total": 23674976,
+      "alloc_bytes_per_op": 47349.952,
       "latency_sample_unit": "ops",
       "db_size_after_scenario": {
         "data_file_bytes": 196608,
@@ -40,6 +40,6 @@
     }
   },
   "success": true,
-  "process_peak_working_set_bytes": 66240512,
+  "process_peak_working_set_bytes": 66289664,
   "peak_rss_bytes_note": "Environment.WorkingSet at exit (peak RSS also collected by macOS runner via Mach/task_info or /usr/bin/time -l)"
 }

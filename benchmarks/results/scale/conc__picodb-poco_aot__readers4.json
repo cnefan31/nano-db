@@ -1,0 +1,62 @@
+{
+  "mode": "picodb-poco",
+  "scenario": "concurrency",
+  "count_requested": 100000,
+  "docsize_requested": 200,
+  "seed": 42,
+  "runtime_mode": "nativeaot",
+  "framework": ".NET 10.0.15",
+  "gc_server": false,
+  "processor_count": 10,
+  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/scale-aot/PicoDB.ScaleBench.Aot --mode picodb-poco --scenario concurrency --count 100000 --docsize 200 --readers 4 --seconds 5 --dbpath /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs/conc_picodb-poco_aot_4.db --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs --out /Users/cnefan31/development/nano-db/benchmarks/results/scale/conc__picodb-poco_aot__readers4.json",
+  "concurrency": {
+    "readers": 4,
+    "seconds": 5,
+    "mode": "picodb-poco",
+    "elapsed_sec": 5.086056,
+    "writer_ops": 25499,
+    "writer_ops_per_sec": 5013.5114517024585,
+    "writer_errors": 0,
+    "reader_ops_total": 6800,
+    "reader_ops_per_sec": 1336.988818054697,
+    "reader_errors": 0,
+    "reader_p50_ms": 0.028334,
+    "reader_p95_ms": 5.609331,
+    "reader_p99_ms": 13.826769,
+    "per_reader_ops_per_sec": [
+      334.24720451367426,
+      334.24720451367426,
+      334.24720451367426,
+      334.24720451367426
+    ],
+    "reader_by_kind": {
+      "point_get": {
+        "ops_total": 4080,
+        "ms_total": 138.96,
+        "ops_per_sec": 802.1932908328182,
+        "avg_ms": 0.0341
+      },
+      "range_take20": {
+        "ops_total": 2040,
+        "ms_total": 1833.52,
+        "ops_per_sec": 401.0966454164091,
+        "avg_ms": 0.8988
+      },
+      "orderby_skip_take20": {
+        "ops_total": 612,
+        "ms_total": 3113.4,
+        "ops_per_sec": 120.32899362492273,
+        "avg_ms": 5.0873
+      },
+      "count": {
+        "ops_total": 68,
+        "ms_total": 15252.71,
+        "ops_per_sec": 13.369888180546969,
+        "avg_ms": 224.3046
+      }
+    },
+    "final_count": 125499
+  },
+  "success": true,
+  "elapsed_sec": 5.869167958
+}

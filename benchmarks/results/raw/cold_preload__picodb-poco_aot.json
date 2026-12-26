@@ -10,10 +10,10 @@
   "gc_server": false,
   "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot/PicoDB.Comparison.Aot --mode picodb-poco --durability balanced --count 10000 --scenario preload_only --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/cold_preload__picodb-poco_aot.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true --dbpath /Users/cnefan31/development/nano-db/benchmarks/results/cold_dbs/picodb-poco_aot.db",
   "processor_count": 10,
-  "process_working_set_before_bytes": 6258688,
+  "process_working_set_before_bytes": 6209536,
   "mapping": "generated (IBsonConverter<T> source-generated)",
   "durability_settings": "LiteDB/PicoDB default: CHECKPOINT=1000 pages auto-checkpoint, WAL pages stream.Write buffered in OS page cache without per-commit fsync (DiskService.WriteLogDisk).",
-  "startup_open_and_first_op_ms": 180.215417,
+  "startup_open_and_first_op_ms": 189.623875,
   "scenarios": {
     "preload_only": {
       "scenario": "preload_only",
@@ -28,6 +28,6 @@
     }
   },
   "success": true,
-  "process_peak_working_set_bytes": 25346048,
+  "process_peak_working_set_bytes": 25329664,
   "peak_rss_bytes_note": "Environment.WorkingSet at exit (peak RSS also collected by macOS runner via Mach/task_info or /usr/bin/time -l)"
 }

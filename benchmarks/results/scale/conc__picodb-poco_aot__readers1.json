@@ -1,0 +1,59 @@
+{
+  "mode": "picodb-poco",
+  "scenario": "concurrency",
+  "count_requested": 100000,
+  "docsize_requested": 200,
+  "seed": 42,
+  "runtime_mode": "nativeaot",
+  "framework": ".NET 10.0.15",
+  "gc_server": false,
+  "processor_count": 10,
+  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/scale-aot/PicoDB.ScaleBench.Aot --mode picodb-poco --scenario concurrency --count 100000 --docsize 200 --readers 1 --seconds 5 --dbpath /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs/conc_picodb-poco_aot_1.db --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs --out /Users/cnefan31/development/nano-db/benchmarks/results/scale/conc__picodb-poco_aot__readers1.json",
+  "concurrency": {
+    "readers": 1,
+    "seconds": 5,
+    "mode": "picodb-poco",
+    "elapsed_sec": 5.0003365,
+    "writer_ops": 35190,
+    "writer_ops_per_sec": 7037.526374474997,
+    "writer_errors": 0,
+    "reader_ops_total": 2100,
+    "reader_ops_per_sec": 419.97173590217375,
+    "reader_errors": 0,
+    "reader_p50_ms": 0.02075,
+    "reader_p95_ms": 3.857859,
+    "reader_p99_ms": 88.449421,
+    "per_reader_ops_per_sec": [
+      419.97173590217375
+    ],
+    "reader_by_kind": {
+      "point_get": {
+        "ops_total": 1260,
+        "ms_total": 748.7,
+        "ops_per_sec": 251.98304154130426,
+        "avg_ms": 0.5942
+      },
+      "range_take20": {
+        "ops_total": 630,
+        "ms_total": 413.52,
+        "ops_per_sec": 125.99152077065213,
+        "avg_ms": 0.6564
+      },
+      "orderby_skip_take20": {
+        "ops_total": 189,
+        "ms_total": 597.05,
+        "ops_per_sec": 37.79745623119564,
+        "avg_ms": 3.159
+      },
+      "count": {
+        "ops_total": 21,
+        "ms_total": 3240.69,
+        "ops_per_sec": 4.199717359021737,
+        "avg_ms": 154.3187
+      }
+    },
+    "final_count": 135190
+  },
+  "success": true,
+  "elapsed_sec": 5.293101333
+}

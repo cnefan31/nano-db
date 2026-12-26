@@ -13,7 +13,7 @@
   "process_working_set_before_bytes": 6258688,
   "mapping": "manual POCO mapping (SqliteCommand parameters + SqlDataReader to SqlUser)",
   "durability_settings": "PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; each write op committed in its own transaction (auto-commit per statement/tx). Note: synchronous=FULL fsyncs WAL on each commit.",
-  "startup_open_and_first_op_ms": 28.641416,
+  "startup_open_and_first_op_ms": 28.219917,
   "scenarios": {
     "point_get": {
       "scenario": "point_get",
@@ -22,29 +22,29 @@
       "sqlite_version": "3.53.4",
       "sqlite_effective_pragmas": "journal_mode=wal, synchronous=2 (0=OFF,1=NORMAL,2=FULL)",
       "units": "ops/sec",
-      "import_ms_preload_10000": 25.247834,
+      "import_ms_preload_10000": 24.600833,
       "indexes": "idx_users_age (age), idx_users_name (name); PK on id INTEGER PRIMARY KEY",
-      "cold_first_point_get_ms_after_preload": 0.048625,
+      "cold_first_point_get_ms_after_preload": 0.03175,
       "db_size_after_import": {
         "data_file_bytes": 4096,
         "wal_or_log_file_bytes": 1726312,
         "total_bytes": 1730408
       },
       "iterations": 2000,
-      "elapsed_sec": 0.009816416,
-      "ops_per_sec": 203740.34678236945,
-      "p50_ms": 0.004375,
-      "p95_ms": 0.005252,
-      "p99_ms": 0.009007,
+      "elapsed_sec": 0.00899575,
+      "ops_per_sec": 222327.2100714226,
+      "p50_ms": 0.004208,
+      "p95_ms": 0.005086,
+      "p99_ms": 0.008668,
       "min_ms": 0.003916,
-      "max_ms": 0.298708,
-      "mean_ms": 0.004890716499999968,
+      "max_ms": 0.048125,
+      "mean_ms": 0.0044801635000000315,
       "alloc_bytes_total": 2480352,
       "alloc_bytes_per_op": 1240.176,
       "latency_sample_unit": "ops"
     }
   },
   "success": true,
-  "process_peak_working_set_bytes": 16678912,
+  "process_peak_working_set_bytes": 16695296,
   "peak_rss_bytes_note": "Environment.WorkingSet at exit (peak RSS also collected by macOS runner via Mach/task_info or /usr/bin/time -l)"
 }

@@ -12,3 +12,6 @@ TestResults/
 benchmarks/results/publish/
 __pycache__/
 *.pyc
+benchmarks/results/scale/dbs/
+benchmarks/results/tmp_dbs/
+benchmarks/results/cold_dbs/

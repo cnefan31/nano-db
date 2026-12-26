@@ -2,16 +2,16 @@ CMD: /usr/bin/time -l dotnet exec /Users/cnefan31/development/nano-db/benchmarks
 CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit
 EXIT: 0
 --- STDOUT ---
-[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-picodb-bson-balanced-upsert-910097564e914c4ca1cf1fb21d8bc1df.db
+[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-picodb-bson-balanced-upsert-f93d8c53614d41828655e0c567603912.db
 RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/picodb-bson_jit__balanced__upsert.json
 
 --- STDERR ---
-        2.64 real         1.76 user         0.66 sys
-            85622784  maximum resident set size
+        2.39 real         1.65 user         0.58 sys
+            84672512  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                7207  page reclaims
+                7149  page reclaims
                    1  page faults
                    0  swaps
                    0  block input operations
@@ -19,8 +19,8 @@ RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/p
                    0  messages sent
                    0  messages received
                    0  signals received
-                 420  voluntary context switches
-                1052  involuntary context switches
-         20791904529  instructions retired
-          7504418158  cycles elapsed
-            69191296  peak memory footprint
+                 422  voluntary context switches
+                 358  involuntary context switches
+         21262902707  instructions retired
+          7127057595  cycles elapsed
+            68175360  peak memory footprint

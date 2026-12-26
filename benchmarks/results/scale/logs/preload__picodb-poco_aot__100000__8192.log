@@ -1,0 +1,25 @@
+CMD: /usr/bin/time -l /Users/cnefan31/development/nano-db/benchmarks/results/publish/scale-aot/PicoDB.ScaleBench.Aot --mode picodb-poco --scenario preload --count 100000 --docsize 8192 --dbpath /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs/picodb-poco_aot_100000_8192.db --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs --out /Users/cnefan31/development/nano-db/benchmarks/results/scale/preload__picodb-poco_aot__100000__8192.json
+CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/scale-aot
+EXIT: 0
+--- STDOUT ---
+RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/scale/preload__picodb-poco_aot__100000__8192.json
+
+--- STDERR ---
+        4.58 real         2.50 user         1.08 sys
+            83968000  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                9980  page reclaims
+                  20  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+               10462  voluntary context switches
+                1310  involuntary context switches
+         42004770125  instructions retired
+         11409654723  cycles elapsed
+            79266816  peak memory footprint

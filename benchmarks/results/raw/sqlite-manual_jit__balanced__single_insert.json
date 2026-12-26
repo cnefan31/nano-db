@@ -10,10 +10,10 @@
   "gc_server": false,
   "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/PicoDB.Comparison.dll --mode sqlite-manual --durability balanced --count 10000 --scenario single_insert --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-manual_jit__balanced__single_insert.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true",
   "processor_count": 10,
-  "process_working_set_before_bytes": 33685504,
+  "process_working_set_before_bytes": 33865728,
   "mapping": "manual prepared ADO.NET (cached SqliteCommand reused with parameter rebinding; SqlUser materialized)",
   "durability_settings": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; default per-op auto-commit (no fsync on NORMAL commit).",
-  "startup_open_and_first_op_ms": 253.67025,
+  "startup_open_and_first_op_ms": 250.17175,
   "scenarios": {
     "single_insert": {
       "scenario": "single_insert",
@@ -23,14 +23,14 @@
       "sqlite_effective_pragmas": "journal_mode=wal, synchronous=1 (0=OFF,1=NORMAL,2=FULL)",
       "units": "ops/sec",
       "iterations": 10000,
-      "elapsed_sec": 0.219906042,
-      "ops_per_sec": 45473.96655886335,
-      "p50_ms": 0.016291,
-      "p95_ms": 0.027627,
-      "p99_ms": 0.041674,
-      "min_ms": 0.015166,
-      "max_ms": 1.651583,
-      "mean_ms": 0.02080389370000028,
+      "elapsed_sec": 0.216011542,
+      "ops_per_sec": 46293.82257731395,
+      "p50_ms": 0.015791,
+      "p95_ms": 0.027833,
+      "p99_ms": 0.047125,
+      "min_ms": 0.014666,
+      "max_ms": 1.668791,
+      "mean_ms": 0.02044235780000006,
       "alloc_bytes_total": 8960904,
       "alloc_bytes_per_op": 896.0904,
       "latency_sample_unit": "ops",
@@ -42,6 +42,6 @@
     }
   },
   "success": true,
-  "process_peak_working_set_bytes": 62881792,
+  "process_peak_working_set_bytes": 62717952,
   "peak_rss_bytes_note": "Environment.WorkingSet at exit (peak RSS also collected by macOS runner via Mach/task_info or /usr/bin/time -l)"
 }

@@ -2,16 +2,16 @@ CMD: /usr/bin/time -l dotnet exec /Users/cnefan31/development/nano-db/benchmarks
 CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit
 EXIT: 0
 --- STDOUT ---
-[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-sqlite-manual-balanced-point_get-b8725479e6444a8dac1de733d88037e4.db
+[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-sqlite-manual-balanced-point_get-d7d364fe56574e4d84810fd8e2828867.db
 RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-manual_jit__balanced__point_get.json
 
 --- STDERR ---
-        0.12 real         0.10 user         0.01 sys
-            63619072  maximum resident set size
+        0.12 real         0.10 user         0.02 sys
+            63651840  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                5535  page reclaims
+                5538  page reclaims
                    1  page faults
                    0  swaps
                    0  block input operations
@@ -20,7 +20,7 @@ RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/s
                    0  messages received
                    0  signals received
                   12  voluntary context switches
-                  34  involuntary context switches
-          1101709648  instructions retired
-           390736911  cycles elapsed
-            44893696  peak memory footprint
+                 134  involuntary context switches
+          1106837840  instructions retired
+           402650932  cycles elapsed
+            44926464  peak memory footprint

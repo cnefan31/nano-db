@@ -2,7 +2,7 @@ CMD: /usr/bin/time -l /Users/cnefan31/development/nano-db/benchmarks/results/pub
 CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot
 EXIT: 0
 --- STDOUT ---
-[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-sqlite-manual-balanced-point_get-8756c9944ff94d839b740950cc6aa6cc.db
+[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-sqlite-manual-balanced-point_get-1c1f75f8843a4755992f79bde0f0ab94.db
 RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-manual_aot__balanced__point_get.json
 
 --- STDERR ---
@@ -20,7 +20,7 @@ RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/s
                    0  messages received
                    0  signals received
                    7  voluntary context switches
-                  14  involuntary context switches
-           458226273  instructions retired
-           129643555  cycles elapsed
-            11224128  peak memory footprint
+                  16  involuntary context switches
+           459404191  instructions retired
+           126093840  cycles elapsed
+            11060096  peak memory footprint

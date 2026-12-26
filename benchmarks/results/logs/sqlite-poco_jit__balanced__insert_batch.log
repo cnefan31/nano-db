@@ -2,25 +2,25 @@ CMD: /usr/bin/time -l dotnet exec /Users/cnefan31/development/nano-db/benchmarks
 CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit
 EXIT: 0
 --- STDOUT ---
-[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-sqlite-poco-balanced-insert_batch-7f7d4955c07842059c9d83b1d71bc024.db
+[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-sqlite-poco-balanced-insert_batch-8a3afcc70f6141debe74f284415826b5.db
 RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-poco_jit__balanced__insert_batch.json
 
 --- STDERR ---
-        0.12 real         0.09 user         0.01 sys
-            62259200  maximum resident set size
+        0.11 real         0.09 user         0.02 sys
+            62668800  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                5342  page reclaims
-                 111  page faults
+                5391  page reclaims
+                  88  page faults
                    0  swaps
                    0  block input operations
                    0  block output operations
                    0  messages sent
                    0  messages received
                    0  signals received
-                  13  voluntary context switches
-                  83  involuntary context switches
-           970693600  instructions retired
-           355183170  cycles elapsed
-            43484544  peak memory footprint
+                  12  voluntary context switches
+                  78  involuntary context switches
+           968779527  instructions retired
+           358645212  cycles elapsed
+            43943488  peak memory footprint

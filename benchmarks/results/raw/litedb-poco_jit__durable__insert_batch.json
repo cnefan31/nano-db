@@ -10,10 +10,10 @@
   "gc_server": false,
   "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/PicoDB.Comparison.dll --mode litedb-poco --durability durable --count 10000 --scenario insert_batch --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/litedb-poco_jit__durable__insert_batch.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true",
   "processor_count": 10,
-  "process_working_set_before_bytes": 34144256,
+  "process_working_set_before_bytes": 33488896,
   "mapping": "reflection (upstream BsonMapper)",
   "durability_settings": "LiteDB/PicoDB: Pragma(CHECKPOINT, 0) + explicit BeginTrans/op/Commit + Checkpoint() per write op (per batch of 1000 for insert_batch). Engine fact verified from source: WAL pages written via stream.Write without fsync (DiskService.WriteLogDisk lines 167-208); FileStream.Flush(true) (fsync) happens in WriteDataDisk (DiskService.cs:305) triggered by Checkpoint().",
-  "startup_open_and_first_op_ms": 699.629083,
+  "startup_open_and_first_op_ms": 702.791292,
   "scenarios": {
     "insert_batch": {
       "scenario": "insert_batch",
@@ -22,18 +22,18 @@
       "indexes": "Age ($.Age), Name ($.Name)",
       "inserted_docs": 10000,
       "iterations": 10000,
-      "elapsed_sec": 0.617586958,
-      "ops_per_sec": 16192.051775808388,
-      "p50_ms": 58.424209,
-      "p95_ms": 78.824412,
-      "p99_ms": 81.754782,
-      "min_ms": 51.441167,
-      "max_ms": 82.487375,
-      "mean_ms": 61.74432090000001,
+      "elapsed_sec": 0.624233625,
+      "ops_per_sec": 16019.643286598026,
+      "p50_ms": 55.394146,
+      "p95_ms": 91.103612,
+      "p99_ms": 101.600522,
+      "min_ms": 49.558,
+      "max_ms": 104.22475,
+      "mean_ms": 62.408429199999986,
       "alloc_bytes_total": 405589728,
       "alloc_bytes_per_op": 40558.9728,
       "latency_sample_unit": "batch (1000 docs per latency sample)",
-      "docs_per_second": 16192.051775808388,
+      "docs_per_second": 16019.643286598026,
       "units": "documents/sec",
       "db_size_after_import": {
         "data_file_bytes": 3088384,
@@ -43,6 +43,6 @@
     }
   },
   "success": true,
-  "process_peak_working_set_bytes": 64618496,
+  "process_peak_working_set_bytes": 64487424,
   "peak_rss_bytes_note": "Environment.WorkingSet at exit (peak RSS also collected by macOS runner via Mach/task_info or /usr/bin/time -l)"
 }

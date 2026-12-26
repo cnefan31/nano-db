@@ -10,10 +10,10 @@
   "gc_server": false,
   "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/PicoDB.Comparison.dll --mode sqlite-manual --durability balanced --count 10000 --scenario preload_only --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/cold_preload__sqlite-manual_jit.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true --dbpath /Users/cnefan31/development/nano-db/benchmarks/results/cold_dbs/sqlite-manual_jit.db",
   "processor_count": 10,
-  "process_working_set_before_bytes": 33751040,
+  "process_working_set_before_bytes": 33570816,
   "mapping": "manual prepared ADO.NET (cached SqliteCommand reused with parameter rebinding; SqlUser materialized)",
   "durability_settings": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; default per-op auto-commit (no fsync on NORMAL commit).",
-  "startup_open_and_first_op_ms": 91.356916,
+  "startup_open_and_first_op_ms": 84.888625,
   "scenarios": {
     "preload_only": {
       "scenario": "preload_only",
@@ -28,6 +28,6 @@
     }
   },
   "success": true,
-  "process_peak_working_set_bytes": 68960256,
+  "process_peak_working_set_bytes": 68747264,
   "peak_rss_bytes_note": "Environment.WorkingSet at exit (peak RSS also collected by macOS runner via Mach/task_info or /usr/bin/time -l)"
 }

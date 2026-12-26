@@ -1,0 +1,62 @@
+{
+  "mode": "picodb-bson",
+  "scenario": "concurrency",
+  "count_requested": 100000,
+  "docsize_requested": 200,
+  "seed": 42,
+  "runtime_mode": "jit",
+  "framework": ".NET 10.0.15",
+  "gc_server": false,
+  "processor_count": 10,
+  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/scale-jit/PicoDB.ScaleBench.dll --mode picodb-bson --scenario concurrency --count 100000 --docsize 200 --readers 4 --seconds 5 --dbpath /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs/conc_picodb-bson_jit_4.db --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs --out /Users/cnefan31/development/nano-db/benchmarks/results/scale/conc__picodb-bson_jit__readers4.json",
+  "concurrency": {
+    "readers": 4,
+    "seconds": 5,
+    "mode": "picodb-bson",
+    "elapsed_sec": 5.0008073,
+    "writer_ops": 14913,
+    "writer_ops_per_sec": 2982.1185071458362,
+    "writer_errors": 0,
+    "reader_ops_total": 7119,
+    "reader_ops_per_sec": 1423.5701503635223,
+    "reader_errors": 0,
+    "reader_p50_ms": 0.037125,
+    "reader_p95_ms": 5.227654,
+    "reader_p99_ms": 110.020932,
+    "per_reader_ops_per_sec": [
+      356.3424649456099,
+      355.94252951918384,
+      354.9426909531187,
+      356.3424649456099
+    ],
+    "reader_by_kind": {
+      "point_get": {
+        "ops_total": 4320,
+        "ms_total": 754.47,
+        "ops_per_sec": 863.8605210802664,
+        "avg_ms": 0.1746
+      },
+      "range_take20": {
+        "ops_total": 2119,
+        "ms_total": 1922.47,
+        "ops_per_sec": 423.7315842983992,
+        "avg_ms": 0.9073
+      },
+      "orderby_skip_take20": {
+        "ops_total": 612,
+        "ms_total": 3083.4,
+        "ops_per_sec": 122.38024048637106,
+        "avg_ms": 5.0382
+      },
+      "count": {
+        "ops_total": 68,
+        "ms_total": 14235.42,
+        "ops_per_sec": 13.597804498485674,
+        "avg_ms": 209.3444
+      }
+    },
+    "final_count": 114913
+  },
+  "success": true,
+  "elapsed_sec": 7.059337958
+}

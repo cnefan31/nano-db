@@ -1,0 +1,2067 @@
+{
+  "description": "Scale / document-size / concurrency benchmark (design 10.3/10.4 gaps): independent processes",
+  "runner": "benchmarks/run_scale.py",
+  "seed": 42,
+  "generated_at_utc": "2026-12-26T10:22:52Z",
+  "scale": {
+    "picodb-poco_jit__100000__200": {
+      "mode": "picodb-poco",
+      "execution": "jit",
+      "count": 100000,
+      "docsize_requested": 200,
+      "preload_exit": 0,
+      "preload_wall_sec": 2.196,
+      "preload_peak_rss_bytes": 131104768,
+      "preload": {
+        "imported_docs": 100000,
+        "import_sec": 2.128956916,
+        "import_docs_per_sec": 46971.359189309216,
+        "bson_doc_bytes_probe": 200,
+        "db_size": {
+          "data_file_bytes": 45948928,
+          "wal_or_log_bytes": 0,
+          "total_bytes": 45948928
+        }
+      },
+      "bson_doc_bytes": 200,
+      "reads_exit": 0,
+      "reads_wall_sec": 7.92,
+      "reads_peak_rss_bytes": 146292736,
+      "scenarios": {
+        "point_get": {
+          "iterations": 2000,
+          "elapsed_sec": 0.111245083,
+          "ops_per_sec": 17978.322691349873,
+          "p50_ms": 0.047625,
+          "p95_ms": 0.059504,
+          "p99_ms": 0.078608,
+          "mean_ms": 0.055564,
+          "min_ms": 0.033583,
+          "max_ms": 8.1275,
+          "alloc_bytes_per_op": 46443.268,
+          "latency_sample_unit": "ops"
+        },
+        "range": {
+          "iterations": 500,
+          "elapsed_sec": 0.401461708,
+          "ops_per_sec": 1245.4487938361485,
+          "p50_ms": 0.790146,
+          "p95_ms": 1.18497,
+          "p99_ms": 1.655765,
+          "mean_ms": 0.802867,
+          "min_ms": 0.27625,
+          "max_ms": 2.900792,
+          "alloc_bytes_per_op": 693781.072,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "Age > x LIMIT 50"
+        },
+        "orderby_skip": {
+          "iterations": 100,
+          "elapsed_sec": 3.21499025,
+          "ops_per_sec": 31.104293395602056,
+          "p50_ms": 29.200021,
+          "p95_ms": 70.652064,
+          "p99_ms": 71.572149,
+          "mean_ms": 32.14972,
+          "min_ms": 0.356334,
+          "max_ms": 73.274084,
+          "alloc_bytes_per_op": 109756721.2,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "OrderBy(Name).Skip(n).Take(50)"
+        },
+        "scan_count": {
+          "iterations": 30,
+          "elapsed_sec": 2.12295025,
+          "ops_per_sec": 14.131277923257974,
+          "p50_ms": 70.613708,
+          "p95_ms": 72.399527,
+          "p99_ms": 73.869098,
+          "mean_ms": 70.764775,
+          "min_ms": 68.00725,
+          "max_ms": 74.4465,
+          "alloc_bytes_per_op": 243506151.46666667,
+          "latency_sample_unit": "ops"
+        },
+        "update": {
+          "iterations": 1000,
+          "elapsed_sec": 0.322479333,
+          "ops_per_sec": 3100.9739157454783,
+          "p50_ms": 0.126229,
+          "p95_ms": 0.248481,
+          "p99_ms": 3.141444,
+          "mean_ms": 0.322444,
+          "min_ms": 0.079083,
+          "max_ms": 21.183,
+          "alloc_bytes_per_op": 114489.024,
+          "latency_sample_unit": "ops",
+          "iterations_note": "find by id + modify Age + Update"
+        }
+      },
+      "success": true
+    },
+    "picodb-poco_jit__1000000__200": {
+      "mode": "picodb-poco",
+      "execution": "jit",
+      "count": 1000000,
+      "docsize_requested": 200,
+      "preload_exit": 0,
+      "preload_wall_sec": 21.298,
+      "preload_peak_rss_bytes": 621936640,
+      "preload": {
+        "imported_docs": 1000000,
+        "import_sec": 20.685041,
+        "import_docs_per_sec": 48344.11495727758,
+        "bson_doc_bytes_probe": 200,
+        "db_size": {
+          "data_file_bytes": 460275712,
+          "wal_or_log_bytes": 0,
+          "total_bytes": 460275712
+        }
+      },
+      "bson_doc_bytes": 200,
+      "reads_exit": 0,
+      "reads_wall_sec": 16.759,
+      "reads_peak_rss_bytes": 600801280,
+      "scenarios": {
+        "point_get": {
+          "iterations": 2000,
+          "elapsed_sec": 0.168279042,
+          "ops_per_sec": 11885.02130883298,
+          "p50_ms": 0.067146,
+          "p95_ms": 0.089311,
+          "p99_ms": 0.461127,
+          "mean_ms": 0.084065,
+          "min_ms": 0.040083,
+          "max_ms": 8.567791,
+          "alloc_bytes_per_op": 55708.796,
+          "latency_sample_unit": "ops"
+        },
+        "range": {
+          "iterations": 200,
+          "elapsed_sec": 0.849964083,
+          "ops_per_sec": 235.30406048934188,
+          "p50_ms": 3.900354,
+          "p95_ms": 9.278416,
+          "p99_ms": 10.226055,
+          "mean_ms": 4.249697,
+          "min_ms": 0.141708,
+          "max_ms": 11.374917,
+          "alloc_bytes_per_op": 5189165.4,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "Age > x LIMIT 50"
+        },
+        "orderby_skip": {
+          "iterations": 20,
+          "elapsed_sec": 8.269064458,
+          "ops_per_sec": 2.418653295252859,
+          "p50_ms": 488.499396,
+          "p95_ms": 680.599542,
+          "p99_ms": 685.839742,
+          "mean_ms": 413.452835,
+          "min_ms": 12.704708,
+          "max_ms": 687.149792,
+          "alloc_bytes_per_op": 1414926389.6,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "OrderBy(Name).Skip(n).Take(50)"
+        },
+        "scan_count": {
+          "iterations": 5,
+          "elapsed_sec": 3.567217667,
+          "ops_per_sec": 1.4016526230665811,
+          "p50_ms": 710.846375,
+          "p95_ms": 719.205133,
+          "p99_ms": 719.810827,
+          "mean_ms": 713.4433,
+          "min_ms": 709.4085,
+          "max_ms": 719.96225,
+          "alloc_bytes_per_op": 2431385628.8,
+          "latency_sample_unit": "ops"
+        },
+        "update": {
+          "iterations": 200,
+          "elapsed_sec": 0.082513125,
+          "ops_per_sec": 2423.85681065891,
+          "p50_ms": 0.165292,
+          "p95_ms": 0.27592,
+          "p99_ms": 3.088454,
+          "mean_ms": 0.412518,
+          "min_ms": 0.090958,
+          "max_ms": 24.804208,
+          "alloc_bytes_per_op": 153472.8,
+          "latency_sample_unit": "ops",
+          "iterations_note": "find by id + modify Age + Update"
+        }
+      },
+      "success": true
+    },
+    "picodb-poco_aot__100000__200": {
+      "mode": "picodb-poco",
+      "execution": "aot",
+      "count": 100000,
+      "docsize_requested": 200,
+      "preload_exit": 0,
+      "preload_wall_sec": 2.151,
+      "preload_peak_rss_bytes": 81510400,
+      "preload": {
+        "imported_docs": 100000,
+        "import_sec": 2.114836167,
+        "import_docs_per_sec": 47284.986686157805,
+        "bson_doc_bytes_probe": 200,
+        "db_size": {
+          "data_file_bytes": 45948928,
+          "wal_or_log_bytes": 0,
+          "total_bytes": 45948928
+        }
+      },
+      "bson_doc_bytes": 200,
+      "reads_exit": 0,
+      "reads_wall_sec": 9.601,
+      "reads_peak_rss_bytes": 104071168,
+      "scenarios": {
+        "point_get": {
+          "iterations": 2000,
+          "elapsed_sec": 0.037648584,
+          "ops_per_sec": 53122.84786062605,
+          "p50_ms": 0.016208,
+          "p95_ms": 0.023836,
+          "p99_ms": 0.038238,
+          "mean_ms": 0.018807,
+          "min_ms": 0.010833,
+          "max_ms": 0.884375,
+          "alloc_bytes_per_op": 46147.196,
+          "latency_sample_unit": "ops"
+        },
+        "range": {
+          "iterations": 500,
+          "elapsed_sec": 0.129245,
+          "ops_per_sec": 3868.621610120314,
+          "p50_ms": 0.253375,
+          "p95_ms": 0.401094,
+          "p99_ms": 0.482337,
+          "mean_ms": 0.258472,
+          "min_ms": 0.10025,
+          "max_ms": 1.11325,
+          "alloc_bytes_per_op": 679812.688,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "Age > x LIMIT 50"
+        },
+        "orderby_skip": {
+          "iterations": 100,
+          "elapsed_sec": 4.369004458,
+          "ops_per_sec": 22.888509490278025,
+          "p50_ms": 39.99475,
+          "p95_ms": 93.7378,
+          "p99_ms": 95.403111,
+          "mean_ms": 43.689989,
+          "min_ms": 0.494041,
+          "max_ms": 99.007,
+          "alloc_bytes_per_op": 109820608.08,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "OrderBy(Name).Skip(n).Take(50)"
+        },
+        "scan_count": {
+          "iterations": 30,
+          "elapsed_sec": 2.900595375,
+          "ops_per_sec": 10.342704211200088,
+          "p50_ms": 96.101084,
+          "p95_ms": 99.755735,
+          "p99_ms": 100.816238,
+          "mean_ms": 96.68646,
+          "min_ms": 94.123916,
+          "max_ms": 101.242791,
+          "alloc_bytes_per_op": 243644490.13333333,
+          "latency_sample_unit": "ops"
+        },
+        "update": {
+          "iterations": 1000,
+          "elapsed_sec": 0.307776875,
+          "ops_per_sec": 3249.107003247076,
+          "p50_ms": 0.124542,
+          "p95_ms": 0.195927,
+          "p99_ms": 0.939237,
+          "mean_ms": 0.307758,
+          "min_ms": 0.074666,
+          "max_ms": 18.576541,
+          "alloc_bytes_per_op": 113988.272,
+          "latency_sample_unit": "ops",
+          "iterations_note": "find by id + modify Age + Update"
+        }
+      },
+      "success": true
+    },
+    "picodb-poco_aot__1000000__200": {
+      "mode": "picodb-poco",
+      "execution": "aot",
+      "count": 1000000,
+      "docsize_requested": 200,
+      "preload_exit": 0,
+      "preload_wall_sec": 28.003,
+      "preload_peak_rss_bytes": 568721408,
+      "preload": {
+        "imported_docs": 1000000,
+        "import_sec": 27.417695291,
+        "import_docs_per_sec": 36472.79573962787,
+        "bson_doc_bytes_probe": 200,
+        "db_size": {
+          "data_file_bytes": 460275712,
+          "wal_or_log_bytes": 0,
+          "total_bytes": 460275712
+        }
+      },
+      "bson_doc_bytes": 200,
+      "reads_exit": 0,
+      "reads_wall_sec": 23.558,
+      "reads_peak_rss_bytes": 538836992,
+      "scenarios": {
+        "point_get": {
+          "iterations": 2000,
+          "elapsed_sec": 0.310543291,
+          "ops_per_sec": 6440.325899682695,
+          "p50_ms": 0.047333,
+          "p95_ms": 0.565546,
+          "p99_ms": 0.885953,
+          "mean_ms": 0.155252,
+          "min_ms": 0.013667,
+          "max_ms": 1.7715,
+          "alloc_bytes_per_op": 55147.06,
+          "latency_sample_unit": "ops"
+        },
+        "range": {
+          "iterations": 200,
+          "elapsed_sec": 0.942780667,
+          "ops_per_sec": 212.13841882907428,
+          "p50_ms": 4.686834,
+          "p95_ms": 7.801792,
+          "p99_ms": 10.603852,
+          "mean_ms": 4.713818,
+          "min_ms": 0.189625,
+          "max_ms": 10.704875,
+          "alloc_bytes_per_op": 5226208.28,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "Age > x LIMIT 50"
+        },
+        "orderby_skip": {
+          "iterations": 20,
+          "elapsed_sec": 11.745614375,
+          "ops_per_sec": 1.7027632068841865,
+          "p50_ms": 690.523396,
+          "p95_ms": 973.37806,
+          "p99_ms": 978.477312,
+          "mean_ms": 587.280608,
+          "min_ms": 18.207459,
+          "max_ms": 979.752125,
+          "alloc_bytes_per_op": 1415481458.4,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "OrderBy(Name).Skip(n).Take(50)"
+        },
+        "scan_count": {
+          "iterations": 5,
+          "elapsed_sec": 5.029853417,
+          "ops_per_sec": 0.9940647540743234,
+          "p50_ms": 1002.81475,
+          "p95_ms": 1012.952775,
+          "p99_ms": 1013.628722,
+          "mean_ms": 1005.970617,
+          "min_ms": 1001.497125,
+          "max_ms": 1013.797709,
+          "alloc_bytes_per_op": 2432377364.8,
+          "latency_sample_unit": "ops"
+        },
+        "update": {
+          "iterations": 200,
+          "elapsed_sec": 0.088187125,
+          "ops_per_sec": 2267.9047536701078,
+          "p50_ms": 0.179646,
+          "p95_ms": 0.328442,
+          "p99_ms": 8.039437,
+          "mean_ms": 0.44092,
+          "min_ms": 0.091792,
+          "max_ms": 21.751125,
+          "alloc_bytes_per_op": 151912.08,
+          "latency_sample_unit": "ops",
+          "iterations_note": "find by id + modify Age + Update"
+        }
+      },
+      "success": true
+    },
+    "picodb-bson_jit__100000__200": {
+      "mode": "picodb-bson",
+      "execution": "jit",
+      "count": 100000,
+      "docsize_requested": 200,
+      "preload_exit": 0,
+      "preload_wall_sec": 2.332,
+      "preload_peak_rss_bytes": 132939776,
+      "preload": {
+        "imported_docs": 100000,
+        "import_sec": 2.258712375,
+        "import_docs_per_sec": 44273.01196328727,
+        "bson_doc_bytes_probe": 200,
+        "db_size": {
+          "data_file_bytes": 45948928,
+          "wal_or_log_bytes": 0,
+          "total_bytes": 45948928
+        }
+      },
+      "bson_doc_bytes": 200,
+      "reads_exit": 0,
+      "reads_wall_sec": 8.674,
+      "reads_peak_rss_bytes": 143687680,
+      "scenarios": {
+        "point_get": {
+          "iterations": 2000,
+          "elapsed_sec": 0.12197775,
+          "ops_per_sec": 16396.43295601042,
+          "p50_ms": 0.050583,
+          "p95_ms": 0.074589,
+          "p99_ms": 0.144931,
+          "mean_ms": 0.060886,
+          "min_ms": 0.034166,
+          "max_ms": 8.348583,
+          "alloc_bytes_per_op": 46227.268,
+          "latency_sample_unit": "ops"
+        },
+        "range": {
+          "iterations": 500,
+          "elapsed_sec": 0.436484083,
+          "ops_per_sec": 1145.5171436343076,
+          "p50_ms": 0.855854,
+          "p95_ms": 1.387715,
+          "p99_ms": 1.73525,
+          "mean_ms": 0.872852,
+          "min_ms": 0.214583,
+          "max_ms": 3.176541,
+          "alloc_bytes_per_op": 680153.456,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "Age > x LIMIT 50"
+        },
+        "orderby_skip": {
+          "iterations": 100,
+          "elapsed_sec": 3.542396542,
+          "ops_per_sec": 28.22947651804703,
+          "p50_ms": 32.245688,
+          "p95_ms": 76.130464,
+          "p99_ms": 78.644849,
+          "mean_ms": 35.4235,
+          "min_ms": 0.386708,
+          "max_ms": 81.360625,
+          "alloc_bytes_per_op": 109742652.24,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "OrderBy(Name).Skip(n).Take(50)"
+        },
+        "scan_count": {
+          "iterations": 30,
+          "elapsed_sec": 2.320301875,
+          "ops_per_sec": 12.929352134407079,
+          "p50_ms": 77.387688,
+          "p95_ms": 79.245394,
+          "p99_ms": 80.372602,
+          "mean_ms": 77.342963,
+          "min_ms": 74.443958,
+          "max_ms": 80.656875,
+          "alloc_bytes_per_op": 243505909.33333334,
+          "latency_sample_unit": "ops"
+        },
+        "update": {
+          "iterations": 1000,
+          "elapsed_sec": 0.394334167,
+          "ops_per_sec": 2535.920251617456,
+          "p50_ms": 0.173396,
+          "p95_ms": 0.344184,
+          "p99_ms": 4.058526,
+          "mean_ms": 0.394284,
+          "min_ms": 0.111042,
+          "max_ms": 23.100917,
+          "alloc_bytes_per_op": 113389.52,
+          "latency_sample_unit": "ops",
+          "iterations_note": "find by id + modify Age + Update"
+        }
+      },
+      "success": true
+    },
+    "picodb-bson_aot__100000__200": {
+      "mode": "picodb-bson",
+      "execution": "aot",
+      "count": 100000,
+      "docsize_requested": 200,
+      "preload_exit": 0,
+      "preload_wall_sec": 2.372,
+      "preload_peak_rss_bytes": 81346560,
+      "preload": {
+        "imported_docs": 100000,
+        "import_sec": 2.340954167,
+        "import_docs_per_sec": 42717.62403966792,
+        "bson_doc_bytes_probe": 200,
+        "db_size": {
+          "data_file_bytes": 45948928,
+          "wal_or_log_bytes": 0,
+          "total_bytes": 45948928
+        }
+      },
+      "bson_doc_bytes": 200,
+      "reads_exit": 0,
+      "reads_wall_sec": 10.331,
+      "reads_peak_rss_bytes": 103563264,
+      "scenarios": {
+        "point_get": {
+          "iterations": 2000,
+          "elapsed_sec": 0.044184541,
+          "ops_per_sec": 45264.70015836534,
+          "p50_ms": 0.018542,
+          "p95_ms": 0.03,
+          "p99_ms": 0.07173,
+          "mean_ms": 0.022074,
+          "min_ms": 0.010459,
+          "max_ms": 1.011792,
+          "alloc_bytes_per_op": 45929.588,
+          "latency_sample_unit": "ops"
+        },
+        "range": {
+          "iterations": 500,
+          "elapsed_sec": 0.157876958,
+          "ops_per_sec": 3167.0232713756745,
+          "p50_ms": 0.293104,
+          "p95_ms": 0.585288,
+          "p99_ms": 0.765717,
+          "mean_ms": 0.315733,
+          "min_ms": 0.083041,
+          "max_ms": 1.086917,
+          "alloc_bytes_per_op": 666172.688,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "Age > x LIMIT 50"
+        },
+        "orderby_skip": {
+          "iterations": 100,
+          "elapsed_sec": 4.679590958,
+          "ops_per_sec": 21.3693890977896,
+          "p50_ms": 43.650438,
+          "p95_ms": 99.097969,
+          "p99_ms": 102.049621,
+          "mean_ms": 46.795821,
+          "min_ms": 0.488,
+          "max_ms": 103.777583,
+          "alloc_bytes_per_op": 109806327.2,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "OrderBy(Name).Skip(n).Take(50)"
+        },
+        "scan_count": {
+          "iterations": 30,
+          "elapsed_sec": 3.114825042,
+          "ops_per_sec": 9.63135957733834,
+          "p50_ms": 102.266604,
+          "p95_ms": 107.235975,
+          "p99_ms": 137.641861,
+          "mean_ms": 103.827401,
+          "min_ms": 99.601083,
+          "max_ms": 149.878375,
+          "alloc_bytes_per_op": 243644404.26666668,
+          "latency_sample_unit": "ops"
+        },
+        "update": {
+          "iterations": 1000,
+          "elapsed_sec": 0.351221333,
+          "ops_per_sec": 2847.2074616264836,
+          "p50_ms": 0.160042,
+          "p95_ms": 0.293754,
+          "p99_ms": 1.191064,
+          "mean_ms": 0.351201,
+          "min_ms": 0.097917,
+          "max_ms": 18.933416,
+          "alloc_bytes_per_op": 112908.272,
+          "latency_sample_unit": "ops",
+          "iterations_note": "find by id + modify Age + Update"
+        }
+      },
+      "success": true
+    },
+    "litedb-poco_jit__100000__200": {
+      "mode": "litedb-poco",
+      "execution": "jit",
+      "count": 100000,
+      "docsize_requested": 200,
+      "preload_exit": 0,
+      "preload_wall_sec": 2.811,
+      "preload_peak_rss_bytes": 117424128,
+      "preload": {
+        "imported_docs": 100000,
+        "import_sec": 2.734585584,
+        "import_docs_per_sec": 36568.61229178483,
+        "bson_doc_bytes_probe": 0,
+        "db_size": {
+          "data_file_bytes": 45948928,
+          "wal_or_log_bytes": 0,
+          "total_bytes": 45948928
+        }
+      },
+      "bson_doc_bytes": 0,
+      "reads_exit": 0,
+      "reads_wall_sec": 7.038,
+      "reads_peak_rss_bytes": 177307648,
+      "scenarios": {
+        "point_get": {
+          "iterations": 2000,
+          "elapsed_sec": 0.140366417,
+          "ops_per_sec": 14248.422398642548,
+          "p50_ms": 0.05848,
+          "p95_ms": 0.080714,
+          "p99_ms": 0.222689,
+          "mean_ms": 0.070106,
+          "min_ms": 0.041916,
+          "max_ms": 9.480208,
+          "alloc_bytes_per_op": 47433.076,
+          "latency_sample_unit": "ops"
+        },
+        "range": {
+          "iterations": 500,
+          "elapsed_sec": 0.566673791,
+          "ops_per_sec": 882.3418480633419,
+          "p50_ms": 1.11023,
+          "p95_ms": 1.791391,
+          "p99_ms": 2.136591,
+          "mean_ms": 1.133211,
+          "min_ms": 0.362917,
+          "max_ms": 3.135375,
+          "alloc_bytes_per_op": 694803.456,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "Age > x LIMIT 50"
+        },
+        "orderby_skip": {
+          "iterations": 100,
+          "elapsed_sec": 3.476955125,
+          "ops_per_sec": 28.760796848075515,
+          "p50_ms": 31.70698,
+          "p95_ms": 72.836305,
+          "p99_ms": 74.871055,
+          "mean_ms": 34.768906,
+          "min_ms": 0.441625,
+          "max_ms": 77.962041,
+          "alloc_bytes_per_op": 109781626.08,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "OrderBy(Name).Skip(n).Take(50)"
+        },
+        "scan_count": {
+          "iterations": 30,
+          "elapsed_sec": 0.738062708,
+          "ops_per_sec": 40.646952724781215,
+          "p50_ms": 23.917333,
+          "p95_ms": 29.725844,
+          "p99_ms": 32.271465,
+          "mean_ms": 24.601629,
+          "min_ms": 22.846791,
+          "max_ms": 32.436209,
+          "alloc_bytes_per_op": 90169158.13333334,
+          "latency_sample_unit": "ops"
+        },
+        "update": {
+          "iterations": 1000,
+          "elapsed_sec": 0.403305666,
+          "ops_per_sec": 2479.5089290910187,
+          "p50_ms": 0.175104,
+          "p95_ms": 0.361046,
+          "p99_ms": 3.580741,
+          "mean_ms": 0.403249,
+          "min_ms": 0.115458,
+          "max_ms": 25.857084,
+          "alloc_bytes_per_op": 115831.168,
+          "latency_sample_unit": "ops",
+          "iterations_note": "find by id + modify Age + Update"
+        }
+      },
+      "success": true
+    },
+    "litedb-poco_jit__1000000__200": {
+      "mode": "litedb-poco",
+      "execution": "jit",
+      "count": 1000000,
+      "docsize_requested": 200,
+      "preload_exit": 0,
+      "preload_wall_sec": 25.097,
+      "preload_peak_rss_bytes": 421298176,
+      "preload": {
+        "imported_docs": 1000000,
+        "import_sec": 24.405756084,
+        "import_docs_per_sec": 40973.9405965621,
+        "bson_doc_bytes_probe": 0,
+        "db_size": {
+          "data_file_bytes": 460275712,
+          "wal_or_log_bytes": 0,
+          "total_bytes": 460275712
+        }
+      },
+      "bson_doc_bytes": 0,
+      "reads_exit": 0,
+      "reads_wall_sec": 15.152,
+      "reads_peak_rss_bytes": 762249216,
+      "scenarios": {
+        "point_get": {
+          "iterations": 2000,
+          "elapsed_sec": 0.203377583,
+          "ops_per_sec": 9833.925502005794,
+          "p50_ms": 0.080709,
+          "p95_ms": 0.118252,
+          "p99_ms": 0.643106,
+          "mean_ms": 0.101604,
+          "min_ms": 0.047916,
+          "max_ms": 9.496167,
+          "alloc_bytes_per_op": 56699.888,
+          "latency_sample_unit": "ops"
+        },
+        "range": {
+          "iterations": 200,
+          "elapsed_sec": 1.181637958,
+          "ops_per_sec": 169.2565803645248,
+          "p50_ms": 5.8555,
+          "p95_ms": 10.766411,
+          "p99_ms": 12.988523,
+          "mean_ms": 5.907767,
+          "min_ms": 0.411333,
+          "max_ms": 13.849334,
+          "alloc_bytes_per_op": 5155439.8,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "Age > x LIMIT 50"
+        },
+        "orderby_skip": {
+          "iterations": 20,
+          "elapsed_sec": 8.704112875,
+          "ops_per_sec": 2.2977643198359834,
+          "p50_ms": 508.272812,
+          "p95_ms": 708.687275,
+          "p99_ms": 715.614421,
+          "mean_ms": 435.205144,
+          "min_ms": 13.560084,
+          "max_ms": 717.346208,
+          "alloc_bytes_per_op": 1414930452.8,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "OrderBy(Name).Skip(n).Take(50)"
+        },
+        "scan_count": {
+          "iterations": 5,
+          "elapsed_sec": 1.211625792,
+          "ops_per_sec": 4.126686665976817,
+          "p50_ms": 242.941083,
+          "p95_ms": 251.189992,
+          "p99_ms": 251.629766,
+          "mean_ms": 242.324983,
+          "min_ms": 231.569917,
+          "max_ms": 251.739709,
+          "alloc_bytes_per_op": 890793292.8,
+          "latency_sample_unit": "ops"
+        },
+        "update": {
+          "iterations": 200,
+          "elapsed_sec": 0.102054125,
+          "ops_per_sec": 1959.7444003365863,
+          "p50_ms": 0.222125,
+          "p95_ms": 0.766879,
+          "p99_ms": 4.910051,
+          "mean_ms": 0.510225,
+          "min_ms": 0.126958,
+          "max_ms": 23.496083,
+          "alloc_bytes_per_op": 154884.64,
+          "latency_sample_unit": "ops",
+          "iterations_note": "find by id + modify Age + Update"
+        }
+      },
+      "success": true
+    },
+    "sqlite-poco_jit__100000__200": {
+      "mode": "sqlite-poco",
+      "execution": "jit",
+      "count": 100000,
+      "docsize_requested": 200,
+      "preload_exit": 0,
+      "preload_wall_sec": 0.57,
+      "preload_peak_rss_bytes": 102367232,
+      "preload": {
+        "imported_docs": 100000,
+        "import_sec": 0.488518625,
+        "import_docs_per_sec": 204700.4860868918,
+        "bson_doc_bytes_probe": 0,
+        "db_size": {
+          "data_file_bytes": 19464192,
+          "wal_or_log_bytes": 0,
+          "total_bytes": 19464192
+        }
+      },
+      "bson_doc_bytes": 0,
+      "reads_exit": 0,
+      "reads_wall_sec": 0.19,
+      "reads_peak_rss_bytes": 52903936,
+      "scenarios": {
+        "point_get": {
+          "iterations": 2000,
+          "elapsed_sec": 0.013574,
+          "ops_per_sec": 147340.50390452336,
+          "p50_ms": 0.00625,
+          "p95_ms": 0.008961,
+          "p99_ms": 0.013794,
+          "mean_ms": 0.006726,
+          "min_ms": 0.004541,
+          "max_ms": 0.0985,
+          "alloc_bytes_per_op": 1104.192,
+          "latency_sample_unit": "ops"
+        },
+        "range": {
+          "iterations": 500,
+          "elapsed_sec": 0.005174583,
+          "ops_per_sec": 96626.14359456598,
+          "p50_ms": 0.010042,
+          "p95_ms": 0.01121,
+          "p99_ms": 0.017048,
+          "mean_ms": 0.010317,
+          "min_ms": 0.009541,
+          "max_ms": 0.032667,
+          "alloc_bytes_per_op": 1288.672,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "Age > x LIMIT 50"
+        },
+        "orderby_skip": {
+          "iterations": 100,
+          "elapsed_sec": 0.033981542,
+          "ops_per_sec": 2942.7740506890473,
+          "p50_ms": 0.328229,
+          "p95_ms": 0.706254,
+          "p99_ms": 0.775682,
+          "mean_ms": 0.339778,
+          "min_ms": 0.0135,
+          "max_ms": 0.777125,
+          "alloc_bytes_per_op": 1307.36,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "OrderBy(Name).Skip(n).Take(50)"
+        },
+        "scan_count": {
+          "iterations": 30,
+          "elapsed_sec": 0.000339416,
+          "ops_per_sec": 88387.11198057841,
+          "p50_ms": 0.010917,
+          "p95_ms": 0.011892,
+          "p99_ms": 0.017248,
+          "mean_ms": 0.011285,
+          "min_ms": 0.010583,
+          "max_ms": 0.019375,
+          "alloc_bytes_per_op": 779.2,
+          "latency_sample_unit": "ops"
+        },
+        "update": {
+          "iterations": 1000,
+          "elapsed_sec": 0.052657625,
+          "ops_per_sec": 18990.60202582247,
+          "p50_ms": 0.022416,
+          "p95_ms": 0.033302,
+          "p99_ms": 0.074094,
+          "mean_ms": 0.052616,
+          "min_ms": 0.018667,
+          "max_ms": 9.841167,
+          "alloc_bytes_per_op": 840.336,
+          "latency_sample_unit": "ops",
+          "iterations_note": "find by id + modify Age + Update"
+        }
+      },
+      "success": true
+    },
+    "sqlite-poco_jit__1000000__200": {
+      "mode": "sqlite-poco",
+      "execution": "jit",
+      "count": 1000000,
+      "docsize_requested": 200,
+      "preload_exit": 0,
+      "preload_wall_sec": 4.758,
+      "preload_peak_rss_bytes": 395329536,
+      "preload": {
+        "imported_docs": 1000000,
+        "import_sec": 4.060264375,
+        "import_docs_per_sec": 246289.38109479632,
+        "bson_doc_bytes_probe": 0,
+        "db_size": {
+          "data_file_bytes": 196227072,
+          "wal_or_log_bytes": 0,
+          "total_bytes": 196227072
+        }
+      },
+      "bson_doc_bytes": 0,
+      "reads_exit": 0,
+      "reads_wall_sec": 0.325,
+      "reads_peak_rss_bytes": 53313536,
+      "scenarios": {
+        "point_get": {
+          "iterations": 2000,
+          "elapsed_sec": 0.014709667,
+          "ops_per_sec": 135965.0085892495,
+          "p50_ms": 0.006542,
+          "p95_ms": 0.009834,
+          "p99_ms": 0.01892,
+          "mean_ms": 0.007295,
+          "min_ms": 0.004875,
+          "max_ms": 0.154875,
+          "alloc_bytes_per_op": 1104.304,
+          "latency_sample_unit": "ops"
+        },
+        "range": {
+          "iterations": 200,
+          "elapsed_sec": 0.002193542,
+          "ops_per_sec": 91176.73607343738,
+          "p50_ms": 0.010354,
+          "p95_ms": 0.012207,
+          "p99_ms": 0.02527,
+          "mean_ms": 0.010941,
+          "min_ms": 0.009666,
+          "max_ms": 0.048708,
+          "alloc_bytes_per_op": 1289.68,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "Age > x LIMIT 50"
+        },
+        "orderby_skip": {
+          "iterations": 20,
+          "elapsed_sec": 0.151622375,
+          "ops_per_sec": 131.90665295936697,
+          "p50_ms": 9.411167,
+          "p95_ms": 12.749556,
+          "p99_ms": 12.774478,
+          "mean_ms": 7.580823,
+          "min_ms": 0.300584,
+          "max_ms": 12.780708,
+          "alloc_bytes_per_op": 1320.8,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "OrderBy(Name).Skip(n).Take(50)"
+        },
+        "scan_count": {
+          "iterations": 5,
+          "elapsed_sec": 0.01399075,
+          "ops_per_sec": 357.37898254203674,
+          "p50_ms": 2.945791,
+          "p95_ms": 3.107308,
+          "p99_ms": 3.115794,
+          "mean_ms": 2.797925,
+          "min_ms": 2.220583,
+          "max_ms": 3.117916,
+          "alloc_bytes_per_op": 835.2,
+          "latency_sample_unit": "ops"
+        },
+        "update": {
+          "iterations": 200,
+          "elapsed_sec": 0.006701459,
+          "ops_per_sec": 29844.24734971892,
+          "p50_ms": 0.032541,
+          "p95_ms": 0.038487,
+          "p99_ms": 0.049008,
+          "mean_ms": 0.033469,
+          "min_ms": 0.027708,
+          "max_ms": 0.072875,
+          "alloc_bytes_per_op": 841.68,
+          "latency_sample_unit": "ops",
+          "iterations_note": "find by id + modify Age + Update"
+        }
+      },
+      "success": true
+    }
+  },
+  "docsize": {
+    "picodb-poco_jit__100000__1024": {
+      "mode": "picodb-poco",
+      "execution": "jit",
+      "count": 100000,
+      "docsize_requested": 1024,
+      "preload_exit": 0,
+      "preload_wall_sec": 2.942,
+      "preload_peak_rss_bytes": 131284992,
+      "preload": {
+        "imported_docs": 100000,
+        "import_sec": 2.867768584,
+        "import_docs_per_sec": 34870.317137137594,
+        "bson_doc_bytes_probe": 1024,
+        "db_size": {
+          "data_file_bytes": 152141824,
+          "wal_or_log_bytes": 0,
+          "total_bytes": 152141824
+        }
+      },
+      "bson_doc_bytes": 1024,
+      "reads_exit": 0,
+      "reads_wall_sec": 11.022,
+      "reads_peak_rss_bytes": 239845376,
+      "scenarios": {
+        "point_get": {
+          "iterations": 2000,
+          "elapsed_sec": 0.124793834,
+          "ops_per_sec": 16026.432844430437,
+          "p50_ms": 0.051875,
+          "p95_ms": 0.070925,
+          "p99_ms": 0.202737,
+          "mean_ms": 0.062319,
+          "min_ms": 0.036083,
+          "max_ms": 8.992375,
+          "alloc_bytes_per_op": 48042.604,
+          "latency_sample_unit": "ops"
+        },
+        "range": {
+          "iterations": 500,
+          "elapsed_sec": 0.303708833,
+          "ops_per_sec": 1646.3136585823304,
+          "p50_ms": 0.510978,
+          "p95_ms": 1.29716,
+          "p99_ms": 1.515149,
+          "mean_ms": 0.607326,
+          "min_ms": 0.121583,
+          "max_ms": 3.179458,
+          "alloc_bytes_per_op": 754882.032,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "Age > x LIMIT 50"
+        },
+        "orderby_skip": {
+          "iterations": 100,
+          "elapsed_sec": 4.814366542,
+          "ops_per_sec": 20.771164623136,
+          "p50_ms": 44.233208,
+          "p95_ms": 100.923749,
+          "p99_ms": 108.646363,
+          "mean_ms": 48.143188,
+          "min_ms": 0.475208,
+          "max_ms": 109.453584,
+          "alloc_bytes_per_op": 186246654.24,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "OrderBy(Name).Skip(n).Take(50)"
+        },
+        "scan_count": {
+          "iterations": 30,
+          "elapsed_sec": 3.114379834,
+          "ops_per_sec": 9.632736403083195,
+          "p50_ms": 103.828604,
+          "p95_ms": 108.4695,
+          "p99_ms": 109.007066,
+          "mean_ms": 103.812308,
+          "min_ms": 98.84325,
+          "max_ms": 109.179,
+          "alloc_bytes_per_op": 412057085.8666667,
+          "latency_sample_unit": "ops"
+        },
+        "update": {
+          "iterations": 1000,
+          "elapsed_sec": 0.386066541,
+          "ops_per_sec": 2590.2270562213785,
+          "p50_ms": 0.145062,
+          "p95_ms": 0.359212,
+          "p99_ms": 1.955292,
+          "mean_ms": 0.386022,
+          "min_ms": 0.087667,
+          "max_ms": 25.156875,
+          "alloc_bytes_per_op": 117897.216,
+          "latency_sample_unit": "ops",
+          "iterations_note": "find by id + modify Age + Update"
+        }
+      },
+      "success": true
+    },
+    "picodb-poco_jit__100000__8192": {
+      "mode": "picodb-poco",
+      "execution": "jit",
+      "count": 100000,
+      "docsize_requested": 8192,
+      "preload_exit": 0,
+      "preload_wall_sec": 4.421,
+      "preload_peak_rss_bytes": 135200768,
+      "preload": {
+        "imported_docs": 100000,
+        "import_sec": 4.34471825,
+        "import_docs_per_sec": 23016.452217586262,
+        "bson_doc_bytes_probe": 8192,
+        "db_size": {
+          "data_file_bytes": 842825728,
+          "wal_or_log_bytes": 0,
+          "total_bytes": 842825728
+        }
+      },
+      "bson_doc_bytes": 8192,
+      "reads_exit": 0,
+      "reads_wall_sec": 36.3,
+      "reads_peak_rss_bytes": 1025343488,
+      "scenarios": {
+        "point_get": {
+          "iterations": 2000,
+          "elapsed_sec": 0.158013,
+          "ops_per_sec": 12657.18643402758,
+          "p50_ms": 0.065312,
+          "p95_ms": 0.090629,
+          "p99_ms": 0.292007,
+          "mean_ms": 0.078933,
+          "min_ms": 0.045625,
+          "max_ms": 9.5745,
+          "alloc_bytes_per_op": 63162.92,
+          "latency_sample_unit": "ops"
+        },
+        "range": {
+          "iterations": 500,
+          "elapsed_sec": 0.617905625,
+          "ops_per_sec": 809.1850596116518,
+          "p50_ms": 1.147916,
+          "p95_ms": 2.190633,
+          "p99_ms": 2.703086,
+          "mean_ms": 1.235593,
+          "min_ms": 0.32,
+          "max_ms": 7.973375,
+          "alloc_bytes_per_op": 1507943.792,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "Age > x LIMIT 50"
+        },
+        "orderby_skip": {
+          "iterations": 100,
+          "elapsed_sec": 17.024187167,
+          "ops_per_sec": 5.873995569893748,
+          "p50_ms": 146.103,
+          "p95_ms": 337.346877,
+          "p99_ms": 757.726585,
+          "mean_ms": 170.2406,
+          "min_ms": 2.050875,
+          "max_ms": 1254.364334,
+          "alloc_bytes_per_op": 864518276.24,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "OrderBy(Name).Skip(n).Take(50)"
+        },
+        "scan_count": {
+          "iterations": 30,
+          "elapsed_sec": 9.873785458,
+          "ops_per_sec": 3.0383483748569007,
+          "p50_ms": 330.456604,
+          "p95_ms": 343.153635,
+          "p99_ms": 343.507985,
+          "mean_ms": 329.12553,
+          "min_ms": 313.2965,
+          "max_ms": 343.589959,
+          "alloc_bytes_per_op": 1906636461.8666666,
+          "latency_sample_unit": "ops"
+        },
+        "update": {
+          "iterations": 1000,
+          "elapsed_sec": 0.473909083,
+          "ops_per_sec": 2110.1093772452555,
+          "p50_ms": 0.169562,
+          "p95_ms": 0.415614,
+          "p99_ms": 20.870377,
+          "mean_ms": 0.473845,
+          "min_ms": 0.10975,
+          "max_ms": 35.15425,
+          "alloc_bytes_per_op": 141107.24,
+          "latency_sample_unit": "ops",
+          "iterations_note": "find by id + modify Age + Update"
+        }
+      },
+      "success": true
+    },
+    "picodb-poco_aot__100000__1024": {
+      "mode": "picodb-poco",
+      "execution": "aot",
+      "count": 100000,
+      "docsize_requested": 1024,
+      "preload_exit": 0,
+      "preload_wall_sec": 2.817,
+      "preload_peak_rss_bytes": 80838656,
+      "preload": {
+        "imported_docs": 100000,
+        "import_sec": 2.773726833,
+        "import_docs_per_sec": 36052.576919350875,
+        "bson_doc_bytes_probe": 1024,
+        "db_size": {
+          "data_file_bytes": 152141824,
+          "wal_or_log_bytes": 0,
+          "total_bytes": 152141824
+        }
+      },
+      "bson_doc_bytes": 1024,
+      "reads_exit": 0,
+      "reads_wall_sec": 12.74,
+      "reads_peak_rss_bytes": 186941440,
+      "scenarios": {
+        "point_get": {
+          "iterations": 2000,
+          "elapsed_sec": 0.04601575,
+          "ops_per_sec": 43463.37938640574,
+          "p50_ms": 0.0195,
+          "p95_ms": 0.031921,
+          "p99_ms": 0.062892,
+          "mean_ms": 0.02299,
+          "min_ms": 0.011542,
+          "max_ms": 0.943292,
+          "alloc_bytes_per_op": 47744.244,
+          "latency_sample_unit": "ops"
+        },
+        "range": {
+          "iterations": 500,
+          "elapsed_sec": 0.181539458,
+          "ops_per_sec": 2754.2221702567826,
+          "p50_ms": 0.346084,
+          "p95_ms": 0.628164,
+          "p99_ms": 0.734885,
+          "mean_ms": 0.363042,
+          "min_ms": 0.10475,
+          "max_ms": 0.983125,
+          "alloc_bytes_per_op": 762224.688,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "Age > x LIMIT 50"
+        },
+        "orderby_skip": {
+          "iterations": 100,
+          "elapsed_sec": 5.854390292,
+          "ops_per_sec": 17.08119804322742,
+          "p50_ms": 54.595833,
+          "p95_ms": 119.979665,
+          "p99_ms": 129.557957,
+          "mean_ms": 58.543726,
+          "min_ms": 0.852,
+          "max_ms": 130.712833,
+          "alloc_bytes_per_op": 186477322.56,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "OrderBy(Name).Skip(n).Take(50)"
+        },
+        "scan_count": {
+          "iterations": 30,
+          "elapsed_sec": 3.802531791,
+          "ops_per_sec": 7.889480390671637,
+          "p50_ms": 126.771125,
+          "p95_ms": 128.321221,
+          "p99_ms": 128.581664,
+          "mean_ms": 126.750993,
+          "min_ms": 124.309334,
+          "max_ms": 128.65675,
+          "alloc_bytes_per_op": 412570488,
+          "latency_sample_unit": "ops"
+        },
+        "update": {
+          "iterations": 1000,
+          "elapsed_sec": 0.362783375,
+          "ops_per_sec": 2756.4658937306594,
+          "p50_ms": 0.140229,
+          "p95_ms": 0.260775,
+          "p99_ms": 2.807364,
+          "mean_ms": 0.362765,
+          "min_ms": 0.078375,
+          "max_ms": 23.0245,
+          "alloc_bytes_per_op": 117494.176,
+          "latency_sample_unit": "ops",
+          "iterations_note": "find by id + modify Age + Update"
+        }
+      },
+      "success": true
+    },
+    "picodb-poco_aot__100000__8192": {
+      "mode": "picodb-poco",
+      "execution": "aot",
+      "count": 100000,
+      "docsize_requested": 8192,
+      "preload_exit": 0,
+      "preload_wall_sec": 4.589,
+      "preload_peak_rss_bytes": 83968000,
+      "preload": {
+        "imported_docs": 100000,
+        "import_sec": 4.558331708,
+        "import_docs_per_sec": 21937.850601020808,
+        "bson_doc_bytes_probe": 8192,
+        "db_size": {
+          "data_file_bytes": 842825728,
+          "wal_or_log_bytes": 0,
+          "total_bytes": 842825728
+        }
+      },
+      "bson_doc_bytes": 8192,
+      "reads_exit": 0,
+      "reads_wall_sec": 37.574,
+      "reads_peak_rss_bytes": 1010401280,
+      "scenarios": {
+        "point_get": {
+          "iterations": 2000,
+          "elapsed_sec": 0.056165458,
+          "ops_per_sec": 35609.074887273244,
+          "p50_ms": 0.023292,
+          "p95_ms": 0.038173,
+          "p99_ms": 0.141465,
+          "mean_ms": 0.028064,
+          "min_ms": 0.014459,
+          "max_ms": 1.067625,
+          "alloc_bytes_per_op": 62831.208,
+          "latency_sample_unit": "ops"
+        },
+        "range": {
+          "iterations": 500,
+          "elapsed_sec": 0.325565791,
+          "ops_per_sec": 1535.7878924078973,
+          "p50_ms": 0.605208,
+          "p95_ms": 1.115942,
+          "p99_ms": 1.339858,
+          "mean_ms": 0.651102,
+          "min_ms": 0.18625,
+          "max_ms": 2.247958,
+          "alloc_bytes_per_op": 1508015.056,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "Age > x LIMIT 50"
+        },
+        "orderby_skip": {
+          "iterations": 100,
+          "elapsed_sec": 17.779877917,
+          "ops_per_sec": 5.624335581313879,
+          "p50_ms": 142.368583,
+          "p95_ms": 336.810667,
+          "p99_ms": 1230.297526,
+          "mean_ms": 177.798693,
+          "min_ms": 2.213417,
+          "max_ms": 1357.762583,
+          "alloc_bytes_per_op": 865964910,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "OrderBy(Name).Skip(n).Take(50)"
+        },
+        "scan_count": {
+          "iterations": 30,
+          "elapsed_sec": 9.840361541,
+          "ops_per_sec": 3.0486684737145677,
+          "p50_ms": 328.31225,
+          "p95_ms": 339.114702,
+          "p99_ms": 341.093574,
+          "mean_ms": 328.011915,
+          "min_ms": 315.098333,
+          "max_ms": 341.656875,
+          "alloc_bytes_per_op": 1909839623.4666667,
+          "latency_sample_unit": "ops"
+        },
+        "update": {
+          "iterations": 1000,
+          "elapsed_sec": 0.454942416,
+          "ops_per_sec": 2198.080382990712,
+          "p50_ms": 0.161125,
+          "p95_ms": 0.296661,
+          "p99_ms": 20.870388,
+          "mean_ms": 0.454923,
+          "min_ms": 0.093708,
+          "max_ms": 29.411541,
+          "alloc_bytes_per_op": 140579.912,
+          "latency_sample_unit": "ops",
+          "iterations_note": "find by id + modify Age + Update"
+        }
+      },
+      "success": true
+    },
+    "litedb-poco_jit__100000__1024": {
+      "mode": "litedb-poco",
+      "execution": "jit",
+      "count": 100000,
+      "docsize_requested": 1024,
+      "preload_exit": 0,
+      "preload_wall_sec": 3.013,
+      "preload_peak_rss_bytes": 117981184,
+      "preload": {
+        "imported_docs": 100000,
+        "import_sec": 2.929474625,
+        "import_docs_per_sec": 34135.81368707025,
+        "bson_doc_bytes_probe": 0,
+        "db_size": {
+          "data_file_bytes": 152141824,
+          "wal_or_log_bytes": 0,
+          "total_bytes": 152141824
+        }
+      },
+      "bson_doc_bytes": 0,
+      "reads_exit": 0,
+      "reads_wall_sec": 8.828,
+      "reads_peak_rss_bytes": 421199872,
+      "scenarios": {
+        "point_get": {
+          "iterations": 2000,
+          "elapsed_sec": 0.142933666,
+          "ops_per_sec": 13992.504746922255,
+          "p50_ms": 0.060042,
+          "p95_ms": 0.08071,
+          "p99_ms": 0.155835,
+          "mean_ms": 0.07139,
+          "min_ms": 0.04225,
+          "max_ms": 9.505375,
+          "alloc_bytes_per_op": 49032.324,
+          "latency_sample_unit": "ops"
+        },
+        "range": {
+          "iterations": 500,
+          "elapsed_sec": 0.567438375,
+          "ops_per_sec": 881.1529533933971,
+          "p50_ms": 1.100104,
+          "p95_ms": 1.805915,
+          "p99_ms": 2.14916,
+          "mean_ms": 1.134745,
+          "min_ms": 0.392709,
+          "max_ms": 2.978,
+          "alloc_bytes_per_op": 776320.512,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "Age > x LIMIT 50"
+        },
+        "orderby_skip": {
+          "iterations": 100,
+          "elapsed_sec": 4.763788542,
+          "ops_per_sec": 20.99169581486432,
+          "p50_ms": 42.194688,
+          "p95_ms": 101.055262,
+          "p99_ms": 105.660659,
+          "mean_ms": 47.637165,
+          "min_ms": 0.595792,
+          "max_ms": 118.864042,
+          "alloc_bytes_per_op": 186251152.4,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "OrderBy(Name).Skip(n).Take(50)"
+        },
+        "scan_count": {
+          "iterations": 30,
+          "elapsed_sec": 0.74993125,
+          "ops_per_sec": 40.00366700280859,
+          "p50_ms": 25.034666,
+          "p95_ms": 26.121535,
+          "p99_ms": 27.333757,
+          "mean_ms": 24.997207,
+          "min_ms": 22.577167,
+          "max_ms": 27.817042,
+          "alloc_bytes_per_op": 89967732.8,
+          "latency_sample_unit": "ops"
+        },
+        "update": {
+          "iterations": 1000,
+          "elapsed_sec": 0.450887416,
+          "ops_per_sec": 2217.8485460326087,
+          "p50_ms": 0.188562,
+          "p95_ms": 0.445783,
+          "p99_ms": 2.332862,
+          "mean_ms": 0.450837,
+          "min_ms": 0.109375,
+          "max_ms": 30.286875,
+          "alloc_bytes_per_op": 119119.24,
+          "latency_sample_unit": "ops",
+          "iterations_note": "find by id + modify Age + Update"
+        }
+      },
+      "success": true
+    },
+    "litedb-poco_jit__100000__8192": {
+      "mode": "litedb-poco",
+      "execution": "jit",
+      "count": 100000,
+      "docsize_requested": 8192,
+      "preload_exit": 0,
+      "preload_wall_sec": 4.921,
+      "preload_peak_rss_bytes": 120684544,
+      "preload": {
+        "imported_docs": 100000,
+        "import_sec": 4.843191,
+        "import_docs_per_sec": 20647.54415012747,
+        "bson_doc_bytes_probe": 0,
+        "db_size": {
+          "data_file_bytes": 842825728,
+          "wal_or_log_bytes": 0,
+          "total_bytes": 842825728
+        }
+      },
+      "bson_doc_bytes": 0,
+      "reads_exit": 0,
+      "reads_wall_sec": 23.564,
+      "reads_peak_rss_bytes": 1118208000,
+      "scenarios": {
+        "point_get": {
+          "iterations": 2000,
+          "elapsed_sec": 0.15646675,
+          "ops_per_sec": 12782.268437223884,
+          "p50_ms": 0.063605,
+          "p95_ms": 0.090464,
+          "p99_ms": 0.428469,
+          "mean_ms": 0.078152,
+          "min_ms": 0.045292,
+          "max_ms": 8.634333,
+          "alloc_bytes_per_op": 64155.632,
+          "latency_sample_unit": "ops"
+        },
+        "range": {
+          "iterations": 500,
+          "elapsed_sec": 0.761212625,
+          "ops_per_sec": 656.8466990415458,
+          "p50_ms": 1.444583,
+          "p95_ms": 2.5477,
+          "p99_ms": 3.21446,
+          "mean_ms": 1.52217,
+          "min_ms": 0.624334,
+          "max_ms": 7.858417,
+          "alloc_bytes_per_op": 1516624.608,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "Age > x LIMIT 50"
+        },
+        "orderby_skip": {
+          "iterations": 100,
+          "elapsed_sec": 16.254170416,
+          "ops_per_sec": 6.1522672299266485,
+          "p50_ms": 133.123354,
+          "p95_ms": 318.807031,
+          "p99_ms": 844.011261,
+          "mean_ms": 162.540993,
+          "min_ms": 1.767083,
+          "max_ms": 1213.100916,
+          "alloc_bytes_per_op": 864521510.08,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "OrderBy(Name).Skip(n).Take(50)"
+        },
+        "scan_count": {
+          "iterations": 30,
+          "elapsed_sec": 0.715773083,
+          "ops_per_sec": 41.91272445488146,
+          "p50_ms": 23.833854,
+          "p95_ms": 24.615606,
+          "p99_ms": 24.81562,
+          "mean_ms": 23.858786,
+          "min_ms": 22.826291,
+          "max_ms": 24.825166,
+          "alloc_bytes_per_op": 89967732.8,
+          "latency_sample_unit": "ops"
+        },
+        "update": {
+          "iterations": 1000,
+          "elapsed_sec": 0.524651583,
+          "ops_per_sec": 1906.0268421986252,
+          "p50_ms": 0.208916,
+          "p95_ms": 0.507718,
+          "p99_ms": 21.64172,
+          "mean_ms": 0.524593,
+          "min_ms": 0.125916,
+          "max_ms": 35.897333,
+          "alloc_bytes_per_op": 142776.184,
+          "latency_sample_unit": "ops",
+          "iterations_note": "find by id + modify Age + Update"
+        }
+      },
+      "success": true
+    },
+    "sqlite-poco_jit__100000__8192": {
+      "mode": "sqlite-poco",
+      "execution": "jit",
+      "count": 100000,
+      "docsize_requested": 8192,
+      "preload_exit": 0,
+      "preload_wall_sec": 3.481,
+      "preload_peak_rss_bytes": 102187008,
+      "preload": {
+        "imported_docs": 100000,
+        "import_sec": 3.396919791,
+        "import_docs_per_sec": 29438.434273586885,
+        "bson_doc_bytes_probe": 0,
+        "db_size": {
+          "data_file_bytes": 823250944,
+          "wal_or_log_bytes": 0,
+          "total_bytes": 823250944
+        }
+      },
+      "bson_doc_bytes": 0,
+      "reads_exit": 0,
+      "reads_wall_sec": 0.213,
+      "reads_peak_rss_bytes": 52871168,
+      "scenarios": {
+        "point_get": {
+          "iterations": 2000,
+          "elapsed_sec": 0.015852208,
+          "ops_per_sec": 126165.38970470233,
+          "p50_ms": 0.006875,
+          "p95_ms": 0.011666,
+          "p99_ms": 0.020294,
+          "mean_ms": 0.007869,
+          "min_ms": 0.004791,
+          "max_ms": 0.1105,
+          "alloc_bytes_per_op": 1104.304,
+          "latency_sample_unit": "ops"
+        },
+        "range": {
+          "iterations": 500,
+          "elapsed_sec": 0.00566025,
+          "ops_per_sec": 88335.32087805308,
+          "p50_ms": 0.010292,
+          "p95_ms": 0.014338,
+          "p99_ms": 0.028794,
+          "mean_ms": 0.011282,
+          "min_ms": 0.009625,
+          "max_ms": 0.075625,
+          "alloc_bytes_per_op": 1288.672,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "Age > x LIMIT 50"
+        },
+        "orderby_skip": {
+          "iterations": 100,
+          "elapsed_sec": 0.033483417,
+          "ops_per_sec": 2986.5530151836056,
+          "p50_ms": 0.29625,
+          "p95_ms": 0.689756,
+          "p99_ms": 0.747118,
+          "mean_ms": 0.334779,
+          "min_ms": 0.019083,
+          "max_ms": 0.960916,
+          "alloc_bytes_per_op": 1307.36,
+          "latency_sample_unit": "ops",
+          "limit": 50,
+          "iterations_note": "OrderBy(Name).Skip(n).Take(50)"
+        },
+        "scan_count": {
+          "iterations": 30,
+          "elapsed_sec": 0.000479458,
+          "ops_per_sec": 62570.65269533515,
+          "p50_ms": 0.011646,
+          "p95_ms": 0.017037,
+          "p99_ms": 0.080763,
+          "mean_ms": 0.015924,
+          "min_ms": 0.010916,
+          "max_ms": 0.1065,
+          "alloc_bytes_per_op": 779.2,
+          "latency_sample_unit": "ops"
+        },
+        "update": {
+          "iterations": 1000,
+          "elapsed_sec": 0.073626417,
+          "ops_per_sec": 13582.08155097375,
+          "p50_ms": 0.026834,
+          "p95_ms": 0.041336,
+          "p99_ms": 0.074257,
+          "mean_ms": 0.073578,
+          "min_ms": 0.021125,
+          "max_ms": 14.950542,
+          "alloc_bytes_per_op": 840.336,
+          "latency_sample_unit": "ops",
+          "iterations_note": "find by id + modify Age + Update"
+        }
+      },
+      "success": true
+    }
+  },
+  "concurrency": {
+    "picodb-poco_jit__readers1": {
+      "mode": "picodb-poco",
+      "execution": "jit",
+      "readers": 1,
+      "exit": 0,
+      "wall_sec": 5.519,
+      "success": true,
+      "concurrency": {
+        "readers": 1,
+        "seconds": 5,
+        "mode": "picodb-poco",
+        "elapsed_sec": 5.0001969,
+        "writer_ops": 31767,
+        "writer_ops_per_sec": 6353.149812960366,
+        "writer_errors": 0,
+        "reader_ops_total": 2496,
+        "reader_ops_per_sec": 499.1803422781211,
+        "reader_errors": 0,
+        "reader_p50_ms": 0.0295,
+        "reader_p95_ms": 3.018177,
+        "reader_p99_ms": 53.584262,
+        "per_reader_ops_per_sec": [
+          499.1803422781211
+        ],
+        "reader_by_kind": {
+          "point_get": {
+            "ops_total": 1500,
+            "ms_total": 682.54,
+            "ops_per_sec": 299.98818646521704,
+            "avg_ms": 0.455
+          },
+          "range_take20": {
+            "ops_total": 750,
+            "ms_total": 546.34,
+            "ops_per_sec": 149.99409323260852,
+            "avg_ms": 0.7285
+          },
+          "orderby_skip_take20": {
+            "ops_total": 222,
+            "ms_total": 724.51,
+            "ops_per_sec": 44.39825159685212,
+            "avg_ms": 3.2635
+          },
+          "count": {
+            "ops_total": 24,
+            "ms_total": 3045.1,
+            "ops_per_sec": 4.799810983443472,
+            "avg_ms": 126.8793
+          }
+        },
+        "final_count": 131767
+      }
+    },
+    "picodb-poco_jit__readers4": {
+      "mode": "picodb-poco",
+      "execution": "jit",
+      "readers": 4,
+      "exit": 0,
+      "wall_sec": 6.011,
+      "success": true,
+      "concurrency": {
+        "readers": 4,
+        "seconds": 5,
+        "mode": "picodb-poco",
+        "elapsed_sec": 5.052894,
+        "writer_ops": 22211,
+        "writer_ops_per_sec": 4395.698781727857,
+        "writer_errors": 0,
+        "reader_ops_total": 6400,
+        "reader_ops_per_sec": 1266.6008825833273,
+        "reader_errors": 0,
+        "reader_p50_ms": 0.055021,
+        "reader_p95_ms": 5.826183,
+        "reader_p99_ms": 29.100278,
+        "per_reader_ops_per_sec": [
+          316.65022064583184,
+          316.65022064583184,
+          316.65022064583184,
+          316.65022064583184
+        ],
+        "reader_by_kind": {
+          "point_get": {
+            "ops_total": 3840,
+            "ms_total": 212.42,
+            "ops_per_sec": 759.9605295499964,
+            "avg_ms": 0.0553
+          },
+          "range_take20": {
+            "ops_total": 1920,
+            "ms_total": 1908.07,
+            "ops_per_sec": 379.9802647749982,
+            "avg_ms": 0.9938
+          },
+          "orderby_skip_take20": {
+            "ops_total": 576,
+            "ms_total": 3308.45,
+            "ops_per_sec": 113.99407943249948,
+            "avg_ms": 5.7438
+          },
+          "count": {
+            "ops_total": 64,
+            "ms_total": 14774.15,
+            "ops_per_sec": 12.666008825833275,
+            "avg_ms": 230.8462
+          }
+        },
+        "final_count": 122211
+      }
+    },
+    "picodb-poco_jit__readers8": {
+      "mode": "picodb-poco",
+      "execution": "jit",
+      "readers": 8,
+      "exit": 0,
+      "wall_sec": 5.867,
+      "success": true,
+      "concurrency": {
+        "readers": 8,
+        "seconds": 5,
+        "mode": "picodb-poco",
+        "elapsed_sec": 5.1063601,
+        "writer_ops": 11663,
+        "writer_ops_per_sec": 2284.0144000028513,
+        "writer_errors": 0,
+        "reader_ops_total": 8000,
+        "reader_ops_per_sec": 1566.6736860175608,
+        "reader_errors": 0,
+        "reader_p50_ms": 0.106729,
+        "reader_p95_ms": 10.702631,
+        "reader_p99_ms": 50.314648,
+        "per_reader_ops_per_sec": [
+          195.8342107521951,
+          195.8342107521951,
+          195.8342107521951,
+          195.8342107521951,
+          195.8342107521951,
+          195.8342107521951,
+          195.8342107521951,
+          195.8342107521951
+        ],
+        "reader_by_kind": {
+          "point_get": {
+            "ops_total": 4800,
+            "ms_total": 548.58,
+            "ops_per_sec": 940.0042116105365,
+            "avg_ms": 0.1143
+          },
+          "range_take20": {
+            "ops_total": 2400,
+            "ms_total": 5403.66,
+            "ops_per_sec": 470.00210580526823,
+            "avg_ms": 2.2515
+          },
+          "orderby_skip_take20": {
+            "ops_total": 720,
+            "ms_total": 7546.44,
+            "ops_per_sec": 141.00063174158046,
+            "avg_ms": 10.4812
+          },
+          "count": {
+            "ops_total": 80,
+            "ms_total": 27262.69,
+            "ops_per_sec": 15.666736860175607,
+            "avg_ms": 340.7836
+          }
+        },
+        "final_count": 111663
+      }
+    },
+    "picodb-poco_aot__readers1": {
+      "mode": "picodb-poco",
+      "execution": "aot",
+      "readers": 1,
+      "exit": 0,
+      "wall_sec": 5.321,
+      "success": true,
+      "concurrency": {
+        "readers": 1,
+        "seconds": 5,
+        "mode": "picodb-poco",
+        "elapsed_sec": 5.0003365,
+        "writer_ops": 35190,
+        "writer_ops_per_sec": 7037.526374474997,
+        "writer_errors": 0,
+        "reader_ops_total": 2100,
+        "reader_ops_per_sec": 419.97173590217375,
+        "reader_errors": 0,
+        "reader_p50_ms": 0.02075,
+        "reader_p95_ms": 3.857859,
+        "reader_p99_ms": 88.449421,
+        "per_reader_ops_per_sec": [
+          419.97173590217375
+        ],
+        "reader_by_kind": {
+          "point_get": {
+            "ops_total": 1260,
+            "ms_total": 748.7,
+            "ops_per_sec": 251.98304154130426,
+            "avg_ms": 0.5942
+          },
+          "range_take20": {
+            "ops_total": 630,
+            "ms_total": 413.52,
+            "ops_per_sec": 125.99152077065213,
+            "avg_ms": 0.6564
+          },
+          "orderby_skip_take20": {
+            "ops_total": 189,
+            "ms_total": 597.05,
+            "ops_per_sec": 37.79745623119564,
+            "avg_ms": 3.159
+          },
+          "count": {
+            "ops_total": 21,
+            "ms_total": 3240.69,
+            "ops_per_sec": 4.199717359021737,
+            "avg_ms": 154.3187
+          }
+        },
+        "final_count": 135190
+      }
+    },
+    "picodb-poco_aot__readers4": {
+      "mode": "picodb-poco",
+      "execution": "aot",
+      "readers": 4,
+      "exit": 0,
+      "wall_sec": 5.879,
+      "success": true,
+      "concurrency": {
+        "readers": 4,
+        "seconds": 5,
+        "mode": "picodb-poco",
+        "elapsed_sec": 5.086056,
+        "writer_ops": 25499,
+        "writer_ops_per_sec": 5013.5114517024585,
+        "writer_errors": 0,
+        "reader_ops_total": 6800,
+        "reader_ops_per_sec": 1336.988818054697,
+        "reader_errors": 0,
+        "reader_p50_ms": 0.028334,
+        "reader_p95_ms": 5.609331,
+        "reader_p99_ms": 13.826769,
+        "per_reader_ops_per_sec": [
+          334.24720451367426,
+          334.24720451367426,
+          334.24720451367426,
+          334.24720451367426
+        ],
+        "reader_by_kind": {
+          "point_get": {
+            "ops_total": 4080,
+            "ms_total": 138.96,
+            "ops_per_sec": 802.1932908328182,
+            "avg_ms": 0.0341
+          },
+          "range_take20": {
+            "ops_total": 2040,
+            "ms_total": 1833.52,
+            "ops_per_sec": 401.0966454164091,
+            "avg_ms": 0.8988
+          },
+          "orderby_skip_take20": {
+            "ops_total": 612,
+            "ms_total": 3113.4,
+            "ops_per_sec": 120.32899362492273,
+            "avg_ms": 5.0873
+          },
+          "count": {
+            "ops_total": 68,
+            "ms_total": 15252.71,
+            "ops_per_sec": 13.369888180546969,
+            "avg_ms": 224.3046
+          }
+        },
+        "final_count": 125499
+      }
+    },
+    "picodb-poco_aot__readers8": {
+      "mode": "picodb-poco",
+      "execution": "aot",
+      "readers": 8,
+      "exit": 0,
+      "wall_sec": 5.659,
+      "success": true,
+      "concurrency": {
+        "readers": 8,
+        "seconds": 5,
+        "mode": "picodb-poco",
+        "elapsed_sec": 5.0888948,
+        "writer_ops": 15124,
+        "writer_ops_per_sec": 2971.9616133546324,
+        "writer_errors": 0,
+        "reader_ops_total": 8800,
+        "reader_ops_per_sec": 1729.2556332663821,
+        "reader_errors": 0,
+        "reader_p50_ms": 0.044666,
+        "reader_p95_ms": 9.438882,
+        "reader_p99_ms": 25.140425,
+        "per_reader_ops_per_sec": [
+          216.15695415829776,
+          216.15695415829776,
+          216.15695415829776,
+          216.15695415829776,
+          216.15695415829776,
+          216.15695415829776,
+          216.15695415829776,
+          216.15695415829776
+        ],
+        "reader_by_kind": {
+          "point_get": {
+            "ops_total": 5280,
+            "ms_total": 383.14,
+            "ops_per_sec": 1037.5533799598293,
+            "avg_ms": 0.0726
+          },
+          "range_take20": {
+            "ops_total": 2640,
+            "ms_total": 4978.45,
+            "ops_per_sec": 518.7766899799146,
+            "avg_ms": 1.8858
+          },
+          "orderby_skip_take20": {
+            "ops_total": 792,
+            "ms_total": 6757.8,
+            "ops_per_sec": 155.6330069939744,
+            "avg_ms": 8.5326
+          },
+          "count": {
+            "ops_total": 88,
+            "ms_total": 28545.94,
+            "ops_per_sec": 17.29255633266382,
+            "avg_ms": 324.3857
+          }
+        },
+        "final_count": 115124
+      }
+    },
+    "picodb-bson_jit__readers4": {
+      "mode": "picodb-bson",
+      "execution": "jit",
+      "readers": 4,
+      "exit": 0,
+      "wall_sec": 7.103,
+      "success": true,
+      "concurrency": {
+        "readers": 4,
+        "seconds": 5,
+        "mode": "picodb-bson",
+        "elapsed_sec": 5.0008073,
+        "writer_ops": 14913,
+        "writer_ops_per_sec": 2982.1185071458362,
+        "writer_errors": 0,
+        "reader_ops_total": 7119,
+        "reader_ops_per_sec": 1423.5701503635223,
+        "reader_errors": 0,
+        "reader_p50_ms": 0.037125,
+        "reader_p95_ms": 5.227654,
+        "reader_p99_ms": 110.020932,
+        "per_reader_ops_per_sec": [
+          356.3424649456099,
+          355.94252951918384,
+          354.9426909531187,
+          356.3424649456099
+        ],
+        "reader_by_kind": {
+          "point_get": {
+            "ops_total": 4320,
+            "ms_total": 754.47,
+            "ops_per_sec": 863.8605210802664,
+            "avg_ms": 0.1746
+          },
+          "range_take20": {
+            "ops_total": 2119,
+            "ms_total": 1922.47,
+            "ops_per_sec": 423.7315842983992,
+            "avg_ms": 0.9073
+          },
+          "orderby_skip_take20": {
+            "ops_total": 612,
+            "ms_total": 3083.4,
+            "ops_per_sec": 122.38024048637106,
+            "avg_ms": 5.0382
+          },
+          "count": {
+            "ops_total": 68,
+            "ms_total": 14235.42,
+            "ops_per_sec": 13.597804498485674,
+            "avg_ms": 209.3444
+          }
+        },
+        "final_count": 114913
+      }
+    }
+  },
+  "failures": [],
+  "environment": {
+    "os": "macOS-15.7.9-arm64-arm-64bit-Mach-O",
+    "macos_version": "15.7.9",
+    "arch": "arm64",
+    "cpu": "Apple M1 Pro",
+    "ram_bytes": 34359738368,
+    "logical_cpus": 10,
+    "dotnet_sdk": "10.0.404"
+  },
+  "elapsed_sec": 390.18460488319397,
+  "total_runner_elapsed_sec": 390.18458580970764
+}

@@ -2,16 +2,16 @@ CMD: /usr/bin/time -l /Users/cnefan31/development/nano-db/benchmarks/results/pub
 CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot
 EXIT: 0
 --- STDOUT ---
-[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-sqlite-manual-balanced-upsert-c92630b953a3420ab288a903bcec18c5.db
+[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-sqlite-manual-balanced-upsert-82257094f5b4444aac21c16dcaeeade6.db
 RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-manual_aot__balanced__upsert.json
 
 --- STDERR ---
-        0.28 real         0.09 user         0.16 sys
-            16760832  maximum resident set size
+        0.27 real         0.09 user         0.15 sys
+            16875520  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                1280  page reclaims
+                1287  page reclaims
                   14  page faults
                    0  swaps
                    0  block input operations
@@ -19,8 +19,8 @@ RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/s
                    0  messages sent
                    0  messages received
                    0  signals received
-                 168  voluntary context switches
-                  17  involuntary context switches
-          2791963239  instructions retired
-           792226478  cycles elapsed
-            11535488  peak memory footprint
+                 172  voluntary context switches
+                  24  involuntary context switches
+          2773027822  instructions retired
+           767532886  cycles elapsed
+            11519040  peak memory footprint

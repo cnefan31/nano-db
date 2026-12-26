@@ -3,6 +3,8 @@
     <Project Path="benchmarks/PicoDB.Benchmarks/PicoDB.Benchmarks.csproj" />
     <Project Path="benchmarks/PicoDB.Comparison.Aot/PicoDB.Comparison.Aot.csproj" />
     <Project Path="benchmarks/PicoDB.Comparison/PicoDB.Comparison.csproj" />
+    <Project Path="benchmarks/PicoDB.ScaleBench/PicoDB.ScaleBench.csproj" />
+    <Project Path="benchmarks/PicoDB.ScaleBench.Aot/PicoDB.ScaleBench.Aot.csproj" />
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/PicoDB.SmokeAot/PicoDB.SmokeAot.csproj" />

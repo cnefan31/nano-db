@@ -10,10 +10,10 @@
   "gc_server": false,
   "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot/PicoDB.Comparison.Aot --mode sqlite-poco --durability durable --count 10000 --scenario single_insert --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-poco_aot__durable__single_insert.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true",
   "processor_count": 10,
-  "process_working_set_before_bytes": 6242304,
+  "process_working_set_before_bytes": 6209536,
   "mapping": "manual POCO mapping (SqliteCommand parameters + SqlDataReader to SqlUser)",
   "durability_settings": "PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; each write op committed in its own transaction (auto-commit per statement/tx). Note: synchronous=FULL fsyncs WAL on each commit.",
-  "startup_open_and_first_op_ms": 58.393375,
+  "startup_open_and_first_op_ms": 68.777958,
   "scenarios": {
     "single_insert": {
       "scenario": "single_insert",
@@ -23,14 +23,14 @@
       "sqlite_effective_pragmas": "journal_mode=wal, synchronous=2 (0=OFF,1=NORMAL,2=FULL)",
       "units": "ops/sec",
       "iterations": 500,
-      "elapsed_sec": 0.054229291,
-      "ops_per_sec": 9220.109479211153,
-      "p50_ms": 0.139834,
-      "p95_ms": 0.152422,
-      "p99_ms": 0.180402,
-      "min_ms": 0.033333,
-      "max_ms": 0.288542,
-      "mean_ms": 0.10843902000000001,
+      "elapsed_sec": 0.064351625,
+      "ops_per_sec": 7769.811562645077,
+      "p50_ms": 0.166084,
+      "p95_ms": 0.184429,
+      "p99_ms": 0.214639,
+      "min_ms": 0.031875,
+      "max_ms": 1.999125,
+      "mean_ms": 0.12868433999999995,
       "alloc_bytes_total": 424704,
       "alloc_bytes_per_op": 849.408,
       "latency_sample_unit": "ops",
@@ -42,6 +42,6 @@
     }
   },
   "success": true,
-  "process_peak_working_set_bytes": 11960320,
+  "process_peak_working_set_bytes": 12025856,
   "peak_rss_bytes_note": "Environment.WorkingSet at exit (peak RSS also collected by macOS runner via Mach/task_info or /usr/bin/time -l)"
 }

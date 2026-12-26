@@ -1,0 +1,35 @@
+=== same-code run-to-run noise (v0.1.5, two full matrix runs, n=140 cells) ===
+throughput ratio run2/run1: p05=0.85 median=1.05 p95=1.20 min=0.78 max=2.18
+p95 ratio run2/run1:        p05=0.74 median=0.92 p95=1.25 min=0.30 max=2.18
+cells where the same code moved >10% throughput: 44 / 140
+cells where the same code moved >15% p95:        56 / 140
+
+=== gate (throughput <90%% of baseline, or p95 >115%% of baseline) ===
+run1: flagged 53 (PicoDB 12, peers 41)
+run2: flagged 27 (PicoDB 1, peers 26)
+flagged in BOTH runs (consistent): 16 -> litedb-bson_jit__balanced__range, litedb-bson_jit__balanced__single_insert, litedb-bson_jit__balanced__update, litedb-poco_jit__durable__insert_batch, picodb-poco_aot__durable__delete, sqlite-manual_aot__durable__delete, sqlite-manual_aot__durable__update, sqlite-manual_aot__durable__upsert, sqlite-manual_jit__balanced__delete, sqlite-manual_jit__balanced__range, sqlite-manual_jit__durable__delete, sqlite-poco_aot__balanced__point_get, sqlite-poco_aot__durable__delete, sqlite-poco_aot__durable__single_insert, sqlite-poco_aot__durable__upsert, sqlite-poco_jit__balanced__update
+
+=== normalised PicoDB JIT / LiteDB JIT throughput ratio (balanced) ===
+scenario        baseline   today(median of 2)
+  insert_batch   1.087x      1.231x   better
+  single_insert  1.084x      1.195x   better
+  point_get      1.564x      1.853x   better
+  range          1.477x      1.511x   better
+  orderby_skip   1.112x      1.233x   better
+  scan_count     0.753x      0.770x   better
+  update         0.903x      0.966x   better
+  upsert         0.880x      0.927x   better
+  delete         1.059x      1.085x   better
+
+PicoDB cells flagged in at least one run: 11
+  picodb-bson_aot__balanced__range: tp 11481 -> 9087, 13130 | p95 0.1026 -> 0.2702, 0.0810
+  picodb-bson_aot__durable__single_insert: tp 192 -> 187, 182 | p95 6.1927 -> 7.8846, 6.3560
+  picodb-bson_jit__balanced__point_get: tp 39304 -> 37279, 42472 | p95 0.0273 -> 0.0334, 0.0254
+  picodb-bson_jit__balanced__upsert: tp 4884 -> 4624, 5531 | p95 0.1794 -> 0.2100, 0.1556
+  picodb-bson_jit__durable__single_insert: tp 205 -> 196, 195 | p95 5.4213 -> 7.0657, 6.1548
+  picodb-poco_aot__balanced__delete: tp 7681 -> 7450, 8059 | p95 0.0905 -> 0.1044, 0.0876
+  picodb-poco_aot__balanced__range: tp 10456 -> 9862, 10982 | p95 0.1065 -> 0.1342, 0.0988
+  picodb-poco_aot__balanced__update: tp 4317 -> 4159, 4689 | p95 0.1742 -> 0.2033, 0.1868
+  picodb-poco_aot__balanced__upsert: tp 4233 -> 4337, 4611 | p95 0.1736 -> 0.2058, 0.1522
+  picodb-poco_aot__durable__delete: tp 188 -> 173, 169 | p95 6.4200 -> 8.3102, 7.1189
+  picodb-poco_jit__durable__upsert: tp 194 -> 187, 178 | p95 6.4798 -> 7.5237, 7.2301

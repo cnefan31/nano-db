@@ -1,0 +1,25 @@
+{
+  "mode": "sqlite-poco",
+  "scenario": "preload",
+  "count_requested": 100000,
+  "docsize_requested": 8192,
+  "seed": 42,
+  "runtime_mode": "jit",
+  "framework": ".NET 10.0.15",
+  "gc_server": false,
+  "processor_count": 10,
+  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/scale-jit/PicoDB.ScaleBench.dll --mode sqlite-poco --scenario preload --count 100000 --docsize 8192 --dbpath /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs/sqlite-poco_jit_100000_8192.db --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs --out /Users/cnefan31/development/nano-db/benchmarks/results/scale/preload__sqlite-poco_jit__100000__8192.json",
+  "preload": {
+    "imported_docs": 100000,
+    "import_sec": 3.396919791,
+    "import_docs_per_sec": 29438.434273586885,
+    "bson_doc_bytes_probe": 0,
+    "db_size": {
+      "data_file_bytes": 823250944,
+      "wal_or_log_bytes": 0,
+      "total_bytes": 823250944
+    }
+  },
+  "success": true,
+  "elapsed_sec": 3.442403042
+}

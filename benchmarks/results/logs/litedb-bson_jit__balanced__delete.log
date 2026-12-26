@@ -2,16 +2,16 @@ CMD: /usr/bin/time -l dotnet exec /Users/cnefan31/development/nano-db/benchmarks
 CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit
 EXIT: 0
 --- STDOUT ---
-[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-litedb-bson-balanced-delete-e6866d5184c54ea7a979dab21d3712c8.db
+[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-litedb-bson-balanced-delete-af2b903988044ea4916dafdc9f226edb.db
 RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/litedb-bson_jit__balanced__delete.json
 
 --- STDERR ---
-        2.01 real         1.22 user         0.48 sys
-            85966848  maximum resident set size
+        2.05 real         1.28 user         0.52 sys
+            86130688  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                7594  page reclaims
+                7603  page reclaims
                    1  page faults
                    0  swaps
                    0  block input operations
@@ -19,8 +19,8 @@ RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/l
                    0  messages sent
                    0  messages received
                    0  signals received
-                 315  voluntary context switches
-                 354  involuntary context switches
-         15909198479  instructions retired
-          5301948156  cycles elapsed
-            67733184  peak memory footprint
+                 316  voluntary context switches
+                1372  involuntary context switches
+         16094262887  instructions retired
+          5687182195  cycles elapsed
+            67897024  peak memory footprint

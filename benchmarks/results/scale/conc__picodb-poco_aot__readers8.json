@@ -1,0 +1,66 @@
+{
+  "mode": "picodb-poco",
+  "scenario": "concurrency",
+  "count_requested": 100000,
+  "docsize_requested": 200,
+  "seed": 42,
+  "runtime_mode": "nativeaot",
+  "framework": ".NET 10.0.15",
+  "gc_server": false,
+  "processor_count": 10,
+  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/scale-aot/PicoDB.ScaleBench.Aot --mode picodb-poco --scenario concurrency --count 100000 --docsize 200 --readers 8 --seconds 5 --dbpath /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs/conc_picodb-poco_aot_8.db --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs --out /Users/cnefan31/development/nano-db/benchmarks/results/scale/conc__picodb-poco_aot__readers8.json",
+  "concurrency": {
+    "readers": 8,
+    "seconds": 5,
+    "mode": "picodb-poco",
+    "elapsed_sec": 5.0888948,
+    "writer_ops": 15124,
+    "writer_ops_per_sec": 2971.9616133546324,
+    "writer_errors": 0,
+    "reader_ops_total": 8800,
+    "reader_ops_per_sec": 1729.2556332663821,
+    "reader_errors": 0,
+    "reader_p50_ms": 0.044666,
+    "reader_p95_ms": 9.438882,
+    "reader_p99_ms": 25.140425,
+    "per_reader_ops_per_sec": [
+      216.15695415829776,
+      216.15695415829776,
+      216.15695415829776,
+      216.15695415829776,
+      216.15695415829776,
+      216.15695415829776,
+      216.15695415829776,
+      216.15695415829776
+    ],
+    "reader_by_kind": {
+      "point_get": {
+        "ops_total": 5280,
+        "ms_total": 383.14,
+        "ops_per_sec": 1037.5533799598293,
+        "avg_ms": 0.0726
+      },
+      "range_take20": {
+        "ops_total": 2640,
+        "ms_total": 4978.45,
+        "ops_per_sec": 518.7766899799146,
+        "avg_ms": 1.8858
+      },
+      "orderby_skip_take20": {
+        "ops_total": 792,
+        "ms_total": 6757.8,
+        "ops_per_sec": 155.6330069939744,
+        "avg_ms": 8.5326
+      },
+      "count": {
+        "ops_total": 88,
+        "ms_total": 28545.94,
+        "ops_per_sec": 17.29255633266382,
+        "avg_ms": 324.3857
+      }
+    },
+    "final_count": 115124
+  },
+  "success": true,
+  "elapsed_sec": 5.6265785
+}

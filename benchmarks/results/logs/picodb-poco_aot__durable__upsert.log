@@ -2,16 +2,16 @@ CMD: /usr/bin/time -l /Users/cnefan31/development/nano-db/benchmarks/results/pub
 CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot
 EXIT: 0
 --- STDOUT ---
-[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-picodb-poco-durable-upsert-d8ddec03ba724fa3b2b4cb0901e89cb0.db
+[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-picodb-poco-durable-upsert-a9afc12df6754342acf29a5e30f4a7a8.db
 RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/picodb-poco_aot__durable__upsert.json
 
 --- STDERR ---
-        3.26 real         0.53 user         0.42 sys
-            27688960  maximum resident set size
+        3.19 real         0.49 user         0.41 sys
+            27721728  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                2340  page reclaims
+                2336  page reclaims
                   17  page faults
                    0  swaps
                    0  block input operations
@@ -19,8 +19,8 @@ RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/p
                    0  messages sent
                    0  messages received
                    0  signals received
-                1902  voluntary context switches
-                1376  involuntary context switches
-          4169401718  instructions retired
-          1506138174  cycles elapsed
-            22922048  peak memory footprint
+                1822  voluntary context switches
+                1732  involuntary context switches
+          4202634219  instructions retired
+          1654820023  cycles elapsed
+            22905792  peak memory footprint

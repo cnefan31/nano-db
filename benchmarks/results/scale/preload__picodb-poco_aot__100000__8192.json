@@ -1,0 +1,25 @@
+{
+  "mode": "picodb-poco",
+  "scenario": "preload",
+  "count_requested": 100000,
+  "docsize_requested": 8192,
+  "seed": 42,
+  "runtime_mode": "nativeaot",
+  "framework": ".NET 10.0.15",
+  "gc_server": false,
+  "processor_count": 10,
+  "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/scale-aot/PicoDB.ScaleBench.Aot --mode picodb-poco --scenario preload --count 100000 --docsize 8192 --dbpath /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs/picodb-poco_aot_100000_8192.db --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/scale/dbs --out /Users/cnefan31/development/nano-db/benchmarks/results/scale/preload__picodb-poco_aot__100000__8192.json",
+  "preload": {
+    "imported_docs": 100000,
+    "import_sec": 4.558331708,
+    "import_docs_per_sec": 21937.850601020808,
+    "bson_doc_bytes_probe": 8192,
+    "db_size": {
+      "data_file_bytes": 842825728,
+      "wal_or_log_bytes": 0,
+      "total_bytes": 842825728
+    }
+  },
+  "success": true,
+  "elapsed_sec": 4.580388625
+}

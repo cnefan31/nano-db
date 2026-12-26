@@ -2,16 +2,16 @@ CMD: /usr/bin/time -l /Users/cnefan31/development/nano-db/benchmarks/results/pub
 CWD: /Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot
 EXIT: 0
 --- STDOUT ---
-[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-sqlite-poco-balanced-range-664c0bbd44544e65a6155e8e94c0ecdd.db
+[DB kept] /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs/e2e-sqlite-poco-balanced-range-4024a6efd2184bbd9af25fb4d9ffbba7.db
 RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-poco_aot__balanced__range.json
 
 --- STDERR ---
-        0.11 real         0.10 user         0.00 sys
-            16367616  maximum resident set size
+        0.10 real         0.09 user         0.00 sys
+            16400384  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-                1264  page reclaims
+                1266  page reclaims
                   14  page faults
                    0  swaps
                    0  block input operations
@@ -19,8 +19,8 @@ RESULT_JSON_WRITTEN /Users/cnefan31/development/nano-db/benchmarks/results/raw/s
                    0  messages sent
                    0  messages received
                    0  signals received
-                   7  voluntary context switches
-                  16  involuntary context switches
-          1433696337  instructions retired
-           345960364  cycles elapsed
-            11158592  peak memory footprint
+                   9  voluntary context switches
+                  15  involuntary context switches
+          1435671432  instructions retired
+           341893935  cycles elapsed
+            11043776  peak memory footprint

@@ -10,10 +10,10 @@
   "gc_server": false,
   "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-jit/PicoDB.Comparison.dll --mode litedb-bson --durability balanced --count 10000 --scenario single_insert --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/litedb-bson_jit__balanced__single_insert.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true",
   "processor_count": 10,
-  "process_working_set_before_bytes": 33406976,
+  "process_working_set_before_bytes": 34209792,
   "mapping": "bson-only",
   "durability_settings": "LiteDB/PicoDB default: CHECKPOINT=1000 pages auto-checkpoint, WAL pages stream.Write buffered in OS page cache without per-commit fsync (DiskService.WriteLogDisk).",
-  "startup_open_and_first_op_ms": -4233069.740583,
+  "startup_open_and_first_op_ms": -79902409.215,
   "scenarios": {
     "single_insert": {
       "scenario": "single_insert",
@@ -21,16 +21,16 @@
       "ops_note": "Full count inserted with explicit unique Ids starting at 100001.",
       "indexes": "Age ($.Age), Name ($.Name)",
       "iterations": 10000,
-      "elapsed_sec": 1.822406875,
-      "ops_per_sec": 5487.248834045361,
-      "p50_ms": 0.095833,
-      "p95_ms": 0.183963,
-      "p99_ms": 0.522631,
-      "min_ms": 0.046833,
-      "max_ms": 13.952917,
-      "mean_ms": 0.1815470785999998,
-      "alloc_bytes_total": 558884968,
-      "alloc_bytes_per_op": 55888.4968,
+      "elapsed_sec": 1.913887,
+      "ops_per_sec": 5224.968872247944,
+      "p50_ms": 0.103083,
+      "p95_ms": 0.245571,
+      "p99_ms": 0.955533,
+      "min_ms": 0.042,
+      "max_ms": 15.8155,
+      "mean_ms": 0.19071070760000003,
+      "alloc_bytes_total": 562247280,
+      "alloc_bytes_per_op": 56224.728,
       "latency_sample_unit": "ops",
       "db_size_after_scenario": {
         "data_file_bytes": 3137536,
@@ -40,6 +40,6 @@
     }
   },
   "success": true,
-  "process_peak_working_set_bytes": 80576512,
+  "process_peak_working_set_bytes": 81117184,
   "peak_rss_bytes_note": "Environment.WorkingSet at exit (peak RSS also collected by macOS runner via Mach/task_info or /usr/bin/time -l)"
 }

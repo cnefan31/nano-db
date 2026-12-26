@@ -10,10 +10,10 @@
   "gc_server": false,
   "command_line": "/Users/cnefan31/development/nano-db/benchmarks/results/publish/comparison-aot/PicoDB.Comparison.Aot --mode sqlite-poco --durability balanced --count 10000 --scenario point_get --out /Users/cnefan31/development/nano-db/benchmarks/results/raw/sqlite-poco_aot__balanced__point_get.json --dbdir /Users/cnefan31/development/nano-db/benchmarks/results/tmp_dbs --keepdb true",
   "processor_count": 10,
-  "process_working_set_before_bytes": 6242304,
+  "process_working_set_before_bytes": 6209536,
   "mapping": "manual POCO mapping (SqliteCommand parameters + SqlDataReader to SqlUser)",
   "durability_settings": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; default per-op auto-commit (no fsync on NORMAL commit).",
-  "startup_open_and_first_op_ms": 26.040209,
+  "startup_open_and_first_op_ms": 26.241,
   "scenarios": {
     "point_get": {
       "scenario": "point_get",
@@ -22,29 +22,29 @@
       "sqlite_version": "3.53.4",
       "sqlite_effective_pragmas": "journal_mode=wal, synchronous=1 (0=OFF,1=NORMAL,2=FULL)",
       "units": "ops/sec",
-      "import_ms_preload_10000": 23.093417,
+      "import_ms_preload_10000": 22.705916,
       "indexes": "idx_users_age (age), idx_users_name (name); PK on id INTEGER PRIMARY KEY",
-      "cold_first_point_get_ms_after_preload": 0.024959,
+      "cold_first_point_get_ms_after_preload": 0.023792,
       "db_size_after_import": {
         "data_file_bytes": 4096,
         "wal_or_log_file_bytes": 1726312,
         "total_bytes": 1730408
       },
       "iterations": 2000,
-      "elapsed_sec": 0.008778041,
-      "ops_per_sec": 227841.26891182212,
-      "p50_ms": 0.004292,
-      "p95_ms": 0.004667,
-      "p99_ms": 0.005041,
-      "min_ms": 0.004125,
-      "max_ms": 0.011,
-      "mean_ms": 0.004372073499999974,
+      "elapsed_sec": 0.009386584,
+      "ops_per_sec": 213070.05828744514,
+      "p50_ms": 0.004125,
+      "p95_ms": 0.007583,
+      "p99_ms": 0.008835,
+      "min_ms": 0.003875,
+      "max_ms": 0.058,
+      "mean_ms": 0.004675121000000027,
       "alloc_bytes_total": 2480640,
       "alloc_bytes_per_op": 1240.32,
       "latency_sample_unit": "ops"
     }
   },
   "success": true,
-  "process_peak_working_set_bytes": 16269312,
+  "process_peak_working_set_bytes": 16613376,
   "peak_rss_bytes_note": "Environment.WorkingSet at exit (peak RSS also collected by macOS runner via Mach/task_info or /usr/bin/time -l)"
 }
