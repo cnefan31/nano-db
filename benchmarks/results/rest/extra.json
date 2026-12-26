@@ -1,0 +1,18 @@
+{
+  "environment": "Apple M1 Pro (10 cores), macOS 15.7.9, .NET 10.0.15, loopback 127.0.0.1, file DB balanced durability (CHECKPOINT=1000), AccessLog disabled, AOT osx-arm64",
+  "write_concurrency_update": [
+    { "concurrency": 1, "ops_per_sec": 2735, "p50_ms": 0.21, "p95_ms": 0.35 },
+    { "concurrency": 10, "ops_per_sec": 3892, "p50_ms": 1.93, "p95_ms": 3.15 },
+    { "concurrency": 50, "ops_per_sec": 3768, "p50_ms": 10.63, "p95_ms": 13.12 }
+  ],
+  "batch_500_per_tx_insert_docs_per_sec": 29481,
+  "batch_500_size": 500,
+  "batch_500_batches": 100,
+  "persistence_kill9": {
+    "rows_before_kill": 60000,
+    "rows_after_reopen": 60000,
+    "seed_ids_1_to_20_readable_after_reopen": 20
+  },
+  "accesslog_enabled_point_get_hey_req_s": 60521,
+  "accesslog_disabled_point_get_hey_req_s": 61984
+}

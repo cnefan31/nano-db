@@ -8,6 +8,7 @@
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/PicoDB.SmokeAot/PicoDB.SmokeAot.csproj" />
+    <Project Path="samples/PicoDB.RestServer/PicoDB.RestServer.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/PicoDB.Compat/PicoDB.Compat.csproj" />

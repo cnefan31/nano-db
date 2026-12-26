@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>PicoDB.RestServer</AssemblyName>
+    <RootNamespace>PicoDB.RestServer</RootNamespace>
+    <!-- PublishAot is passed on the command line (scripts/run-bench.sh / README), not baked in:
+         baking it in also flips the IsDynamicCodeSupported feature switch for plain `dotnet run`, which
+         would make the JIT run indistinguishable from the NativeAOT one. -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NanoHttp" Version="1.4.3" />
+    <PackageReference Include="NanoHttp.Server" Version="1.4.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PicoDB\PicoDB.csproj" />
+    <ProjectReference Include="..\..\src\PicoDB.Generators\PicoDB.Generators.csproj" ReferenceOutputAssembly="false" OutputItemType="Analyzer" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

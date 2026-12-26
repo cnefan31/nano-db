@@ -69,6 +69,14 @@ jobs:
       - name: Execute NativeAOT Smoke binary
         run: |
           ./artifacts/smoke/${{ matrix.bin }}
+      - name: Publish and run REST sample smoke (NanoHttp + PicoDB, NativeAOT, linux-x64)
+        if: matrix.rid == 'linux-x64'
+        run: >
+          dotnet publish samples/PicoDB.RestServer/PicoDB.RestServer.csproj
+          -c Release -r linux-x64
+          -p:PublishAot=true -p:TrimmerSingleWarn=false -p:IlcTreatWarningsAsErrors=true
+          -o samples/PicoDB.RestServer/bin/Release/net10.0/linux-x64/publish
+          && ./samples/PicoDB.RestServer/smoke.sh
       - name: Pack NuGet package
         if: matrix.rid == 'osx-arm64'
         run: dotnet pack src/PicoDB/PicoDB.csproj -c Release -o ./artifacts/nupkg

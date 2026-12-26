@@ -114,6 +114,7 @@ tests/
   PicoDB.CrashRecovery      # WAL / SIGKILL 崩溃恢复 / 事务回滚 / 并发测试
 samples/
   PicoDB.SmokeAot         # PublishAot=true（零 IL 警告即错误）全场景 smoke，CI 必跑
+  PicoDB.RestServer       # NanoHttp.Server + PicoDB 的 REST 示例（NativeAOT + hey 读写压测，见 docs/REST_SERVER_BENCHMARK.md）
 benchmarks/               # 微基准与 LiteDB / SQLite 端到端对比（10k 矩阵：run_matrix.py；规模/文档大小/并发：run_scale.py）
 docs/                     # DESIGN、PROBE_REPORT、SUPPORT_MATRIX、MIGRATION、性能报告等
 ```
