@@ -22,7 +22,7 @@
 2. **端到端场景**（`benchmarks/PicoDB.Comparison`）：
    - 批量导入（batch=1000）、单条插入（balanced/durable）、主键点查（随机 Id）、索引范围查询 `Age > x LIMIT 50`、排序分页 `OrderBy(Name).Skip(n).Take(50)`、全扫描计数、Update/Upsert/Delete。
    - 实现集合：PicoDB JIT/AOT、PicoDB.BsonOnly JIT/AOT、LiteDB upstream JIT（AOT 记录探针失败原因）、LiteDB.BsonOnly JIT、SQLite JIT/AOT（含 manual POCO）。
-   - 文档规模支持 10k / 100k / 1M 参数化；仓库报告给出实际运行的规模（如 10k），明确标注样本量与测试时长预算限制，不将小规模外推为大规模结论。
+   - 文档规模 10k（`run_matrix.py` + `docs/BENCHMARK_REPORT.md`）与 100k / 1M、1KB/8KB 文档、1 writer + N readers 并发（`run_scale.py` + `docs/SCALE_BENCHMARK_REPORT.md`）均已实测；迭代次数与样本量写在每份原始 JSON 的 `iterations` 字段。
 3. **AOT 冷启动与体积**：
    - 记录空库打开到首次 `Find` 完成的冷启动时间，测量 `PublishAot` 发布目录单二进制大小。
 4. **并发**（`PicoDB.CrashRecovery` 与并发测试）：

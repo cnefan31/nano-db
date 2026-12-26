@@ -114,7 +114,7 @@ tests/
   PicoDB.CrashRecovery      # WAL / SIGKILL 崩溃恢复 / 事务回滚 / 并发测试
 samples/
   PicoDB.SmokeAot         # PublishAot=true（零 IL 警告即错误）全场景 smoke，CI 必跑
-benchmarks/               # 微基准与 LiteDB / SQLite 端到端对比（含 versions.lock.json 与原始结果）
+benchmarks/               # 微基准与 LiteDB / SQLite 端到端对比（10k 矩阵：run_matrix.py；规模/文档大小/并发：run_scale.py）
 docs/                     # DESIGN、PROBE_REPORT、SUPPORT_MATRIX、MIGRATION、性能报告等
 ```
 
@@ -164,4 +164,4 @@ dotnet publish samples/PicoDB.SmokeAot -c Release -r $RID \
 - 类型支持矩阵与编译期诊断：[docs/SUPPORT_MATRIX.md](docs/SUPPORT_MATRIX.md)
 - 从 LiteDB 迁移指南：[docs/MIGRATION.md](docs/MIGRATION.md)
 - 存储引擎 diff 与合规说明：[docs/ARCHITECTURE_DIFF.md](docs/ARCHITECTURE_DIFF.md)
-- 性能与对比报告：[docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md)
+- 性能与对比报告：[docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md)（10k 档矩阵 + 微基准 + AOT 体积/冷启动）、[docs/SCALE_BENCHMARK_REPORT.md](docs/SCALE_BENCHMARK_REPORT.md)（100k/1M 规模、1KB/8KB 文档、1 writer + N readers 并发）
